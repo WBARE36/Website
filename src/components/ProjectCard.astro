@@ -1,0 +1,71 @@
+---
+import { plain } from '../lib/inline';
+interface Props { project: any; index: number }
+const { project, index } = Astro.props;
+const d = project.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const num = String(d.order).padStart(2, '0');
+---
+<a href={`${base}/projects/${project.id}`} class:list={["card", { wide: d.featured }]} data-category={d.category} data-reveal data-delay={(index % 3) * 0.08}>
+  <div class="top">
+    <span class="num">{num}</span>
+    <span class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg>
+    </span>
+  </div>
+  <h3>{d.title}</h3>
+  <p class="tagline">{plain(d.tagline)}</p>
+  <div class="mini-flow" aria-hidden="true">
+    {d.flow.steps.slice(0, 5).map((_: any, i: number) => (
+      <><span class="m-node" style={`--i:${i}`} />{i < Math.min(d.flow.steps.length, 5) - 1 && <span class="m-wire" />}</>
+    ))}
+  </div>
+  <div class="stack">
+    {d.stack.slice(0, 4).map((s: string) => <span class="chip">{s}</span>)}
+  </div>
+</a>
+
+<style>
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 14px;
+    padding: 28px; border-radius: var(--radius);
+    background: linear-gradient(160deg, rgba(113, 134, 155, 0.16), rgba(30, 39, 51, 0.5));
+    border: 1px solid var(--line); overflow: hidden;
+    transition: border-color 0.35s, transform 0.35s;
+    transform-style: preserve-3d;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 169, 79, 0.16), transparent 45%);
+    opacity: 0; transition: opacity 0.35s;
+  }
+  .card:hover { border-color: rgba(212, 169, 79, 0.45); }
+  .card:hover::before { opacity: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .num { font-family: var(--font-mono); font-size: 13px; color: var(--gold); letter-spacing: 0.1em; }
+  .arrow {
+    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--line); transition: background 0.3s, transform 0.3s, border-color 0.3s;
+  }
+  .arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card:hover .arrow { background: var(--gold); color: var(--night); border-color: var(--gold); transform: rotate(45deg); }
+  h3 { font-size: 24px; }
+  .tagline { color: var(--muted); font-size: 15.5px; flex: 1; }
+  .mini-flow { display: flex; align-items: center; gap: 0; margin: 6px 0 2px; }
+  .m-node {
+    width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--slate);
+    background: rgba(113, 134, 155, 0.25);
+    animation: lit 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.35s);
+  }
+  .m-wire { width: 22px; height: 1.5px; background: var(--line); }
+  @keyframes lit {
+    0%, 60%, 100% { border-color: var(--slate); background: rgba(113, 134, 155, 0.25); }
+    15% { border-color: var(--gold); background: rgba(212, 169, 79, 0.6); }
+  }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack .chip { font-size: 12px; padding: 4px 10px; }
+  .wide { grid-column: span 2; }
+  .wide h3 { font-size: 30px; }
+  .wide .tagline { font-size: 17px; max-width: 46ch; }
+  @media (max-width: 640px) { .wide { grid-column: auto; } }
+</style>

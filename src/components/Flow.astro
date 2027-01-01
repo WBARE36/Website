@@ -1,0 +1,103 @@
+---
+// Animated workflow map: a chain of nodes with data pulses running between them,
+// plus optional branches that fan out from the last node.
+interface Step { label: string; kind: string }
+interface Props { steps: Step[]; routes?: Step[]; compact?: boolean }
+const { steps, routes = [], compact = false } = Astro.props;
+
+const icons: Record<string, string> = {
+  trigger: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>',
+  logic: '<path d="M6 3v6a6 6 0 0 0 6 6h6M18 15l-3-3M18 15l-3 3M6 21v-4"/>',
+  data: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  output: '<path d="M5 12l5 5L20 7"/>',
+  error: '<path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/>',
+};
+---
+<div class:list={['flow', { compact }]} data-flow>
+  <ol class="chain">
+    {steps.map((s, i) => (
+      <>
+        <li class={`node k-${s.kind}`} style={`--i:${i}`}>
+          <span class="icon"><svg viewBox="0 0 24 24" set:html={icons[s.kind]} /></span>
+          <span class="label">{s.label}</span>
+        </li>
+        {i < steps.length - 1 && <li class="wire" aria-hidden="true" style={`--i:${i}`}><span class="pulse" /></li>}
+      </>
+    ))}
+  </ol>
+  {routes.length > 0 && (
+    <div class="routes">
+      <span class="routes-label">branches to</span>
+      <ul>
+        {routes.map((r, i) => (
+          <li class={`route k-${r.kind}`} style={`--i:${i}`}>
+            <span class="dot" />{r.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</div>
+
+<style>
+  .flow { --gap: 0px; }
+  .chain { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; flex-wrap: wrap; row-gap: 18px; }
+  .node {
+    --c: var(--mist);
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px 10px 10px; border-radius: 14px;
+    background: rgba(24, 32, 42, 0.85); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 40%, transparent);
+    animation: ping 4.8s ease-out infinite; animation-delay: calc(var(--i) * 0.6s);
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+  }
+  .icon {
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+    background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c);
+  }
+  .icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wire { position: relative; width: 38px; height: 2px; background: var(--line); overflow: hidden; }
+  .pulse {
+    position: absolute; top: -1px; left: -14px; width: 14px; height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+    animation: run 1.6s linear infinite; animation-delay: calc(var(--i) * 0.6s);
+  }
+  @keyframes run { to { left: 100%; } }
+  @keyframes ping {
+    0%, 70%, 100% { box-shadow: 0 0 0 0 transparent; }
+    8% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); }
+  }
+
+  .k-trigger { --c: var(--gold); }
+  .k-ai { --c: #b8c9da; }
+  .k-tool { --c: var(--teal); }
+  .k-logic { --c: var(--mist); }
+  .k-data { --c: var(--slate); }
+  .k-output { --c: #7fd3c7; }
+  .k-error { --c: var(--coral); }
+
+  .routes { margin-top: 22px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .routes-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding-top: 7px; }
+  .routes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .route {
+    --c: var(--mist);
+    display: flex; align-items: center; gap: 8px; font-size: 13px;
+    padding: 6px 12px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent);
+    color: var(--text);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+
+  .compact .node { padding: 6px 10px 6px 6px; font-size: 12px; }
+  .compact .icon { width: 22px; height: 22px; }
+  .compact .icon svg { width: 13px; height: 13px; }
+  .compact .wire { width: 18px; }
+
+  @media (max-width: 640px) {
+    .flow:not(.compact) .chain { flex-direction: column; align-items: flex-start; row-gap: 0; }
+    .flow:not(.compact) .wire { width: 2px; height: 22px; margin-left: 24px; }
+    .flow:not(.compact) .pulse { top: -14px; left: -1px; width: 4px; height: 14px; background: linear-gradient(180deg, transparent, var(--gold)); animation-name: run-v; }
+    @keyframes run-v { to { top: 100%; } }
+  }
+</style>

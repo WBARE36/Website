@@ -1,0 +1,36 @@
+---
+// Switched off until `certificates: true` is set in src/config.ts.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { sections } from '../config';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+if (!sections.certificates) return Astro.redirect(`${base}/`);
+
+const certs = await getCollection('certificates');
+const img = (src: string) => (src.startsWith('http') ? src : `${base}/${src.replace(/^\//, '')}`);
+---
+<Base title="Certificates">
+  <section class="section wrap">
+    <p class="eyebrow" data-reveal>Certificates</p>
+    <h1 class="title" data-reveal>Learning, on paper</h1>
+    <div class="grid">
+      {certs.map((c, i) => (
+        <a class="cert" href={c.data.link || undefined} target="_blank" rel="noopener" data-reveal data-delay={(i % 3) * 0.08}>
+          {c.data.image && <img src={img(c.data.image)} alt={c.data.title} loading="lazy" />}
+          <h3>{c.data.title}</h3>
+          <p>{c.data.issuer} · {c.data.date}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section { padding-top: 160px; }
+  .title { font-size: clamp(40px, 6vw, 72px); margin: 14px 0 48px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .cert { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); }
+  .cert img { width: 100%; border-radius: 10px; }
+  .cert p { color: var(--muted); font-size: 14px; }
+</style>

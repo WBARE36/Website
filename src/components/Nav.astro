@@ -1,0 +1,38 @@
+---
+import { site, sections } from '../config';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href={`${base}/`} class="logo" aria-label="Home">
+      <span class="mark">{site.initials}</span>
+      <span class="name">{site.name}</span>
+    </a>
+    <nav class="links">
+      <a href={`${base}/#projects`}>Projects</a>
+      <a href={`${base}/#toolkit`}>Toolkit</a>
+      {sections.certificates && <a href={`${base}/certificates`}>Certificates</a>}
+      <a href={`${base}/#contact`} class="btn primary small">Let's talk</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background 0.3s, border-color 0.3s; border-bottom: 1px solid transparent; }
+  .nav:global(.scrolled) { background: rgba(24, 32, 42, 0.78); backdrop-filter: blur(14px); border-color: var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 600; }
+  .mark {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--slate), var(--slate-deep));
+    border: 1px solid rgba(212, 169, 79, 0.45); color: #fff; font-size: 15px;
+  }
+  .links { display: flex; align-items: center; gap: 28px; font-size: 15px; color: var(--muted); }
+  .links a:not(.btn):hover { color: #fff; }
+  .small { padding: 9px 18px; font-size: 14px; }
+  @media (max-width: 720px) {
+    .name { display: none; }
+    .links { gap: 18px; font-size: 14px; }
+    .links a[href$='#toolkit'] { display: none; }
+  }
+</style>

@@ -1,0 +1,28 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WBARE36/website.git"
+  },
+  "author": "WB Asif",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/WBARE36/website/issues"
+  },
+  "homepage": "https://github.com/WBARE36/website#readme",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "astro": "^7.5.8",
+    "gsap": "^3.15.1"
+  },
+  "private": true,
+  "type": "module"
+}
