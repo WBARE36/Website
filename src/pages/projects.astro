@@ -12,7 +12,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
 const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 ---
-<Base title="Workbench (Projects)" description="AI and ML engineering, no-code automation and open-source tools by Wahid Billah.">
+<Base title="Workbench (Projects)" description="AI and ML engineering, no-code automation and plugin, MCP and skill building by Wahid Billah.">
   <header class="page-hero">
     <div class="wrap">
       <p class="kicker lab" data-hero>Workbench <span>(Projects)</span></p>
@@ -37,7 +37,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   <section class="wrap">
     <div class="stats">
       <div class="stat" data-reveal><span class="big" data-count={projects.length}>{projects.length}</span><span>projects built</span></div>
-      <div class="stat" data-reveal data-delay="0.08"><span class="big">{usedCategories.length}</span><span>tracks: AI &amp; ML, automation and open-source tools</span></div>
+      <div class="stat" data-reveal data-delay="0.08"><span class="big">{usedCategories.length}</span><span>tracks of work</span></div>
       <div class="stat" data-reveal data-delay="0.16"><span class="big" data-count={tools.length}>{tools.length}</span><span>tools and APIs put to work</span></div>
     </div>
   </section>
@@ -47,7 +47,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
       <div class="tracks" role="tablist" aria-label="Project categories" data-reveal>
         {usedCategories.map((c, i) => {
           const list = projects.filter((p) => p.data.category === c.id);
-          const top = [...new Set(list.flatMap((p) => p.data.stack))].slice(0, 4).join(' · ');
+          const top = [...new Set(list.flatMap((p) => p.data.stack))].slice(0, 3).join(' · ');
           return (
             <button class:list={['track-tab', { active: i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-filter={c.id} type="button">
               <span class="t-num">{String(i + 1).padStart(2, '0')}</span>
@@ -101,7 +101,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   .t-num { font-family: var(--font-mono); font-size: 12px; color: var(--red); }
   .track-tab.active .t-num { color: #ff8a93; }
   .t-label { font-family: var(--font-head); font-size: clamp(16px, 1.32vw, 20px); line-height: 1.15; }
-  .t-meta { font-size: 13px; color: var(--muted); }
+  .t-meta { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .track-tab.active .t-meta { color: rgba(255,255,255,0.65); }
   .filter { font: 14px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
   .filter.active { background: var(--red); color: #fff; border-color: var(--red); }
