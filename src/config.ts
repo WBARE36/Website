@@ -8,7 +8,7 @@ export const site = {
     'Let machines carry the repetition, and let people keep the judgement. I build the AI agents and automations that draw that line.',
   // Leave a link empty ('') to hide it.
   links: {
-    email: 'wahidbillah.edu@gmail.com',
+    email: 'wahidbillah.ac@gmail.com',
     linkedin: 'https://www.linkedin.com/in/wahid-billah-asif-76456b241/',
     github: 'https://github.com/WBARE36',
   },
@@ -17,8 +17,9 @@ export const site = {
 // Project categories, in the order they appear in the filter.
 // A category only shows up once at least one project uses it.
 export const categories = [
-  { id: 'ai-automation', label: 'No-code & low-code automation', short: 'Automation' },
   { id: 'ai-ml', label: 'AI & ML engineering', short: 'AI & ML' },
+  { id: 'ai-automation', label: 'No-code automation', short: 'Automation' },
+  { id: 'tools', label: 'Open-source tools', short: 'Tools' },
   { id: 'research', label: 'Research', short: 'Research' },
 ];
 

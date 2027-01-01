@@ -1,9 +1,12 @@
 ---
 import { papers, scholar } from '../data/research';
 import PaperViz from './PaperViz.astro';
+import BeforeAfter from './BeforeAfter.astro';
 import VizDefs from './VizDefs.astro';
 
-const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+const pubs = papers.filter((p) => p.type !== 'Poster');
+const posters = papers.length - pubs.length;
+const firstAuthor = pubs.filter((p) => p.firstAuthor).length;
 const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>');
 ---
 <VizDefs />
@@ -23,55 +26,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
         <a href={scholar.url} target="_blank" rel="noopener" class="btn" data-reveal>View on Google Scholar ↗</a>
       </div>
 
-      <figure class="r-art" aria-label="A tower crane lifting steel beams over a building under construction" data-reveal data-delay="0.1">
-        <div class="stage" data-site3d>
-          <div class="fallback" aria-hidden="true">
-            <svg viewBox="0 0 440 320" class="site">
-          <defs>
-            <pattern id="rgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dfe2e6" /></pattern>
-          </defs>
-          <rect width="440" height="320" fill="url(#rgrid)" />
-          <!-- ground -->
-          <path class="ln" d="M20 292 H420" />
-          <!-- building frame: columns and floors -->
-          <g class="frame">
-            <path class="ln" d="M210 292 V132 M260 292 V132 M310 292 V132 M360 292 V132" />
-            <path class="ln" d="M210 292 H360 M210 252 H360 M210 212 H360 M210 172 H360" />
-            <path class="ln red" d="M210 132 H360" />
-            <path class="ln thin" d="M210 252 L260 212 M260 252 L310 212 M310 252 L360 212 M210 212 L260 172 M310 212 L360 172" />
-            <path class="ln red dash" d="M260 132 V102 M310 132 V102" />
-          </g>
-          <!-- tower crane -->
-          <g class="crane">
-            <path class="ln" d="M100 292 V52 M116 292 V52" />
-            <path class="ln thin" d="M100 272 L116 252 M100 232 L116 212 M100 192 L116 172 M100 152 L116 132 M100 112 L116 92 M100 72 L116 52 M116 272 L100 252 M116 232 L100 212 M116 192 L100 172 M116 152 L100 132 M116 112 L100 92" />
-            <path class="ln" d="M60 52 H400 M60 44 H400" />
-            <path class="ln thin" d="M108 20 L60 44 M108 20 L400 44 M108 20 V52" />
-            <rect class="weight" x="58" y="52" width="26" height="18" />
-            <rect class="cab" x="116" y="56" width="16" height="12" />
-            <g class="trolley">
-              <rect class="tr" x="-9" y="52" width="18" height="6" />
-              <path class="cable" d="M0 58 V128" />
-              <path class="hook" d="M0 128 v6 a5 5 0 1 1 -6 5" />
-              <rect class="load" x="-24" y="138" width="48" height="10" />
-            </g>
-          </g>
-          <!-- AI brain linked to the crane -->
-          <g class="ai">
-            <path class="link" d="M392 200 C 392 150, 330 90, 300 60" />
-            <circle class="chip" cx="392" cy="222" r="22" />
-            <text x="392" y="228" text-anchor="middle">AI</text>
-            <circle class="sig" r="3.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M392 200 C 392 150, 330 90, 300 60" /></circle>
-          </g>
-        </svg>
-          </div>
-
-        </div>
-        <div class="hud" aria-hidden="true">
-          <p class="hud-t"><span class="dot"></span>Agent room · live</p>
-          <ul class="alog" data-hud="log"></ul>
-        </div>
-      </figure>
+      <div data-reveal data-delay="0.1"><BeforeAfter /></div>
     </div>
 
     <h3 class="sub-head" data-reveal>Research Interests</h3>
@@ -91,7 +46,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
     </ul>
 
     <div class="numbers" data-reveal>
-      <div><span class="n">{papers.length}</span><span>publications</span></div>
+      <div><span class="n">{pubs.length}</span><span>publications{posters > 0 && ` · plus ${posters} poster`}</span></div>
       <div><span class="n">{firstAuthor}</span><span>as first author</span></div>
       <div><span class="n">{scholar.citations}</span><span>citations</span></div>
       <div><span class="n">{scholar.hIndex}</span><span>h-index</span></div>
@@ -133,25 +88,45 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
         </li>
       ))}
     </ol>
+
+    <section class="future">
+      <div class="f-head" data-reveal>
+        <p class="kicker">The future of construction</p>
+        <h3 class="sub-head">A site where agents talk to each other</h3>
+        <p class="f-lede">A planner, a logistics bot, two drones and the crane itself share one conversation and hand work to each other. It is a sketch of where my research is heading, drawn in 3D.</p>
+      </div>
+      <figure class="r-art light-island" aria-label="A 3D construction site where AI agents coordinate a crane lift" data-reveal>
+        <div class="stage" data-site3d><span class="loading" aria-hidden="true"></span></div>
+        <div class="hud" aria-hidden="true">
+          <p class="hud-t"><span class="dot"></span>Agent room · live</p>
+          <ul class="alog" data-hud="log"></ul>
+        </div>
+      </figure>
+    </section>
   </div>
 </section>
 
 <style>
   .research { background: var(--white); padding-top: clamp(36px, 5vw, 72px); }
   .r-head { display: grid; gap: clamp(28px, 4vw, 44px); margin-bottom: clamp(48px, 6vw, 72px); }
-  .r-text { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px clamp(32px, 5vw, 72px); align-items: end; }
-  .r-text .btn { grid-column: 2; justify-self: start; }
-  .r-text .section-head { margin-bottom: 0; grid-row: span 2; align-self: end; }
+  .r-text { display: grid; gap: 14px; }
+  .r-text .btn { justify-self: start; }
+  .r-text h2 { font-size: clamp(26px, 3.3vw, 46px); }
+  .r-text .section-head { margin-bottom: 0; }
   .lede { font-size: 16px; color: var(--ink-2); margin: 0; }
   .r-art { margin: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #e9e2d8; }
-  .stage { position: relative; aspect-ratio: 16 / 9; }
+  .stage { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(#cfe0f1, #e9e2d8); }
+  .loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 1.6s infinite; transition: opacity 0.6s; }
+  .stage.live .loading { opacity: 0; animation: none; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .future { margin-top: clamp(56px, 7vw, 96px); }
+  .f-head { margin-bottom: 18px; }
+  .f-lede { color: var(--ink-2); max-width: 70ch; margin-top: 6px; }
+  .future .r-art { width: min(100%, calc((100svh - 190px) * 16 / 9)); margin-inline: auto; }
   .stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; opacity: 0; transition: opacity 0.9s ease; }
   .stage.live :global(canvas) { opacity: 1; }
-  .fallback { position: absolute; inset: 0; display: grid; place-items: center; background: #fcfcfd; transition: opacity 0.9s ease; }
-  .stage.live .fallback { opacity: 0; pointer-events: none; }
-  .site { display: block; width: 100%; height: auto; }
   .hud {
-    padding: 12px 16px 14px; border-top: 1px solid var(--line); background: #fff;
+    padding: 12px 16px 14px; border-top: 1px solid var(--line); background: var(--surface);
     font: 12.5px/1.4 var(--font-body); color: var(--ink); min-height: 96px;
   }
   .hud-t { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.08em; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--red); display: flex; align-items: center; gap: 6px; }
@@ -170,7 +145,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .stage :global(.atag i) { width: 7px; height: 7px; border-radius: 50%; }
   .stage :global(.atag b) { font-weight: 500; color: var(--muted); }
   .stage :global(.atag.talk) { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(202,34,48,0.18); }
-  .stage :global(.abubble) { position: absolute; left: 0; top: 0; max-width: 210px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(25,27,32,0.12); font: 12.5px/1.35 var(--font-body); color: var(--ink); opacity: 0; }
+  .stage :global(.abubble) { position: absolute; left: 0; top: 0; max-width: 210px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(25,27,32,0.12); font: 12.5px/1.35 var(--font-body); color: var(--ink); opacity: 0; }
   .stage :global(.abubble.show) { animation: pop 0.35s ease forwards; }
   .stage :global(.abubble .who) { display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
   .stage :global(.abubble .who i) { width: 7px; height: 7px; border-radius: 50%; }
@@ -187,31 +162,11 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
     .stage :global(.abubble) { max-width: 170px; font-size: 11.5px; }
   }
   @keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(255,77,90,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,90,0); } }
-  .ln { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
-  .ln.thin { stroke-width: 1; stroke: #9aa0a8; }
-  .ln.red { stroke: var(--red); stroke-width: 2; }
-  .ln.dash { stroke-dasharray: 4 5; }
-  .weight { fill: var(--ink); }
-  .cab { fill: var(--red); }
-  .tr { fill: var(--ink); }
-  .cable { stroke: var(--ink); stroke-width: 1.2; }
-  .hook { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
-  .load { fill: var(--red); }
-  .trolley { animation: trolley 9s ease-in-out infinite; }
-  @keyframes trolley { 0%, 100% { transform: translateX(185px); } 45%, 55% { transform: translateX(285px); } }
-  .link { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 3 5; }
-  .chip { fill: var(--ink); }
-  .ai text { font: 700 14px var(--font-head); fill: #fff; letter-spacing: 0.04em; }
-  .sig { fill: var(--red); }
-  .frame .ln { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 2.4s ease forwards; }
-  .frame .ln.dash { stroke-dasharray: 4 5; stroke-dashoffset: 0; animation: blinkd 1.6s ease-in-out infinite; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes blinkd { 50% { opacity: 0.2; } }
 
   .sub-head { font-size: clamp(22px, 2.24vw, 25px); margin: 0 0 22px; }
   .interests { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .interest { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--white); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; }
-  .interest:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -26px rgba(25, 27, 32, 0.35); border-color: #d3d7dd; }
+  .interest:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .i-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--red-soft); color: var(--red); margin-bottom: 16px; transition: background 0.3s, color 0.3s, transform 0.4s; }
   .interest:hover .i-icon { background: var(--red); color: #fff; transform: rotate(-6deg) scale(1.05); }
   .i-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -235,7 +190,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
   .type { font-style: italic; color: var(--muted); }
-  .first { color: #fff; background: var(--ink); border-radius: 999px; padding: 0 9px; }
+  .first { color: #fff; background: var(--block); border-radius: 999px; padding: 0 9px; }
   .cites { color: var(--red); background: var(--red-soft); border-radius: 999px; padding: 0 9px; }
   .title { font-family: var(--font-head); font-size: 18px; line-height: 1.25; color: var(--ink); transition: color 0.2s; }
   .title:hover { color: var(--red); }
@@ -253,7 +208,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .viz-btn.open svg { transform: rotate(90deg); }
   @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
   .cite-text { flex: 1; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
-  .copy-cite { flex-shrink: 0; font: 12.5px var(--font-body); color: #fff; background: var(--ink); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
+  .copy-cite { flex-shrink: 0; font: 12.5px var(--font-body); color: #fff; background: var(--block); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
   .copy-cite:hover { background: var(--red); }
   .authors { font-size: 14px; color: var(--ink-2); }
   .venue { font-size: 14px; font-style: italic; color: var(--muted); }

@@ -18,7 +18,7 @@ export interface Paper {
   authors: string;
   venue: string;
   year: number;
-  type: 'Journal article' | 'Preprint' | 'Conference paper';
+  type: 'Journal article' | 'Preprint' | 'Conference paper' | 'Poster';
   link: string;
   citedBy?: number;
   cite: string;
@@ -64,6 +64,18 @@ export const papers: Paper[] = [
     cite: 'Billah, W., Alam, M. T., & Ahmed, F. (2024). An experimental study on flexural strength behavior of lightweight concrete using ECC layer. Paper presented at ICCESD 2024, KUET, Bangladesh.',
     firstAuthor: true,
     tags: ['Concrete', 'Experimental'],
+  },
+  {
+    title: 'Risk-aware safety intervention in construction: a deep reinforcement learning framework for optimizing managerial decisions using OSHA incident data',
+    authors: 'W. Billah, M. A. Aman',
+    venue: 'The 1st International Online Conference on CivilEng (MDPI Sciforum), poster',
+    year: 2026,
+    type: 'Poster',
+    link: 'https://sciforum.net/paper/37138',
+    viz: 'safety',
+    cite: 'Billah, W., & Aman, M. A. (2026). Risk-aware safety intervention in construction: A deep reinforcement learning framework for optimizing managerial decisions using OSHA incident data [Poster presentation]. The 1st International Online Conference on CivilEng. https://sciforum.net/paper/37138',
+    firstAuthor: true,
+    tags: ['Reinforcement learning', 'Construction safety'],
   },
   {
     title: 'From Knowledge to Action: Outcomes of the 2025 Large Language Model (LLM) Hackathon for Applications in Materials Science and Chemistry',

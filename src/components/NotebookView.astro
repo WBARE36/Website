@@ -44,7 +44,7 @@ const codeCount = cells.filter((c) => c.type === 'code').length;
 const plotCount = cells.reduce((s, c) => s + (c.type === 'code' ? c.outs.filter((o) => o.kind === 'img').length : 0), 0);
 ---
 {exists && (
-  <section class="nbv" data-nbv>
+  <section class="nbv light-island" data-nbv>
     <header class="nb-bar">
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="nb-name">{title ?? file}</span>
@@ -94,7 +94,7 @@ const plotCount = cells.reduce((s, c) => s + (c.type === 'code' ? c.outs.filter(
 </script>
 
 <style>
-  .nbv { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+  .nbv { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
   .nb-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--paper-2); }
   .dots { display: flex; gap: 6px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d7dade; }
@@ -103,13 +103,13 @@ const plotCount = cells.reduce((s, c) => s + (c.type === 'code' ? c.outs.filter(
   .nb-meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
   .nb-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   .nb-btn { font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--ink); transition: transform 0.2s, background 0.2s, color 0.2s; }
-  .nb-btn:hover { transform: translateY(-2px); background: var(--ink); color: #fff; }
-  .nb-btn.dark { background: var(--ink); color: #fff; }
+  .nb-btn:hover { transform: translateY(-2px); background: var(--block); color: #fff; }
+  .nb-btn.dark { background: var(--block); color: #fff; }
   .nb-body { position: relative; max-height: 760px; overflow: hidden; padding: 18px clamp(12px, 2vw, 24px) 24px; }
   .nbv.open .nb-body { max-height: none; }
-  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(transparent, var(--surface)); pointer-events: none; }
   .nbv.open .fade { display: none; }
-  .nb-more { display: block; width: 100%; padding: 14px; border: 0; border-top: 1px solid var(--line); background: #fff; font: 14px var(--font-body); color: var(--red-deep); cursor: pointer; }
+  .nb-more { display: block; width: 100%; padding: 14px; border: 0; border-top: 1px solid var(--line); background: var(--surface); font: 14px var(--font-body); color: var(--red-deep); cursor: pointer; }
   .nb-more:hover { background: var(--red-soft); }
 
   .cell { margin: 0 0 14px; min-width: 0; }
@@ -120,11 +120,11 @@ const plotCount = cells.reduce((s, c) => s + (c.type === 'code' ? c.outs.filter(
   .md :global(img) { max-width: 100%; }
   .src { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; }
   .prompt { font-family: var(--font-mono); font-size: 12px; color: #9aa0a8; padding-top: 12px; text-align: right; }
-  .src-code { border: 1px solid var(--line); border-radius: 8px; background: #f8f9fa; overflow: hidden; }
-  .src-code :global(pre.astro-code) { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.6; background: #f8f9fa !important; }
+  .src-code { border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+  .src-code :global(pre.astro-code) { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.6; background: var(--surface-2) !important; }
   .src-code :global(pre code) { background: none; padding: 0; font-size: inherit; color: inherit; }
   .outs { margin: 6px 0 0 52px; display: grid; gap: 8px; min-width: 0; }
-  .txt { margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); background: #fff; border-left: 2px solid var(--line); max-height: 420px; overflow: auto; }
+  .txt { margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); background: var(--surface); border-left: 2px solid var(--line); max-height: 420px; overflow: auto; }
   .txt.err { color: var(--red-deep); border-color: var(--red); background: var(--red-soft); }
   .plot { display: block; max-width: min(100%, 720px); height: auto; border-radius: 6px; }
   .tbl { overflow-x: auto; font-size: 12.5px; font-family: var(--font-mono); }

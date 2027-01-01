@@ -2,11 +2,16 @@
   /* White and cool grey, near-black ink, one crisp red accent */
   --paper: #ffffff;
   --paper-2: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f8f9fa;
   --white: #ffffff;
   --ink: #191b20;
   --ink-2: #454950;
   --muted: #5c6370;
   --line: #dfe2e6;
+  --line-strong: #b9bec6;
+  --block: #191b20;
+  --glass: rgba(255, 255, 255, 0.92);
 
   --red: #ca2230;
   --red-deep: #a81b27;
@@ -18,15 +23,40 @@
   --accent-soft: var(--red-soft);
   --clay: var(--red);
 
-  --font-head: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
-  --font-body: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Times New Roman', Times, Georgia, serif;
+  --font-serif: 'Times New Roman', Times, Georgia, serif;
+  --font-body: 'Times New Roman', Times, Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --radius: 14px;
   --wrap: 1180px;
-  --side: 240px;
+  --side: 208px;
   --bar: 0px;
+  color-scheme: light;
+}
+/* Dark theme: follows the system unless the visitor picked one */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1115; --paper-2: #171a1f; --surface: #15181d; --surface-2: #1b1f25; --white: #15181d;
+    --ink: #eceef1; --ink-2: #c4c8cf; --muted: #9098a3; --line: #2a2f36; --line-strong: #3d434c;
+    --block: #1d2128; --glass: rgba(15, 17, 21, 0.9);
+    --red: #e5484d; --red-deep: #ff7a80; --red-soft: rgba(229, 72, 77, 0.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1115; --paper-2: #171a1f; --surface: #15181d; --surface-2: #1b1f25; --white: #15181d;
+  --ink: #eceef1; --ink-2: #c4c8cf; --muted: #9098a3; --line: #2a2f36; --line-strong: #3d434c;
+  --block: #1d2128; --glass: rgba(15, 17, 21, 0.9);
+  --red: #e5484d; --red-deep: #ff7a80; --red-soft: rgba(229, 72, 77, 0.14);
+  color-scheme: dark;
+}
+/* Figures (visual abstracts, the 3D scene, notebooks) keep their light artwork in both themes */
+.light-island {
+  --paper: #ffffff; --paper-2: #f3f4f6; --surface: #ffffff; --surface-2: #f8f9fa; --white: #ffffff;
+  --ink: #191b20; --ink-2: #454950; --muted: #5c6370; --line: #dfe2e6; --line-strong: #b9bec6;
+  --block: #191b20; --red: #ca2230; --red-deep: #a81b27; --red-soft: #fff0f1;
+  color: var(--ink); color-scheme: light;
 }
 @media (max-width: 1099px) { :root { --side: 0px; --bar: 64px; } }
 @media (min-width: 1100px) { :root.side-collapsed { --side: 0px; } }
@@ -36,21 +66,21 @@ main, .footer { transition: margin-left 0.35s cubic-bezier(.2,.8,.2,1); }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
+  transition: background 0.3s, color 0.3s;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.65;
-  font-feature-settings: 'cv11', 'ss01';
+  font-size: 16.5px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 h1, h2, h3, h4 {
   font-family: var(--font-head);
-  font-weight: 620;
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.01em;
   margin: 0;
   color: var(--ink);
 }
@@ -72,7 +102,7 @@ strong { font-weight: 700; color: var(--ink); }
 main, .footer { margin-left: var(--side); }
 main { padding-top: var(--bar); min-height: 100vh; }
 @media (min-width: 1800px) { :root { --wrap: 1360px; } }
-@media (min-width: 2200px) { :root { --wrap: 1560px; --side: 300px; } body { font-size: 16px; } }
+@media (min-width: 2200px) { :root { --wrap: 1560px; --side: 232px; } body { font-size: 17.5px; } }
 
 /* Buttons and chips */
 .btn {
@@ -82,7 +112,7 @@ main { padding-top: var(--bar); min-height: 100vh; }
   border: 1px solid var(--ink); color: var(--ink); background: transparent;
   transition: background 0.25s, color 0.25s, transform 0.25s;
 }
-.btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+.btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
 .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.primary:hover { background: var(--red-deep); border-color: var(--red-deep); }
 .chip {

@@ -46,6 +46,7 @@ const blocks = [
       <div class="stack" data-reveal data-delay="0.15">
         {d.stack.map((s) => <span class="chip">{s}</span>)}
       </div>
+      {d.repo && <a class="btn primary repo" href={d.repo} target="_blank" rel="noopener" data-reveal data-delay="0.2">View the code on GitHub ↗</a>}
     </header>
 
     {d.pipeline.length > 0 && (
@@ -92,6 +93,12 @@ const blocks = [
       <section class="wrap nb-section" data-reveal>
         <div class="panel-head"><span class="kicker">The notebook, cell by cell</span></div>
         <NotebookView file={d.notebook} colab={d.colab} title={d.notebook} />
+      </section>
+    )}
+    {d.notebooks.length > 0 && (
+      <section class="wrap nb-section" data-reveal>
+        <div class="panel-head"><span class="kicker">The notebooks, cell by cell</span></div>
+        <div class="nb-stack">{d.notebooks.map((n) => <NotebookView file={n.file} colab={n.colab} title={n.title} />)}</div>
       </section>
     )}
 
@@ -226,11 +233,13 @@ const blocks = [
   .code-panel { margin-top: 40px; }
   .pipe-wrap { margin-top: 8px; }
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
-  .res { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 2px; background: #fff; transition: transform 0.25s; }
+  .res { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 2px; background: var(--surface); transition: transform 0.25s; }
   .res:hover { transform: translateY(-2px); }
   .res-v { font-family: var(--font-head); font-size: clamp(22px, 1.98vw, 24px); color: var(--red); line-height: 1.1; }
   .res-l { font-size: 13.5px; color: var(--muted); }
   .nb-section { margin-top: 56px; }
+  .nb-stack { display: grid; gap: 18px; }
+  .repo { margin-top: 22px; }
   .nb-section .panel-head { margin-bottom: 14px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { font: 14px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: all 0.2s; }

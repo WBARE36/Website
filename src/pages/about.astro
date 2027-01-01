@@ -9,11 +9,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Drop a photo at public/about/wahid.jpg and it replaces the monogram.
 const photo = fs.existsSync('public/about/wahid.jpg') ? `${base}/about/wahid.jpg` : '';
 const projects = await getCollection('projects');
-const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+const pubs = papers.filter((p) => p.type !== 'Poster');
+const firstAuthor = pubs.filter((p) => p.firstAuthor).length;
 
 const stats = [
-  { value: '3.844', unit: '/ 4', label: 'MS CGPA at KFUPM' },
-  { value: String(papers.length), unit: '', label: `publications, ${firstAuthor} as first author` },
+  { value: String(pubs.length), unit: '', label: `publications, ${firstAuthor} as first author` },
   { value: String(scholar.citations), unit: '', label: 'citations on Google Scholar' },
   { value: String(projects.length), unit: '', label: 'projects on this site' },
   { value: '19', unit: 'of 131', label: 'merit position, BSc at CUET' },
@@ -23,12 +23,12 @@ const education = [
   {
     when: 'Aug 2024 to May 2026', what: 'MS, Construction Engineering and Management',
     where: 'King Fahd University of Petroleum & Minerals (KFUPM), Saudi Arabia',
-    facts: ['CGPA 3.844 / 4', 'Fully funded scholarship', 'Advisor: Dr. Ibrahim Yahaya Wuni'],
+    facts: ['Fully funded scholarship', 'Advisor: Dr. Ibrahim Yahaya Wuni'],
   },
   {
     when: '2018 to June 2023', what: 'BSc, Civil Engineering',
     where: 'Chittagong University of Engineering & Technology (CUET), Bangladesh',
-    facts: ['CGPA 3.26 / 4, last two years 3.54', 'Merit position 19 of 131', 'Major: Structural, minor: Water Resources'],
+    facts: ['Merit position 19 of 131', 'Major: Structural, minor: Water Resources'],
   },
   {
     when: '2017', what: 'Higher Secondary Certificate', where: 'Chittagong College, Bangladesh',
@@ -42,9 +42,7 @@ const education = [
 
 const pipeline = [
   { status: 'Accepted', text: 'Benefits and challenges of integrating augmented and virtual reality in heavy construction equipment operation', venue: 'Smart Infrastructure and Construction' },
-  { status: 'Accepted', text: 'Risk-aware safety intervention in construction: a deep reinforcement learning framework using OSHA incident data', venue: '1st International Online Conference on CivilEng (MDPI), for presentation' },
   { status: 'Under review', text: 'A science mapping of ChatGPT and generative AI studies in business research', venue: 'Management Research Review' },
-  { status: 'In progress', text: 'Who is better at project scheduling? Generative AI or construction professionals?', venue: 'With Dr. I. Y. Wuni' },
 ];
 
 const experience = [
@@ -68,7 +66,7 @@ const toolkit = [
 const links = [
   site.links.email && { label: 'Email', href: `mailto:${site.links.email}`, note: site.links.email },
   site.links.linkedin && { label: 'LinkedIn', href: site.links.linkedin, note: 'Career and updates' },
-  { label: 'Google Scholar', href: scholar.url, note: `${papers.length} publications` },
+  { label: 'Google Scholar', href: scholar.url, note: `${pubs.length} publications` },
   site.links.github && { label: 'GitHub', href: site.links.github, note: 'Code and plugins' },
 ].filter(Boolean) as { label: string; href: string; note: string }[];
 ---
@@ -252,19 +250,19 @@ const links = [
 
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(28px, 5vw, 64px); align-items: center; padding-top: clamp(40px, 6vw, 80px); }
-  h1 { font-size: clamp(30px, 3.4vw, 44px); margin: 6px 0 20px; max-width: 20ch; }
+  h1 { font-size: clamp(30px, 3.4vw, 44px); margin: 6px 0 20px; max-width: 24ch; }
   .lede { color: var(--ink-2); max-width: 62ch; margin-bottom: 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink-2); }
   .live { width: 7px; height: 7px; border-radius: 50%; background: #1f9d4c; box-shadow: 0 0 0 3px rgba(31,157,76,0.18); }
-  .portrait-card { margin: 0; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: #fff; }
+  .portrait-card { margin: 0; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--surface); }
   .portrait { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
-  .monogram { aspect-ratio: 4 / 5; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 64px var(--font-head); letter-spacing: -0.03em; }
+  .monogram { aspect-ratio: 4 / 5; border-radius: 10px; background: var(--block); color: #fff; display: grid; place-items: center; font: 600 64px var(--font-head); letter-spacing: -0.03em; }
   figcaption { display: grid; gap: 2px; padding: 12px 6px 4px; }
   figcaption strong { font-size: 15px; }
   figcaption span { font-size: 12.5px; color: var(--muted); }
 
-  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; margin-top: clamp(36px, 5vw, 56px); background: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; margin-top: clamp(36px, 5vw, 56px); background: var(--surface); }
   .stat { padding: 18px 20px; display: grid; gap: 4px; border-left: 1px solid var(--line); }
   .stat:first-child { border-left: 0; }
   .num { display: flex; align-items: baseline; gap: 5px; }
@@ -282,12 +280,12 @@ const links = [
   .more:hover { text-decoration: underline; }
   h3 { font-size: 16.5px; line-height: 1.35; }
   .muted { color: var(--muted); font-size: 14px; }
-  .card { display: block; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 18px 20px; transition: transform 0.25s, border-color 0.25s; }
-  .card:hover { transform: translateY(-2px); border-color: #b9bec6; }
+  .card { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 18px 20px; transition: transform 0.25s, border-color 0.25s; }
+  .card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .card p { font-size: 14.5px; }
   .card + .card { margin-top: 12px; }
 
-  .thesis { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: clamp(20px, 3vw, 40px); padding: clamp(22px, 3vw, 34px); border-radius: 16px; background: var(--ink); color: #fff; }
+  .thesis { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: clamp(20px, 3vw, 40px); padding: clamp(22px, 3vw, 34px); border-radius: 16px; background: var(--block); color: #fff; }
   .thesis h3 { color: #fff; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.3; margin: 8px 0 12px; }
   .thesis p { color: rgba(255,255,255,0.75); font-size: 15px; }
   .thesis .tag { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #ff8a93; }
@@ -297,7 +295,7 @@ const links = [
 
   .timeline { list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 1px solid var(--line); display: grid; gap: 22px; }
   .timeline li { position: relative; }
-  .timeline li::before { content: ''; position: absolute; left: -26px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
+  .timeline li::before { content: ''; position: absolute; left: -26px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2px solid var(--red); }
   .when { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
   .where { color: var(--ink-2); font-size: 14px; margin: 2px 0 8px; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -331,7 +329,7 @@ const links = [
   .tools { display: flex; flex-wrap: wrap; gap: 6px; }
   .tools span { font-size: 12.5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
 
-  .contact-box { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; background: var(--ink); color: #fff; border-radius: 18px; padding: clamp(28px, 4vw, 48px); margin-bottom: clamp(48px, 6vw, 80px); }
+  .contact-box { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; background: var(--block); color: #fff; border-radius: 18px; padding: clamp(28px, 4vw, 48px); margin-bottom: clamp(48px, 6vw, 80px); }
   .contact-box h2 { color: #fff; font-size: clamp(22px, 2.4vw, 30px); margin-top: 4px; }
   .contact-box .kicker { color: #ff8a93; }
   .sub { color: rgba(255,255,255,0.7); margin-top: 10px; font-size: 15px; }
@@ -341,9 +339,9 @@ const links = [
   .lk small { color: rgba(255,255,255,0.6); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 
   @media (max-width: 1000px) {
-    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .stat:nth-child(4) { border-left: 0; }
-    .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
     .two, .thesis, .contact-box { grid-template-columns: 1fr; }
     .thesis dl { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 16px; }
   }

@@ -1,7 +1,7 @@
 ---
 title: "Predicting Customer Churn"
 tagline: "Four classifiers compete to flag the telecom customers who are about to leave."
-order: 101
+order: 102
 featured: true
 category: "ai-ml"
 stack: ["Python", "pandas", "scikit-learn", "Matplotlib"]
@@ -19,6 +19,11 @@ impact:
   - "A clear ranking of the four models on the metrics that matter for retention."
   - "A recommendation on which model to deploy, and why recall matters more than precision here."
   - "A short list of the customer traits that drive churn, ready for a retention team to act on."
+results:
+  - { label: "ROC-AUC, Random Forest", value: "0.845" }
+  - { label: "Test accuracy", value: "80.6%" }
+  - { label: "Churners caught, balanced forest", value: "293 of 374" }
+  - { label: "Customers in test set", value: "1,409" }
 notebook: "customer-churn.ipynb"
 colab: "https://colab.research.google.com/drive/1xxNW7t8O2emrefbqmHrew5qVNxJgmEk8?usp=sharing"
 pipeline:

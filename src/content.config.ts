@@ -27,6 +27,8 @@ const projects = defineCollection({
     }).default({ steps: [], routes: [] }),
     // AI & ML projects: a notebook in public/notebooks/, its Colab link and an animated pipeline
     notebook: z.string().optional(),
+    notebooks: z.array(z.object({ file: z.string(), title: z.string(), colab: z.string().optional() })).default([]),
+    repo: z.string().optional(),
     colab: z.string().optional(),
     results: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     pipeline: z.array(z.object({

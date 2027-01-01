@@ -1,7 +1,7 @@
 ---
 title: "House Prices: Linear, Ridge and Lasso"
 tagline: "Three regression models estimate home values and are judged on four error metrics."
-order: 107
+order: 108
 featured: false
 category: "ai-ml"
 stack: ["Python", "pandas", "scikit-learn", "NumPy"]
@@ -19,6 +19,11 @@ impact:
   - "A side by side table that shows which model predicts prices best."
   - "A clear view of what Ridge and Lasso change compared with plain least squares."
   - "A compact regression template for any tabular price data."
+results:
+  - { label: "Best R², Linear", value: "0.669" }
+  - { label: "RMSE", value: "4.93" }
+  - { label: "MAE", value: "3.19" }
+  - { label: "Ridge R²", value: "0.666" }
 notebook: "house-price-regression.ipynb"
 colab: "https://colab.research.google.com/drive/18b-i_siMJKnjdy4qNZDIOPjvsUDIUN1c?usp=sharing"
 pipeline:

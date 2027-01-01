@@ -1,7 +1,7 @@
 ---
 title: "Shopping Cart Engine in Python"
 tagline: "An object-oriented cart with discounts, clean receipts and carts you can add together."
-order: 110
+order: 101
 featured: false
 category: "ai-ml"
 stack: ["Python", "OOP"]
@@ -18,6 +18,10 @@ how:
 impact:
   - "A tested, reusable cart class with the discount rule built in."
   - "Readable code that shows I can turn business rules into clean Python objects."
+results:
+  - { label: "Methods in the class", value: "8" }
+  - { label: "Discount above", value: "3,000" }
+  - { label: "Combined cart, after 10% off", value: "5,850" }
 notebook: "shopping-cart-oop.ipynb"
 colab: "https://colab.research.google.com/drive/1D8gLB8vvGlKcAJsU9TvrEntDzIdRR976?usp=sharing"
 pipeline:

@@ -1,7 +1,7 @@
 ---
 title: "Finding Species Without Labels"
 tagline: "K-Means, PCA, hierarchical clustering and DBSCAN try to rediscover iris species on their own."
-order: 105
+order: 106
 featured: false
 category: "ai-ml"
 stack: ["Python", "scikit-learn", "SciPy", "Matplotlib"]
@@ -19,6 +19,11 @@ impact:
   - "A comparison table of clusters found and noise detected for every method."
   - "Plots that show which method separates the groups most cleanly."
   - "A plain explanation of when to reach for K-Means, hierarchical clustering or DBSCAN."
+results:
+  - { label: "Variance kept by 2 PCs", value: "95.8%" }
+  - { label: "Silhouette, K-Means", value: "0.460" }
+  - { label: "Silhouette, after PCA", value: "0.509" }
+  - { label: "DBSCAN noise points", value: "26" }
 notebook: "iris-unsupervised-learning.ipynb"
 colab: "https://colab.research.google.com/drive/1QTN0n6dj7PNuMGYtx7wwndvQjzCni82z?usp=sharing"
 pipeline:

@@ -1,7 +1,7 @@
 ---
 title: "Who Survived the Titanic?"
 tagline: "An exploratory analysis that lets the passenger data explain who made it off the ship."
-order: 108
+order: 109
 featured: false
 category: "ai-ml"
 stack: ["Python", "pandas", "Seaborn", "Matplotlib"]
@@ -12,17 +12,22 @@ why:
   - "A chart often answers a question faster than a model can."
 how:
   - "Loaded the data and checked its types, summary statistics and missing values."
-  - "Dropped Cabin after measuring how much of it was missing, and filled Embarked with the mode and Age with the median."
+  - "Dropped Cabin, which was 77.1% empty, and filled Embarked with the mode and Age with the median."
   - "Plotted survival, class and age distributions one variable at a time."
   - "Cross-tabulated and plotted survival by sex, class, age and port to find the strongest signals."
 impact:
   - "A short written conclusion naming the strongest predictors of survival."
   - "Justified choices for every missing value, not silent defaults."
   - "A reusable EDA checklist for any new tabular dataset."
+results:
+  - { label: "Overall survival", value: "38.4%" }
+  - { label: "Women survived", value: "74.2%" }
+  - { label: "Men survived", value: "18.9%" }
+  - { label: "First class survived", value: "63.0%" }
 notebook: "titanic-survival-eda.ipynb"
 colab: "https://colab.research.google.com/drive/1R7b_BDUGrX26dvKCpQ_g__krb18sltFs?usp=sharing"
 pipeline:
-  - { label: "Passenger list", detail: "Titanic passenger records", icon: "data" }
+  - { label: "Passenger list", detail: "891 passengers", icon: "data" }
   - { label: "Inspect", detail: "Types and gaps", icon: "explore" }
   - { label: "Impute", detail: "Drop, mode, median", icon: "clean" }
   - { label: "One variable", detail: "Distributions", icon: "explore" }

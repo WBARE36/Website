@@ -1,7 +1,7 @@
 ---
 title: "Heart Disease Records with pandas"
 tagline: "Selecting, counting and filtering patient records to find the high-risk group."
-order: 109
+order: 110
 featured: false
 category: "ai-ml"
 stack: ["Python", "pandas"]
@@ -18,6 +18,11 @@ how:
 impact:
   - "A clean count of the high-risk patients that meet both conditions."
   - "A compact reference for the pandas moves I use in every project."
+results:
+  - { label: "Patient records", value: "1,025" }
+  - { label: "With heart disease", value: "526" }
+  - { label: "Older than 50", value: "710" }
+  - { label: "Disease and cholesterol > 240", value: "222" }
 notebook: "heart-disease-pandas.ipynb"
 colab: "https://colab.research.google.com/drive/1U4fyOkETRuqsdiPzXNG-lCWtCFpxDlXw?usp=sharing"
 pipeline:

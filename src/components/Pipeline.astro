@@ -68,15 +68,15 @@ const icons: Record<string, string> = {
 </script>
 
 <style>
-  .pipe { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: clamp(18px, 2.6vw, 30px); }
+  .pipe { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: clamp(18px, 2.6vw, 30px); }
   .pipe-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-  .replay { display: inline-flex; align-items: center; gap: 6px; font: 13.5px var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+  .replay { display: inline-flex; align-items: center; gap: 6px; font: 13.5px var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
   .replay:hover { transform: translateY(-2px); border-color: var(--ink); }
   .replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
   .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
   .stage { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px; }
-  .node { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--muted); transition: all 0.45s cubic-bezier(.2,.8,.2,1); margin-bottom: 8px; }
+  .node { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); transition: all 0.45s cubic-bezier(.2,.8,.2,1); margin-bottom: 8px; }
   .node svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .tick { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #1f9d4c; color: #fff; font-size: 11px; display: grid; place-items: center; transform: scale(0); transition: transform 0.35s; }
   .wire { position: absolute; top: 27px; left: calc(50% + 34px); right: calc(-50% + 34px - 12px); height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }

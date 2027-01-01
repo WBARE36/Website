@@ -1,7 +1,4 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -21,9 +18,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <script is:inline>document.documentElement.classList.add('js'); try { if (localStorage.getItem('side') === 'collapsed') document.documentElement.classList.add('side-collapsed'); } catch (e) {}</script>
+    <script is:inline>document.documentElement.classList.add('js'); try { var d = document.documentElement; if (localStorage.getItem('side') === 'collapsed') d.classList.add('side-collapsed'); var th = localStorage.getItem('theme'); if (th === 'dark' || th === 'light') d.setAttribute('data-theme', th); } catch (e) {}</script>
   </head>
   <body>
     <Nav />
