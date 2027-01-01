@@ -137,7 +137,7 @@ const blocks = [
   .back:hover { color: var(--ink); }
   .back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .meta { display: flex; gap: 10px; align-items: center; font-style: italic; font-size: 17px; }
-  .num { color: var(--accent); }
+  .num { color: var(--red); }
   .sep, .cat { color: var(--muted); }
   h1 { font-size: clamp(44px, 6.4vw, 84px); margin: 14px 0 22px; }
   .tagline { font-size: clamp(19px, 2.2vw, 24px); color: var(--ink-2); max-width: 900px; font-style: italic; }
@@ -150,7 +150,7 @@ const blocks = [
   .lead { font-size: clamp(22px, 2.6vw, 29px); line-height: 1.5; color: var(--ink); font-family: var(--font-head); margin-bottom: 72px; }
   .block { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding: 44px 0; border-top: 1px solid var(--line); }
   .block-label { display: flex; flex-direction: column; gap: 6px; }
-  .idx { font-style: italic; font-size: 16px; color: var(--accent); }
+  .idx { font-style: italic; font-size: 16px; color: var(--red); }
   .block-label h2 { font-size: 32px; }
   .block ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
   .block li { position: relative; padding-left: 26px; color: var(--ink-2); font-size: 18px; }
@@ -160,7 +160,7 @@ const blocks = [
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { font: 14.5px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: all 0.2s; }
   .tab:hover { border-color: var(--accent); }
-  .tab.active { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
+  .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
   .code { display: none; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--white); }
   .code.active { display: block; animation: fade 0.4s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
@@ -190,7 +190,7 @@ const blocks = [
   .pg { display: flex; flex-direction: column; gap: 4px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--white); transition: transform 0.3s, box-shadow 0.3s; }
   .pg:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px rgba(62, 79, 98, 0.35); }
   .next { text-align: right; }
-  .pg-label { font-style: italic; font-size: 15px; color: var(--accent); }
+  .pg-label { font-style: italic; font-size: 15px; color: var(--red); }
   .pg-title { font-family: var(--font-head); font-size: 24px; }
 
   @media (max-width: 760px) {

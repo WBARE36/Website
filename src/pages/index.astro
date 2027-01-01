@@ -26,8 +26,7 @@ const links = [
   <!-- Hero -->
   <section class="hero">
     <div class="wrap">
-      <p class="kicker" data-hero>{site.name}, {site.role}</p>
-      <h1 class="hero-title" data-hero>I make AI do the <em>busywork.</em></h1>
+      <h1 class="hero-title" data-hero>I make AI do the <em>busywork</em><span class="stop">.</span></h1>
       <p class="hero-intro" data-hero>{site.intro}</p>
       <div class="hero-cta" data-hero>
         <a href="#projects" class="btn primary">See my work</a>
@@ -99,8 +98,9 @@ const links = [
 
 <style>
   .hero { padding: 180px 0 90px; text-align: center; }
-  .hero-title { font-size: clamp(50px, 7.6vw, 96px); margin: 18px 0 28px; }
-  .hero-title em { color: var(--accent); }
+  .hero-title { font-size: clamp(50px, 7.6vw, 96px); margin: 0 0 28px; }
+  .hero-title em { color: var(--blue); }
+  .stop { color: var(--red); }
   .hero-intro { max-width: 760px; margin-inline: auto; font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); }
   .hero-cta { display: flex; justify-content: center; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
   .hero-flow { margin: 64px auto 0; padding: 24px; border-radius: var(--radius); background: var(--paper-2); border: 1px solid var(--line); width: fit-content; max-width: 100%; text-align: left; }
@@ -108,11 +108,11 @@ const links = [
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
   .stat + .stat { border-left: 1px solid var(--line); }
-  .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--accent-deep); }
+  .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--blue); }
 
   .filters { display: flex; gap: 8px; flex-wrap: wrap; }
   .filter { font: 15px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
-  .filter.active { background: var(--accent-deep); color: #fff; border-color: var(--accent-deep); }
+  .filter.active { background: var(--blue); color: #fff; border-color: var(--blue); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .grid :global(.card.hidden) { display: none; }
 
@@ -121,13 +121,16 @@ const links = [
   .track { display: flex; width: max-content; animation: slide 70s linear infinite; }
   .ticker:hover .track { animation-play-state: paused; }
   .tool { font-family: var(--font-head); font-size: 30px; padding: 22px 0; white-space: nowrap; color: var(--ink); }
-  .tool::after { content: '·'; color: var(--accent); margin: 0 28px; }
-  .tool:nth-child(even) { font-style: italic; color: var(--accent-deep); }
+  .tool::after { content: '·'; color: var(--red); margin: 0 28px; }
+  .tool:nth-child(even) { font-style: italic; color: var(--blue); }
   @keyframes slide { to { transform: translateX(-50%); } }
 
-  .contact { text-align: center; padding: 20px 0; }
-  .contact h2 { font-size: clamp(36px, 5vw, 58px); max-width: 820px; margin: 10px auto 16px; }
-  .contact-text { color: var(--ink-2); font-size: 19px; }
+  .contact { text-align: center; padding: 80px 32px; border-radius: 22px; background: var(--blue); color: #fff; }
+  .contact .kicker { color: #fff; opacity: 0.85; }
+  .contact h2 { font-size: clamp(36px, 5vw, 58px); max-width: 820px; margin: 10px auto 16px; color: #fff; }
+  .contact-text { color: #eef2f6; font-size: 19px; }
+  .contact .btn.primary { background: var(--ink); border-color: var(--ink); }
+  .contact .btn.primary:hover { background: #fff; color: var(--ink); border-color: #fff; }
   .contact-links { display: flex; justify-content: center; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
 
   @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }

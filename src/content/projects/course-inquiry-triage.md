@@ -4,7 +4,7 @@ tagline: "Lead triage for Bangla, English and Banglish: tested, secured and cost
 order: 9
 featured: true
 category: "ai-automation"
-stack: ["n8n", "Claude Haiku", "Anthropic API", "Slack", "Google Sheets", "Gmail", "Bash and PowerShell tests"]
+stack: ["n8n", "LLMs", "Slack", "Google Sheets", "Gmail", "Bash and PowerShell tests"]
 what: "A production-ready n8n and Claude system for an education company. It collects every enquiry from the website and Facebook Lead Forms, understands Bangla, English and Banglish, scores the lead, writes a reply in Bangla and sends it to the right team through Slack, Google Sheets or Gmail."
 why:
   - "Hundreds of enquiries can arrive in a single day. When a sales team reads them all by hand, hot leads go cold."

@@ -4,14 +4,14 @@ tagline: "A polite, rule-following support agent that answers travel questions i
 order: 1
 featured: true
 category: "ai-automation"
-stack: ["n8n", "Telegram Bot API", "Groq", "Prompt engineering"]
+stack: ["n8n", "Telegram Bot API", "LLMs", "Prompt engineering"]
 what: "Travel customers ask the same things again and again. Do I need a visa? How much is the Thailand package? Are you open on Friday? I built a Telegram bot that answers these questions for a travel agency the way a trained support executive would. It replies in English or Bangla, depending on how the customer writes."
 why:
   - "Customers send messages at all hours, but the office opens at 9 AM."
   - "Staff spend a big part of the day typing the same replies."
   - "A careless bot is risky here. One made-up visa rule or wrong price can lose a customer for good."
 how:
-  - "The workflow runs in **n8n**. A Telegram trigger passes each message to an AI agent running on Groq (`gpt-oss-120b`), and the reply goes straight back to the chat."
+  - "The workflow runs in **n8n**. A Telegram trigger passes each message to an AI agent running on an open-source LLM, and the reply goes straight back to the chat."
   - "There is no database, no memory and no outside tool. Every behaviour comes from one carefully written system prompt."
   - "That prompt sets firm rules. The bot never invents prices, policies or visa requirements, and it points people to official embassy sources."
   - "When details are missing, it asks for them: nationality, travel dates, number of travellers or budget."
@@ -25,7 +25,7 @@ flow:
   steps:
     - { label: "Telegram message", kind: "trigger" }
     - { label: "AI support agent", kind: "ai" }
-    - { label: "Groq gpt-oss-120b", kind: "ai" }
+    - { label: "LLM", kind: "ai" }
     - { label: "Reply in Telegram", kind: "output" }
 code:
   - label: "System prompt (excerpt)"
