@@ -1,0 +1,39 @@
+---
+// Shared gradients, textures and filters for the research illustrations. Rendered once per page.
+const g = (id: string, a: string, b: string, x2 = '0', y2 = '1') =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const mats: Record<string, string[]> = {
+  brick: ['#dc8a72', '#c96b52', '#b95c45', '#a24a35', '#95412f', '#7c3424'],
+  conc: ['#d9dce0', '#c7cbd0', '#b2b7bd', '#a1a6ac', '#90959b', '#7f848a'],
+  wood: ['#ebc594', '#dba872', '#ca935c', '#b47c46', '#a36e3d', '#8b5b30'],
+  steel: ['#eef1f4', '#d9dde2', '#c2c7cd', '#aeb4bb', '#9ca2aa', '#878d96'],
+  ecc: ['#f3ebdd', '#e9ddc8', '#ddd0b8', '#cfc0a5', '#c3b295', '#b3a283'],
+  red: ['#ea6b74', '#d63a46', '#cf2e3b', '#b82530', '#a91f2a', '#8f1822'],
+  dark: ['#5a6068', '#454a52', '#3a3f46', '#2c3036', '#262a2f', '#1c1f23'],
+  glass: ['#f4f8fb', '#e3ebf1', '#dce5ec', '#cdd8e1', '#c9d4de', '#b9c6d1'],
+};
+const defs = Object.entries(mats)
+  .map(([k, c]) => g(`${k}-t`, c[0], c[1], '1', '1') + g(`${k}-l`, c[2], c[3]) + g(`${k}-r`, c[4], c[5]))
+  .join('');
+---
+<svg class="viz-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <Fragment set:html={defs} />
+    <radialGradient id="atom-C" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#9aa0a8" /><stop offset="0.55" stop-color="#4a4f57" /><stop offset="1" stop-color="#1f2226" /></radialGradient>
+    <radialGradient id="atom-H" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff" /><stop offset="0.6" stop-color="#e6e8eb" /><stop offset="1" stop-color="#aeb3ba" /></radialGradient>
+    <radialGradient id="atom-N" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#a9b8ff" /><stop offset="0.55" stop-color="#3f57e6" /><stop offset="1" stop-color="#1d2b8f" /></radialGradient>
+    <radialGradient id="atom-M" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#f1f3f5" /><stop offset="0.55" stop-color="#9aa0a8" /><stop offset="1" stop-color="#5d636b" /></radialGradient>
+    <radialGradient id="heat" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#ff7a52" stop-opacity="0.55" /><stop offset="1" stop-color="#ff7a52" stop-opacity="0" /></radialGradient>
+    <linearGradient id="gauge" x1="0" x2="1"><stop offset="0" stop-color="#e4e7eb" /><stop offset="0.55" stop-color="#e9a0a6" /><stop offset="1" stop-color="#ca2230" /></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#f1f2f4" /></linearGradient>
+    <pattern id="speckle" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="0.8" fill="#000" fill-opacity="0.13" /><circle cx="6.5" cy="7" r="0.6" fill="#000" fill-opacity="0.1" /><circle cx="7" cy="1.5" r="0.5" fill="#fff" fill-opacity="0.35" /></pattern>
+    <pattern id="bricks" width="28" height="12" patternUnits="userSpaceOnUse"><rect width="28" height="12" fill="#b95c45" /><path d="M0 11.5h28M0 5.5h28M7 0v5.5M21 6v6" stroke="#e9dccd" stroke-width="1.2" /></pattern>
+    <pattern id="grid-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dfe2e6" /></pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
+    <filter id="lift2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#191b20" flood-opacity="0.14" /></filter>
+  </defs>
+</svg>
+
+<style>
+  .viz-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>
