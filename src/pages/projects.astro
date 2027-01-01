@@ -69,7 +69,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 </Base>
 
 <style>
-  .page-hero { padding: 160px 0 80px; background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
+  .page-hero { padding: clamp(56px, 8vw, 110px) 0 clamp(40px, 6vw, 80px); background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
   .page-hero .kicker { margin-bottom: 10px; }
   .intro { max-width: 760px; margin-inline: auto; font-size: 20px; color: var(--ink-2); }
   .canvas-wrap { max-width: 1060px; margin: 56px auto 0; }
@@ -99,7 +99,6 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 
   @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 640px) {
-    .page-hero { padding: 120px 0 40px; }
     .grid { grid-template-columns: 1fr; }
     .stats { grid-template-columns: 1fr; }
     .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }

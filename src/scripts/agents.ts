@@ -2,6 +2,7 @@
 // talk to each other and hand tasks along. Speech is drawn as HTML bubbles
 // projected from 3D, with a red link between the speaker and the listener.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 type Id = 'planner' | 'logistics' | 'safety' | 'inspector' | 'crane';
 type Line = { from: Id; to: Id; text: string | ((live: Live) => string) };
@@ -30,7 +31,8 @@ const SCRIPT: Line[] = [
 ];
 
 const white = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, metalness: 0.35, roughness: 0.28 });
-const dark = new THREE.MeshStandardMaterial({ color: 0x17191d, metalness: 0.6, roughness: 0.25 });
+const dark = new THREE.MeshStandardMaterial({ color: 0x17191d, metalness: 0.5, roughness: 0.3 });
+const steel = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.9, roughness: 0.3 });
 
 function glow(color: number) {
   return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.2, roughness: 0.4 });
@@ -39,50 +41,78 @@ function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, p: [number, number
   const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.castShadow = true; parent.add(m); return m;
 }
 
-function robot(eye: number) {
-  const g = new THREE.Group();
-  const eyeMat = glow(eye);
-  const legL = mesh(new THREE.CapsuleGeometry(0.16, 0.6, 4, 8), dark, [-0.25, 0.45, 0], g);
-  const legR = mesh(new THREE.CapsuleGeometry(0.16, 0.6, 4, 8), dark, [0.25, 0.45, 0], g);
-  mesh(new THREE.CapsuleGeometry(0.5, 0.7, 6, 14), white, [0, 1.55, 0], g);
-  mesh(new THREE.TorusGeometry(0.5, 0.05, 8, 24), eyeMat, [0, 1.55, 0], g).rotation.x = Math.PI / 2;
-  const armL = mesh(new THREE.CapsuleGeometry(0.12, 0.6, 4, 8), white, [-0.68, 1.55, 0], g);
-  const armR = mesh(new THREE.CapsuleGeometry(0.12, 0.6, 4, 8), white, [0.68, 1.55, 0], g);
-  const head = new THREE.Group(); head.position.y = 2.55; g.add(head);
-  mesh(new THREE.SphereGeometry(0.42, 20, 16), white, [0, 0, 0], head).scale.set(1.15, 0.9, 1);
-  mesh(new THREE.BoxGeometry(0.66, 0.24, 0.2), dark, [0, 0.02, 0.33], head);
-  const eyes = mesh(new THREE.BoxGeometry(0.46, 0.07, 0.05), eyeMat, [0, 0.03, 0.44], head);
-  mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.35), dark, [0, 0.5, 0], head);
-  mesh(new THREE.SphereGeometry(0.07, 10, 8), eyeMat, [0, 0.7, 0], head);
-  g.scale.setScalar(2);
-  return { g, head, eyes, eyeMat, legL, legR, armL, armR, top: 3.6 * 2 };
+function rbox(w: number, h: number, d: number, r = 0.12) { return new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)); }
+function toy(color: number) { return new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.05 }); }
+
+// screen face with two pixel eyes that blink and a pixel mouth that talks
+function face(parent: THREE.Object3D, eyeMat: THREE.Material, z: number, w: number, h: number) {
+  const f = new THREE.Group(); f.position.z = z; parent.add(f);
+  mesh(rbox(w, h, 0.08, 0.08), dark, [0, 0, 0], f);
+  const eyeL = mesh(new THREE.BoxGeometry(0.13, 0.17, 0.04), eyeMat, [-w * 0.2, h * 0.08, 0.05], f);
+  const eyeR = mesh(new THREE.BoxGeometry(0.13, 0.17, 0.04), eyeMat, [w * 0.2, h * 0.08, 0.05], f);
+  const mouth = mesh(new THREE.BoxGeometry(w * 0.3, 0.05, 0.04), eyeMat, [0, -h * 0.24, 0.05], f);
+  [eyeL, eyeR, mouth].forEach((m) => (m.castShadow = false));
+  return { eyeL, eyeR, mouth };
 }
 
-function drone(eye: number) {
+function robot(eye: number, shell: number) {
   const g = new THREE.Group();
-  const eyeMat = glow(eye);
-  mesh(new THREE.SphereGeometry(0.5, 20, 14), white, [0, 0, 0], g).scale.set(1.3, 0.55, 1.3);
-  const eyes = mesh(new THREE.BoxGeometry(0.5, 0.08, 0.06), eyeMat, [0, 0, 0.62], g);
-  mesh(new THREE.SphereGeometry(0.18, 12, 10), dark, [0, -0.32, 0.3], g); // camera gimbal
+  const eyeMat = glow(eye), body = toy(shell), hat = toy(0xf2b632);
+  // tracked base
+  for (const x of [-0.42, 0.42]) {
+    mesh(rbox(0.28, 0.36, 1.0, 0.14), dark, [x, 0.18, 0], g);
+    for (const z of [-0.32, 0, 0.32]) mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.3, 12), steel, [x, 0.18, z], g).rotation.z = Math.PI / 2;
+  }
+  mesh(rbox(0.9, 0.16, 0.8, 0.05), dark, [0, 0.42, 0], g);
+  // torso with a little chest light
+  mesh(rbox(0.86, 0.7, 0.66, 0.16), body, [0, 0.86, 0], g);
+  const chest = mesh(rbox(0.22, 0.1, 0.04, 0.03), eyeMat, [0, 0.92, 0.34], g); chest.castShadow = false;
+  const armL = new THREE.Group(); armL.position.set(-0.52, 1.08, 0); g.add(armL);
+  const armR = new THREE.Group(); armR.position.set(0.52, 1.08, 0); g.add(armR);
+  mesh(rbox(0.18, 0.5, 0.18, 0.08), body, [0, -0.22, 0], armL);
+  mesh(rbox(0.18, 0.5, 0.18, 0.08), body, [0, -0.22, 0], armR);
+  mesh(new THREE.BoxGeometry(0.22, 0.12, 0.22), dark, [0, -0.5, 0], armR);
+  // head on a short neck
+  mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 12), steel, [0, 1.27, 0], g);
+  const head = new THREE.Group(); head.position.y = 1.72; g.add(head);
+  mesh(rbox(1.15, 0.82, 0.86, 0.22), body, [0, 0, 0], head);
+  const fx = face(head, eyeMat, 0.43, 0.86, 0.56);
+  for (const x of [-0.6, 0.6]) mesh(rbox(0.1, 0.3, 0.3, 0.05), dark, [x, 0, 0], head); // ear bolts
+  // hard hat
+  mesh(new THREE.SphereGeometry(0.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), hat, [0, 0.38, -0.02], head).scale.set(1.12, 0.7, 0.98);
+  mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 28), hat, [0, 0.4, 0.06], head).scale.set(1, 1, 0.92);
+  mesh(new THREE.BoxGeometry(0.08, 0.1, 0.9), hat, [0, 0.62, -0.02], head);
+  // antenna
+  mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.35), dark, [0.34, 0.72, -0.1], head);
+  const tip = mesh(new THREE.SphereGeometry(0.06, 10, 8), eyeMat, [0.34, 0.92, -0.1], head); tip.castShadow = false;
+  g.scale.setScalar(2.1);
+  return { g, head, eyeMat, armL, armR, face: fx, top: 2.75 * 2.1 };
+}
+
+function drone(eye: number, shell: number) {
+  const g = new THREE.Group();
+  const eyeMat = glow(eye), body = toy(shell);
+  mesh(rbox(1.2, 0.6, 1.0, 0.2), body, [0, 0, 0], g);
+  const fx = face(g, eyeMat, 0.5, 0.8, 0.4);
+  mesh(new THREE.SphereGeometry(0.14, 12, 10), dark, [0, -0.36, 0.25], g); // camera gimbal
   const rotors: THREE.Mesh[] = [];
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const arm = mesh(new THREE.BoxGeometry(1.2, 0.07, 0.1), dark, [x * 0.5, 0.05, z * 0.5], g);
-    arm.rotation.y = Math.atan2(-z, x);
-    mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.15), dark, [x * 0.95, 0.12, z * 0.95], g);
-    const r = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.015, 24), new THREE.MeshStandardMaterial({ color: 0x222222, transparent: true, opacity: 0.35 }), [x * 0.95, 0.2, z * 0.95], g);
+    mesh(rbox(0.9, 0.1, 0.14, 0.04), dark, [x * 0.55, 0.12, z * 0.5], g).rotation.y = Math.atan2(-z, x) * 0.5;
+    mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.14), dark, [x * 0.95, 0.2, z * 0.85], g);
+    const r = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.015, 24), new THREE.MeshStandardMaterial({ color: 0x222222, transparent: true, opacity: 0.3 }), [x * 0.95, 0.28, z * 0.85], g);
     r.castShadow = false; rotors.push(r);
   }
-  mesh(new THREE.SphereGeometry(0.07, 10, 8), eyeMat, [0, 0.32, -0.3], g);
+  const tip = mesh(new THREE.SphereGeometry(0.07, 10, 8), eyeMat, [0, 0.36, -0.3], g); tip.castShadow = false;
   g.scale.setScalar(2.4);
-  return { g, eyes, eyeMat, rotors, top: 1.2 };
+  return { g, eyeMat, rotors, face: fx, top: 1.2 };
 }
 
 export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: THREE.Object3D, log: HTMLElement | null) {
   // ---------- 3D agents ----------
-  const planner = robot(META.planner.eye);
-  const logistics = robot(META.logistics.eye);
-  const safety = drone(META.safety.eye);
-  const inspector = drone(META.inspector.eye);
+  const planner = robot(0xff8a8a, 0xc8323a);
+  const logistics = robot(0xffb020, 0xf1efe9);
+  const safety = drone(0x7fe3ff, 0x2a2d33);
+  const inspector = drone(0x7dff9a, 0xf1efe9);
   scene.add(planner.g, logistics.g, safety.g, inspector.g);
 
   // crane agent: a glowing beacon on the cab
@@ -120,7 +150,7 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
     inspector: () => inspector.g.position.clone().add(new THREE.Vector3(0, 2.2, 0)),
     crane: () => craneCab.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 2.6, 0)),
   };
-  const bodies: Partial<Record<Id, { eyeMat: THREE.MeshStandardMaterial }>> = { planner, logistics, safety, inspector };
+  const bodies: Partial<Record<Id, { eyeMat: THREE.MeshStandardMaterial; face: { eyeL: THREE.Mesh; eyeR: THREE.Mesh; mouth: THREE.Mesh } }>> = { planner, logistics, safety, inspector };
 
   let line = -1, lineT = 0, typed = 0;
   const LINE_TIME = 4.6;
@@ -156,11 +186,13 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
         else { w.p.add(d.multiplyScalar(Math.min(1, (2.2 * dt) / len))); w.r.g.rotation.y = THREE.MathUtils.lerp(w.r.g.rotation.y, Math.atan2(target.x - w.p.x, target.z - w.p.z), 0.12); }
       }
       const moving = w.wait <= 0 && !speaking;
-      const s = moving ? Math.sin(t * 7 + w.phase) : 0;
-      w.r.legL.rotation.x = s * 0.5; w.r.legR.rotation.x = -s * 0.5;
-      w.r.armL.rotation.x = -s * 0.4; w.r.armR.rotation.x = s * 0.4 + (speaking ? -0.5 + Math.sin(t * 5) * 0.25 : 0);
-      w.r.g.position.set(w.p.x, w.p.y + (moving ? Math.abs(s) * 0.08 : 0), w.p.z);
-      w.r.head.rotation.y = speaking ? Math.sin(t * 1.8) * 0.3 : 0;
+      const s = moving ? Math.sin(t * 9 + w.phase) : 0;
+      w.r.armL.rotation.x = moving ? s * 0.25 : 0;
+      w.r.armR.rotation.x = speaking ? -1.9 + Math.sin(t * 6) * 0.35 : (moving ? -s * 0.25 : 0);
+      w.r.armR.rotation.z = speaking ? 0.35 : 0;
+      w.r.g.position.set(w.p.x, w.p.y + (moving ? Math.abs(s) * 0.05 : 0), w.p.z);
+      w.r.head.rotation.z = speaking ? Math.sin(t * 2.2) * 0.08 : Math.sin(t * 0.7 + w.phase) * 0.03;
+      w.r.head.rotation.y = speaking ? Math.sin(t * 1.6) * 0.25 : 0;
     }
     // drones
     safety.g.position.set(Math.cos(t * 0.22) * 20, 30 + Math.sin(t * 0.9) * 0.6, Math.sin(t * 0.22) * 16);
@@ -169,6 +201,13 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
     inspector.g.rotation.y = -t * 0.35;
     for (const d of [safety, inspector]) d.rotors.forEach((r, k) => (r.rotation.y += dt * (40 + k)));
     beacon.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
+    // blink every few seconds, mouth flickers while talking
+    const blink = (t % 3.7) < 0.12 ? 0.12 : 1;
+    (Object.keys(bodies) as Id[]).forEach((id) => {
+      const f = bodies[id]!.face; f.eyeL.scale.y = f.eyeR.scale.y = blink;
+      const talking = line >= 0 && SCRIPT[line].from === id && typed < current.length;
+      f.mouth.scale.set(talking ? 0.6 + 0.6 * Math.abs(Math.sin(t * 18)) : 1, talking ? 2.2 : 1, 1);
+    });
 
     // conversation
     lineT += dt;

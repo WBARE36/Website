@@ -351,7 +351,7 @@ export function mountSite(host: HTMLElement, hud: Hud) {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.fov = w / h > 1.6 ? 31 : w / h > 1.3 ? 34 : 38; camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
 

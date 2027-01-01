@@ -1,41 +1,132 @@
 ---
 import { site, sections } from '../config';
+import { scholar } from '../data/research';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.replace(base, '').replace(/\/$/, '') || '/';
+
+const items = [
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/about', label: 'About', icon: 'user' },
+  { href: '/research', label: 'Research', icon: 'flask' },
+  { href: '/projects', label: 'Projects', icon: 'grid' },
+  { href: '/activities', label: 'Activities', icon: 'spark' },
+  ...(sections.certificates ? [{ href: '/certificates', label: 'Certificates', icon: 'award' }] : []),
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+const icons: Record<string, string> = {
+  home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7.5 8.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5',
+  flask: 'M9.5 3.5h5M10.5 3.5v5.2L5 18.6A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.4l-5.5-9.9V3.5M7.6 15h8.8',
+  grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8',
+  award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5 0L7 21l5-2.5 5 2.5-1.5-6',
+};
 ---
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a href={`${base}/`} class="logo" aria-label="Home">
-      <span class="mark">{site.initials}</span>
-      <span class="name">{site.name}</span>
-    </a>
-    <nav class="links">
-      <a href={`${base}/research`}>Research</a>
-      <a href={`${base}/projects`}>Projects</a>
-      {sections.certificates && <a href={`${base}/certificates`}>Certificates</a>}
-      <a href={`${base}/#contact`} class="btn primary small">Contact</a>
-    </nav>
-  </div>
+<header class="topbar">
+  <a href={`${base}/`} class="logo" aria-label="Home">
+    <span class="mark">{site.initials}</span>
+    <span class="name">{site.name}</span>
+  </a>
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar" data-menu>
+    <span></span><span></span>
+  </button>
 </header>
 
+<aside class="sidebar" id="sidebar" data-sidebar>
+  <a href={`${base}/`} class="logo side-logo" aria-label="Home">
+    <span class="mark">{site.initials}</span>
+    <span class="who">
+      <span class="name">{site.name}</span>
+      <span class="role">Research · AI · Automation</span>
+    </span>
+  </a>
+
+  <nav class="menu" aria-label="Main">
+    {items.map((it, i) => (
+      <a href={`${base}${it.href}`} class:list={['item', { active: isActive(it.href) }]} aria-current={isActive(it.href) ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[it.icon]} /></svg>
+        <span>{it.label}</span>
+        <em>{String(i + 1).padStart(2, '0')}</em>
+      </a>
+    ))}
+  </nav>
+
+  <div class="side-foot">
+    <a href={`${base}/about#contact`} class="btn primary contact">Get in touch</a>
+    <div class="social">
+      {site.links.github && <a href={site.links.github} target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>}
+      <a href={scholar.url} target="_blank" rel="noopener" aria-label="Google Scholar">Scholar</a>
+      {site.links.linkedin && <a href={site.links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>}
+    </div>
+  </div>
+</aside>
+<div class="scrim" data-scrim></div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu]');
+  const side = document.querySelector<HTMLElement>('[data-sidebar]');
+  const scrim = document.querySelector<HTMLElement>('[data-scrim]');
+  const set = (open: boolean) => {
+    document.body.classList.toggle('menu-open', open);
+    btn?.setAttribute('aria-expanded', String(open));
+  };
+  btn?.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
+  scrim?.addEventListener('click', () => set(false));
+  side?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+</script>
+
 <style>
-  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
-  .nav:global(.scrolled) { border-color: var(--line); }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .logo { display: flex; align-items: center; gap: 12px; }
   .mark {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
-    background: var(--ink); color: #fff;
-    font-family: var(--font-head); font-size: 16px; letter-spacing: 0.02em;
+    display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px;
+    background: var(--ink); color: #fff; font-family: var(--font-head); font-size: 16px; letter-spacing: 0.02em;
   }
-  .name { font-family: var(--font-head); font-size: 21px; }
-  .links { display: flex; align-items: center; gap: 30px; font-size: 16px; color: var(--ink-2); }
-  .links a:not(.btn) { position: relative; }
-  .links a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
-  .links a:not(.btn):hover::after { transform: scaleX(1); }
-  .small { padding: 8px 18px; font-size: 15px; }
-  @media (max-width: 720px) {
-    .name { display: none; }
-    .links { gap: 18px; font-size: 15px; }
-    .links { gap: 14px; }
+  .name { font-family: var(--font-head); font-size: 21px; line-height: 1.1; }
+  .who { display: grid; gap: 3px; }
+  .role { font-size: 12.5px; color: var(--muted); font-style: italic; }
+
+  /* ---------- sidebar (desktop) ---------- */
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 60; width: var(--side);
+    display: flex; flex-direction: column; gap: 34px;
+    padding: 30px 22px 26px; background: var(--paper); border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .menu { display: grid; gap: 4px; }
+  .item {
+    position: relative; display: flex; align-items: center; gap: 13px;
+    padding: 11px 14px; border-radius: 10px; font-size: 16.5px; color: var(--ink-2);
+    transition: background 0.2s, color 0.2s;
+  }
+  .item svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .item em { margin-left: auto; font-style: normal; font-family: var(--font-mono); font-size: 11px; color: #a6abb3; }
+  .item:hover { background: var(--paper-2); color: var(--ink); }
+  .item.active { background: var(--red-soft); color: var(--red-deep); }
+  .item.active::before { content: ''; position: absolute; left: -22px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--red); }
+  .item.active em { color: var(--red); }
+  .side-foot { margin-top: auto; display: grid; gap: 16px; }
+  .contact { justify-content: center; padding: 11px 18px; font-size: 15px; }
+  .social { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+  .social a:hover { color: var(--red); }
+
+  /* ---------- top bar (tablet and phone) ---------- */
+  .topbar { display: none; }
+  .scrim { display: none; }
+  @media (max-width: 1099px) {
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(16px, 4vw, 32px); background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    }
+    .burger { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; display: grid; place-content: center; gap: 6px; cursor: pointer; }
+    .burger span { display: block; width: 18px; height: 1.6px; background: var(--ink); transition: transform 0.3s; }
+    :global(body.menu-open) .burger span:first-child { transform: translateY(3.8px) rotate(45deg); }
+    :global(body.menu-open) .burger span:last-child { transform: translateY(-3.8px) rotate(-45deg); }
+    .sidebar { width: min(300px, 84vw); transform: translateX(-102%); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); box-shadow: none; }
+    :global(body.menu-open) .sidebar { transform: none; box-shadow: 0 20px 60px rgba(25,27,32,0.18); }
+    .scrim { display: block; position: fixed; inset: 0; z-index: 58; background: rgba(25,27,32,0.35); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    :global(body.menu-open) .scrim { opacity: 1; pointer-events: auto; }
   }
 </style>

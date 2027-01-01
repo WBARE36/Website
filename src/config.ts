@@ -9,7 +9,7 @@ export const site = {
   // Leave a link empty ('') to hide it.
   links: {
     email: '',
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/wahid-billah-asif-76456b241/',
     github: 'https://github.com/WBARE36',
   },
 };

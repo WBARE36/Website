@@ -55,11 +55,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         });
       }
 
-      // Thin border under the nav once the page scrolls
-      const nav = document.querySelector('.nav');
-      const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 20);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
     </script>
   </body>
 </html>

@@ -137,12 +137,14 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
 </section>
 
 <style>
-  .research { background: var(--white); }
-  .r-head { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
-  .r-text .section-head { margin-bottom: 20px; }
-  .lede { max-width: 560px; font-size: 19px; color: var(--ink-2); margin: 0 0 28px; }
+  .research { background: var(--white); padding-top: clamp(36px, 5vw, 72px); }
+  .r-head { display: grid; gap: clamp(28px, 4vw, 44px); margin-bottom: clamp(48px, 6vw, 72px); }
+  .r-text { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px clamp(32px, 5vw, 72px); align-items: end; }
+  .r-text .btn { grid-column: 2; justify-self: start; }
+  .r-text .section-head { margin-bottom: 0; grid-row: span 2; align-self: end; }
+  .lede { font-size: 18.5px; color: var(--ink-2); margin: 0; }
   .r-art { margin: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #e9e2d8; }
-  .stage { position: relative; aspect-ratio: 1.22; }
+  .stage { position: relative; aspect-ratio: 16 / 9; }
   .stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; opacity: 0; transition: opacity 0.9s ease; }
   .stage.live :global(canvas) { opacity: 1; }
   .fallback { position: absolute; inset: 0; display: grid; place-items: center; background: #fcfcfd; transition: opacity 0.9s ease; }
@@ -178,6 +180,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
   @media (max-width: 600px) {
     .hud { min-height: 0; }
+    .stage { aspect-ratio: 4 / 3; }
     .alog :global(li:not(.new)) { display: none; }
     .stage :global(.atag b) { display: none; }
     .stage :global(.atag:not(.talk)) { opacity: 0 !important; }
@@ -261,7 +264,9 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .go:hover, .paper:hover .go { background: var(--red); border-color: var(--red); color: #fff; transform: rotate(45deg); }
 
   @media (max-width: 960px) {
-    .r-head { grid-template-columns: 1fr; gap: 32px; }
+    .r-text { grid-template-columns: 1fr; }
+    .r-text .btn { grid-column: 1; }
+    .r-text .section-head { grid-row: auto; }
     .interests { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 760px) {

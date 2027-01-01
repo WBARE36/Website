@@ -1,0 +1,190 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config';
+import { scholar, papers } from '../data/research';
+
+const education = [
+  { when: '2024 to now', what: 'MS, Construction Engineering and Management', where: 'King Fahd University of Petroleum & Minerals (KFUPM), Dhahran', note: 'Advised by Dr. Ibrahim Yahaya Wuni' },
+  { when: '2018 to 2023', what: 'BSc, Civil Engineering', where: 'Chittagong University of Engineering & Technology (CUET), Bangladesh', note: 'Experimental work on lightweight concrete with an ECC layer' },
+  { when: '2015 to 2017', what: 'Higher Secondary Certificate', where: 'Chittagong College, Bangladesh', note: '' },
+  { when: '2015', what: 'Secondary School Certificate', where: 'Chittagong Collegiate School, Bangladesh', note: '' },
+];
+const toolkit = [
+  { group: 'Research', items: ['Machine learning', 'Explainable AI (SHAP)', 'Experimental design', 'Sustainable building materials'] },
+  { group: 'AI and code', items: ['Python', 'LLM agents', 'Prompt design', 'RAG and MCP', 'Google Colab'] },
+  { group: 'Automation', items: ['n8n', 'Make.com', 'Webhooks and APIs', 'Slack, Telegram, Sheets'] },
+  { group: 'Engineering', items: ['AutoCAD', 'Revit', 'ECC and concrete testing', 'AR and VR'] },
+];
+const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+const links = [
+  site.links.linkedin && { label: 'LinkedIn', href: site.links.linkedin, note: 'Career and updates' },
+  { label: 'Google Scholar', href: scholar.url, note: `${papers.length} publications, ${scholar.citations} citations` },
+  site.links.github && { label: 'GitHub', href: site.links.github, note: 'Code, plugins and this website' },
+  site.links.email && { label: 'Email', href: `mailto:${site.links.email}`, note: site.links.email },
+].filter(Boolean) as { label: string; href: string; note: string }[];
+---
+<Base title="About" description="Wahid Billah: civil engineer and MS student in Construction Engineering and Management at KFUPM, working on AI for construction.">
+  <section class="intro wrap">
+    <div class="intro-text" data-reveal>
+      <p class="kicker">About</p>
+      <h1>I work where concrete meets code.</h1>
+      <div class="bio">
+        <p>
+          I am Wahid Billah, a civil engineer and a graduate student in Construction Engineering and Management at
+          King Fahd University of Petroleum &amp; Minerals (KFUPM) in Dhahran, Saudi Arabia. I research under the
+          supervision of Dr. Ibrahim Yahaya Wuni, and I work part time as a graduate assistant in the department.
+        </p>
+        <p>
+          My path began in the laboratory. At CUET I studied civil engineering and tested lightweight concrete
+          strengthened with an engineered cementitious composite layer. At KFUPM the questions moved from materials
+          to decisions: why material deliveries run late, which building materials carry the heaviest
+          environmental load, and how large language models can read the documents a project runs on.
+        </p>
+        <p>
+          Outside my thesis I build things. Some are no-code automations in n8n and Make.com. Some are Python and
+          machine learning notebooks. The largest so far is ICPP, an open set of six construction plugins that
+          give AI models 85 workflows for bids, contracts, schedules, RFIs, cost and handover.
+        </p>
+      </div>
+    </div>
+
+    <aside class="card facts" data-reveal data-delay="0.1">
+      <div class="monogram">WB</div>
+      <dl>
+        <div><dt>Based in</dt><dd>Dhahran, Saudi Arabia</dd></div>
+        <div><dt>Now</dt><dd>MS student and Graduate Assistant, KFUPM</dd></div>
+        <div><dt>Focus</dt><dd>Agentic AI and LLMs for construction</dd></div>
+        <div><dt>Papers</dt><dd>{papers.length} published, {firstAuthor} as first author</dd></div>
+        <div><dt>Open to</dt><dd>Research and engineering roles</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head" data-reveal><h2>Education</h2></div>
+    <ol class="timeline">
+      {education.map((e) => (
+        <li data-reveal>
+          <span class="when">{e.when}</span>
+          <div>
+            <h3>{e.what}</h3>
+            <p class="where">{e.where}</p>
+            {e.note && <p class="note">{e.note}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap split">
+    <div data-reveal>
+      <div class="section-head"><h2>My advisor</h2></div>
+      <article class="card advisor">
+        <p class="kicker">Supervisor, MS research</p>
+        <h3>Dr. Ibrahim Yahaya Wuni</h3>
+        <p class="role">Assistant Professor, Department of Architectural Engineering and Construction Management, KFUPM</p>
+        <p>
+          Dr. Wuni earned his PhD in Construction Engineering and Management at The Hong Kong Polytechnic University
+          in 2022. He is best known for his research on modular integrated construction and circular construction.
+        </p>
+        <div class="row">
+          <a class="btn small" href="https://aecm.kfupm.edu.sa/people1/faculty/dr.-ibrahim-yahaya-wuni" target="_blank" rel="noopener">Faculty page ↗</a>
+          <a class="btn small" href="https://pure.kfupm.edu.sa/en/persons/ibrahim-yahaya-wuni/" target="_blank" rel="noopener">Research profile ↗</a>
+        </div>
+      </article>
+    </div>
+    <div data-reveal data-delay="0.1">
+      <div class="section-head"><h2>Experience</h2></div>
+      <article class="card">
+        <p class="kicker">Sep 2024 to now · Part time</p>
+        <h3>Graduate Assistant</h3>
+        <p class="role">King Fahd University of Petroleum &amp; Minerals, Dhahran</p>
+        <p>I support teaching and research in construction engineering and management while completing my MS.</p>
+      </article>
+      <article class="card oss">
+        <p class="kicker">Open source</p>
+        <h3>Intelligent Construction Project Plugins (ICPP)</h3>
+        <p>Six plugins and 85 workflows that help AI agents review real project records, from a Primavera P6 schedule to an RFI log. Runs in Claude, ChatGPT, Codex, Gemini CLI or offline.</p>
+        <a class="btn small" href="https://github.com/WBARE36/Construction-Project-management-Plugins" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head" data-reveal><h2>Toolkit</h2></div>
+    <div class="toolkit">
+      {toolkit.map((t) => (
+        <div class="card" data-reveal>
+          <h3>{t.group}</h3>
+          <ul>{t.items.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" id="contact">
+    <div class="contact-box" data-reveal>
+      <p class="kicker">Contact</p>
+      <h2>Have a question worth asking, or a task worth automating?</h2>
+      <p class="sub">Either way, I would like to hear it.</p>
+      <div class="links">
+        {links.map((l) => (
+          <a href={l.href} target="_blank" rel="noopener" class="lk">
+            <span>{l.label} ↗</span>
+            <small>{l.note}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; padding-top: clamp(48px, 7vw, 96px); }
+  h1 { font-size: clamp(40px, 5.4vw, 68px); margin: 8px 0 28px; letter-spacing: -0.02em; }
+  .bio { display: grid; gap: 18px; max-width: 68ch; color: var(--ink-2); font-size: 18.5px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: clamp(20px, 2.4vw, 28px); transition: transform 0.25s, border-color 0.25s; }
+  .card:hover { transform: translateY(-2px); border-color: #c9cdd3; }
+  .facts { position: sticky; top: calc(var(--bar) + 24px); }
+  .monogram { width: 64px; height: 64px; border-radius: 16px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-size: 26px; margin-bottom: 20px; }
+  .facts dl { margin: 0; display: grid; gap: 14px; }
+  .facts dt { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-family: var(--font-mono); }
+  .facts dd { margin: 2px 0 0; font-size: 16.5px; }
+
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); display: grid; gap: 34px; }
+  .timeline li { position: relative; display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding-left: 28px; }
+  .timeline li::before { content: ''; position: absolute; left: -6px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
+  .when { font-family: var(--font-mono); font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .timeline h3 { font-size: 25px; }
+  .where { color: var(--ink-2); margin-top: 4px; }
+  .note { margin-top: 6px; font-style: italic; color: var(--red-deep); font-size: 16px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 56px); }
+  .split .card { display: grid; gap: 10px; }
+  .split .card + .card { margin-top: 18px; }
+  .split h3 { font-size: 27px; }
+  .role { color: var(--muted); font-size: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .small { padding: 9px 18px; font-size: 15px; justify-self: start; }
+  .advisor { border-top: 3px solid var(--red); }
+
+  .toolkit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .toolkit h3 { font-size: 23px; margin-bottom: 12px; }
+  .toolkit ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--ink-2); font-size: 16.5px; }
+  .toolkit li::before { content: '·'; color: var(--red); margin-right: 8px; }
+
+  .contact-box { background: var(--ink); color: #fff; border-radius: 20px; padding: clamp(36px, 6vw, 72px); }
+  .contact-box h2 { color: #fff; font-size: clamp(32px, 4.2vw, 52px); max-width: 18ch; margin-top: 8px; }
+  .contact-box .kicker { color: #ff8a93; }
+  .sub { color: rgba(255,255,255,0.7); margin-top: 14px; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 34px; }
+  .lk { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; transition: background 0.25s, transform 0.25s; }
+  .lk:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+  .lk small { color: rgba(255,255,255,0.6); font-size: 13.5px; }
+
+  @media (max-width: 900px) {
+    .intro, .split { grid-template-columns: 1fr; }
+    .facts { position: static; }
+    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

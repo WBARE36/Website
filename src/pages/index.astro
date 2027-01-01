@@ -116,7 +116,7 @@ const links = [
 </Base>
 
 <style>
-  .hero { padding: 190px 0 110px; background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
+  .hero { padding: clamp(64px, 10vw, 140px) 0 clamp(56px, 8vw, 110px); background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
   .hero-title { font-size: clamp(44px, 6.8vw, 92px); line-height: 1.06; margin: 0 0 30px; }
   .hero-title em { color: var(--red); }
   .hero-intro { max-width: 740px; margin-inline: auto; font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); }
@@ -180,7 +180,6 @@ const links = [
     .door { min-height: 0; }
   }
   @media (max-width: 640px) {
-    .hero { padding: 130px 0 70px; }
     .section { padding: 80px 0; }
     .notes { padding: 28px 22px 22px; }
   }

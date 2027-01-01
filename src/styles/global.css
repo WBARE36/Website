@@ -23,8 +23,11 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --radius: 14px;
-  --wrap: 1120px;
+  --wrap: 1180px;
+  --side: 264px;
+  --bar: 0px;
 }
+@media (max-width: 1099px) { :root { --side: 0px; --bar: 64px; } }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -62,7 +65,11 @@ code {
 strong { font-weight: 700; color: var(--ink); }
 ::selection { background: var(--accent-soft); color: var(--accent-deep); }
 
-.wrap { width: min(var(--wrap), 100% - 48px); margin-inline: auto; }
+.wrap { width: min(var(--wrap), 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; }
+main, .footer { margin-left: var(--side); }
+main { padding-top: var(--bar); min-height: 100vh; }
+@media (min-width: 1800px) { :root { --wrap: 1360px; } }
+@media (min-width: 2200px) { :root { --wrap: 1560px; --side: 300px; } html { font-size: 112%; } body { font-size: 20px; } }
 
 /* Buttons and chips */
 .btn {
@@ -83,7 +90,7 @@ strong { font-weight: 700; color: var(--ink); }
 
 /* Small italic label above headings */
 .kicker { font-style: italic; font-size: 17px; color: var(--red); }
-.section { padding: 110px 0; }
+.section { padding: clamp(64px, 8vw, 110px) 0; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 44px; flex-wrap: wrap; }
 .section-head h2 { font-size: clamp(38px, 5vw, 58px); margin-top: 6px; }
 
