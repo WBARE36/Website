@@ -8,6 +8,9 @@ import { scholar, papers } from '../data/research';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Drop a photo at public/about/wahid.jpg and it replaces the monogram.
+const photoLarge = fs.existsSync('public/about/wahid-large.jpg')
+  ? `${base}/about/wahid-large.jpg?v=${createHash('md5').update(fs.readFileSync('public/about/wahid-large.jpg')).digest('hex').slice(0, 8)}`
+  : '';
 const photo = fs.existsSync('public/about/wahid.jpg')
   ? `${base}/about/wahid.jpg?v=${createHash('md5').update(fs.readFileSync('public/about/wahid.jpg')).digest('hex').slice(0, 8)}`
   : '';
@@ -89,7 +92,14 @@ const links = [
     </div>
 
     <figure class="portrait-card" data-reveal data-delay="0.1">
-      {photo ? <img class="portrait" src={photo} alt="Portrait of Wahid Billah" width="480" height="600" /> : <div class="monogram">WB</div>}
+      {photo ? (
+        <button class="zoom" type="button" data-zoom aria-label="Open the photo larger">
+          <img class="portrait" src={photo} alt="Portrait of Wahid Billah" width="480" height="600" />
+          <span class="zoom-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </span>
+        </button>
+      ) : <div class="monogram">WB</div>}
       <figcaption>
         <strong>Wahid Billah</strong>
         <span>MS, Construction Engineering and Management, KFUPM</span>
@@ -228,9 +238,25 @@ const links = [
       </div>
     </div>
   </section>
+  {photo && (
+    <dialog class="lightbox" data-lightbox aria-label="Photo of Wahid Billah">
+      <button class="lb-close" type="button" data-lb-close aria-label="Close">×</button>
+      <img src={photoLarge || photo} alt="Portrait of Wahid Billah" width="1280" height="1600" loading="lazy" />
+    </dialog>
+  )}
 </Base>
 
 <script>
+  {
+    const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const open = document.querySelector<HTMLButtonElement>('[data-zoom]');
+    if (dlg && open) {
+      open.addEventListener('click', () => { dlg.showModal(); requestAnimationFrame(() => dlg.classList.add('on')); });
+      const close = () => { dlg.classList.remove('on'); setTimeout(() => dlg.close(), 220); };
+      dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as HTMLElement).closest('[data-lb-close]')) close(); });
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    }
+  }
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   gsap.registerPlugin(ScrollTrigger);
@@ -254,7 +280,19 @@ const links = [
   .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink-2); }
   .live { width: 7px; height: 7px; border-radius: 50%; background: #1f9d4c; box-shadow: 0 0 0 3px rgba(31,157,76,0.18); }
   .portrait-card { margin: 0; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--surface); }
-  .portrait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+  .portrait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; transition: transform 0.5s cubic-bezier(.2,.8,.2,1); }
+  .zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; }
+  .zoom:hover .portrait { transform: scale(1.03); }
+  .zoom-hint { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(25,27,32,0.72); color: #fff; opacity: 0; transform: translateY(4px); transition: opacity 0.25s, transform 0.25s; }
+  .zoom-hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .zoom:hover .zoom-hint, .zoom:focus-visible .zoom-hint { opacity: 1; transform: none; }
+  @media (hover: none) { .zoom-hint { opacity: 1; transform: none; } }
+  .lightbox { padding: 0; border: 0; background: transparent; max-width: min(92vw, 560px); max-height: 92vh; overflow: visible; opacity: 0; transform: scale(0.96); transition: opacity 0.22s, transform 0.22s; }
+  .lightbox.on { opacity: 1; transform: none; }
+  .lightbox::backdrop { background: rgba(10, 11, 14, 0.78); backdrop-filter: blur(4px); }
+  .lightbox img { display: block; width: 100%; height: auto; max-height: 88vh; object-fit: contain; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+  .lb-close { position: absolute; top: -14px; right: -14px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #fff; color: #191b20; font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
+  @media (max-width: 640px) { .lb-close { top: 8px; right: 8px; } }
   .monogram { aspect-ratio: 4 / 5; border-radius: 10px; background: var(--block); color: #fff; display: grid; place-items: center; font: 600 64px var(--font-head); letter-spacing: -0.03em; }
   figcaption { display: grid; gap: 2px; padding: 12px 6px 4px; }
   figcaption strong { font-size: 15px; }
