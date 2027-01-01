@@ -14,7 +14,7 @@ export const site = {
   },
   // Google Form for the "Ask me" page. Paste the form's link (docs.google.com/forms/d/e/.../viewform).
   // Leave it empty and the page shows a simple email option instead.
-  queriesForm: '',
+  queriesForm: 'https://docs.google.com/forms/d/e/1FAIpQLScBVf3v1wxKnVU1dOwD1jx6x90LnNMUWCGOUzS1-K0jkdRJ3Q/viewform',
 };
 
 // Project categories, in the order they appear in the filter.
