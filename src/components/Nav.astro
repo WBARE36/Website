@@ -12,27 +12,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <a href={`${base}/#projects`}>Projects</a>
       <a href={`${base}/#toolkit`}>Toolkit</a>
       {sections.certificates && <a href={`${base}/certificates`}>Certificates</a>}
-      <a href={`${base}/#contact`} class="btn primary small">Let's talk</a>
+      <a href={`${base}/#contact`} class="btn small">Contact</a>
     </nav>
   </div>
 </header>
 
 <style>
-  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background 0.3s, border-color 0.3s; border-bottom: 1px solid transparent; }
-  .nav:global(.scrolled) { background: rgba(95, 115, 137, 0.88); backdrop-filter: blur(14px); border-color: var(--line); }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
-  .logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 600; }
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(250, 249, 245, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  .nav:global(.scrolled) { border-color: var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
   .mark {
-    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--slate-deep), var(--night));
-    border: 1px solid rgba(212, 169, 79, 0.45); color: #fff; font-size: 15px;
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
+    background: var(--accent-deep); color: #fff;
+    font-family: var(--font-head); font-size: 16px; letter-spacing: 0.02em;
   }
-  .links { display: flex; align-items: center; gap: 28px; font-size: 15px; color: var(--muted); }
-  .links a:not(.btn):hover { color: #fff; }
-  .small { padding: 9px 18px; font-size: 14px; }
+  .name { font-family: var(--font-head); font-size: 21px; }
+  .links { display: flex; align-items: center; gap: 30px; font-size: 16px; color: var(--ink-2); }
+  .links a:not(.btn) { position: relative; }
+  .links a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+  .links a:not(.btn):hover::after { transform: scaleX(1); }
+  .small { padding: 8px 18px; font-size: 15px; }
   @media (max-width: 720px) {
     .name { display: none; }
-    .links { gap: 18px; font-size: 14px; }
+    .links { gap: 18px; font-size: 15px; }
     .links a[href$='#toolkit'] { display: none; }
   }
 </style>
