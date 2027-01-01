@@ -4,15 +4,16 @@ import { site } from '../config';
 const form = site.queriesForm.trim();
 const embed = form ? form.replace(/\?.*$/, '') + '?embedded=true' : '';
 const topics = [
-  { t: 'Working together', d: 'Research collaboration, a project or a role.' },
-  { t: 'Projects and tools', d: 'Help with a notebook, an automation or a plugin.' },
+  { t: 'Working together', d: 'A collaboration, a project or a role.' },
+  { t: 'Projects and plugins', d: 'A notebook, an automation or a plugin.' },
+  { t: 'Study and career', d: 'Moving from civil engineering into AI.' },
 ];
 ---
 <Base title="Ask me" description="Send Wahid Billah a question about projects or working together.">
   <section class="wrap head" data-reveal>
     <p class="kicker">Ask me</p>
     <h1>Have a question? <em>Send it here.</em></h1>
-    <p class="lede">Ask about a project on this site or about working together. I read every message and reply by email.</p>
+    <p class="lede">Ask about working together, a project on this site or your next step in study and career. I read every message and reply by email.</p>
     <ul class="topics">
       {topics.map((x) => <li><b>{x.t}</b><span>{x.d}</span></li>)}
     </ul>
@@ -37,8 +38,8 @@ const topics = [
   .head { padding-top: clamp(48px, 7vw, 96px); }
   h1 { font-size: clamp(26px, 3.56vw, 45px); margin: 8px 0 18px; letter-spacing: -0.02em; }
   .lede { max-width: 100%; color: var(--ink-2); font-size: 16.5px; }
-  .topics { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .topics li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; background: var(--surface); }
+  .topics { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .topics li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; align-content: start; gap: 4px; background: var(--surface); }
   .topics b { font-size: 16px; }
   .topics span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
   .body { padding: clamp(28px, 4vw, 44px) 0 clamp(64px, 8vw, 110px); }
