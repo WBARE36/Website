@@ -5,7 +5,7 @@ export const site = {
   initials: 'WB',
   role: 'AI Automation Engineer',
   intro:
-    'I build AI agents and automations that take repetitive work off people’s desks, so teams can spend their time on the work that needs a human.',
+    'Let machines carry the repetition, and let people keep the judgement. I build the AI agents and automations that draw that line.',
   // Leave a link empty ('') to hide it.
   links: {
     email: '',
