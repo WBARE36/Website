@@ -70,7 +70,7 @@ const icons: Record<string, string> = {
 <style>
   .pipe { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: clamp(18px, 2.6vw, 30px); }
   .pipe-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-  .replay { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+  .replay { display: inline-flex; align-items: center; gap: 6px; font: 13.5px var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
   .replay:hover { transform: translateY(-2px); border-color: var(--ink); }
   .replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
@@ -82,8 +82,8 @@ const icons: Record<string, string> = {
   .wire { position: absolute; top: 27px; left: calc(50% + 34px); right: calc(-50% + 34px - 12px); height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
   .wire i { position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(202,34,48,0.15); opacity: 0; }
   .step { font-family: var(--font-mono); font-size: 11px; color: #a6abb3; }
-  .stage strong { font-family: var(--font-head); font-weight: 400; font-size: 18px; line-height: 1.15; color: var(--ink); }
-  .detail { font-size: 13.5px; line-height: 1.4; color: var(--muted); opacity: 0.55; transition: opacity 0.4s, color 0.4s; }
+  .stage strong { font-family: var(--font-head); font-weight: 400; font-size: 15.5px; line-height: 1.15; color: var(--ink); }
+  .detail { font-size: 13px; line-height: 1.4; color: var(--muted); opacity: 0.55; transition: opacity 0.4s, color 0.4s; }
 
   .stage.on .node { border-color: var(--red); color: #fff; background: var(--red); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(202,34,48,0.25); }
   .stage.on .detail { opacity: 1; color: var(--ink-2); }

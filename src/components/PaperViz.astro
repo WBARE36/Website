@@ -134,7 +134,7 @@ const scenes: Record<string, Stage[]> = {};
     { label: 'Data', caption: '12,973 material delivery records from five large industrial construction projects in the Gulf region, ordered between 2016 and 2023. About 89.5% of deliveries were late.',
       art: `<rect x="0" y="236" width="640" height="64" fill="url(#floor)"/><path d="M0 252 H640" stroke="#c9cdd3" stroke-width="2" stroke-dasharray="18 14"/>${plant}
         <g class="drive">${truck}</g>
-        <g class="float"><rect x="24" y="18" width="184" height="58" rx="10" fill="#191b20" filter="url(#lift2)"/><text x="116" y="44" text-anchor="middle" class="big" style="font-size:22px">12,973</text><text x="116" y="64" text-anchor="middle" class="tiny w">delivery records · 5 projects</text></g>
+        <g class="float"><rect x="24" y="18" width="184" height="58" rx="10" fill="#191b20" filter="url(#lift2)"/><text x="116" y="44" text-anchor="middle" class="big" style="font-size:17px">12,973</text><text x="116" y="64" text-anchor="middle" class="tiny w">delivery records · 5 projects</text></g>
         <g transform="translate(228 22)">${types.map((n, i) => { const x = (i % 4) * 96, y = Math.floor(i / 4) * 30; return `<g class="row" style="--d:${i * 0.1}s"><rect x="${x}" y="${y}" width="90" height="24" rx="12" fill="#fff" stroke="#dfe2e6"/><text x="${x + 45}" y="${y + 16}" text-anchor="middle" class="tiny" style="fill:#191b20">${n}</text></g>`; }).join('')}</g>` },
     { label: 'Method', caption: 'Ten procurement and logistics variables feed four ensemble models. Each is tuned with 5-fold cross-validation over five seeds on a stratified 80:20 split, then tested on unseen data. One task predicts whether a delivery will be late, the other predicts by how many days.',
       art: `<text x="24" y="30" class="sm b">10 input variables</text>
@@ -276,8 +276,8 @@ const stages = scenes[id];
   .tab + .tab { border-left: 1px solid var(--line); }
   .tab:hover { color: var(--ink); }
   .tab.on { color: var(--ink); background: var(--white); }
-  .t-num { font-style: italic; font-size: 13px; color: var(--red); }
-  .t-label { font-family: var(--font-head); font-size: 19px; }
+  .t-num { font-style: italic; font-size: 12.5px; color: var(--red); }
+  .t-label { font-family: var(--font-head); font-size: 16.5px; }
   .t-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
   .t-bar i { display: block; height: 100%; width: 0; background: var(--red); }
   .tab.on .t-bar i { animation: fill var(--dur, 6.5s) linear forwards; }
@@ -286,15 +286,15 @@ const stages = scenes[id];
   .stage { position: relative; aspect-ratio: 640 / 300; background: #fcfcfd; }
   .scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(0.985); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
   .scene.on { opacity: 1; transform: none; }
-  .caption { padding: 14px 18px 16px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.6; color: var(--ink-2); min-height: 4.6em; margin: 0; }
+  .caption { padding: 14px 18px 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-2); min-height: 4.6em; margin: 0; }
 
-  .viz :global(.lbl) { font: 14px var(--font-body); fill: var(--ink); }
-  .viz :global(.sm) { font: 13px var(--font-body); fill: var(--ink); }
+  .viz :global(.lbl) { font: 13.5px var(--font-body); fill: var(--ink); }
+  .viz :global(.sm) { font: 12.5px var(--font-body); fill: var(--ink); }
   .viz :global(.tiny) { font: 11.5px var(--font-body); fill: var(--muted); }
   .viz :global(.b) { font-weight: 700; }
   .viz :global(.red) { fill: var(--red); }
   .viz :global(.w) { fill: #fff; }
-  .viz :global(.big) { font: 700 28px var(--font-head); fill: #fff; }
+  .viz :global(.big) { font: 700 22px var(--font-head); fill: #fff; }
   .viz :global(.edge) { fill: none; stroke: rgba(0, 0, 0, 0.18); stroke-width: 0.6; }
 
   .scene :global(*) { animation-play-state: paused; }
@@ -376,9 +376,9 @@ const stages = scenes[id];
   @keyframes pt2 { 0% { transform: scale(0); } 12%, 88% { transform: scale(1); } 100% { transform: scale(0); } }
 
   @media (max-width: 640px) {
-    .t-label { font-size: 16px; }
+    .t-label { font-size: 14px; }
     .tab { padding: 10px 10px 12px; }
-    .caption { font-size: 15px; }
+    .caption { font-size: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .viz :global(*) { animation: none !important; } }
 </style>

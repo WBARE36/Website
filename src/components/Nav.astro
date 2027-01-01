@@ -33,11 +33,14 @@ const icons: Record<string, string> = {
 </header>
 
 <aside class="sidebar" id="sidebar" data-sidebar>
+  <button class="collapse" type="button" aria-label="Hide sidebar" title="Hide sidebar" data-collapse>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15M15.5 10l-2 2 2 2" /></svg>
+  </button>
   <a href={`${base}/`} class="logo side-logo" aria-label="Home">
     <span class="mark">{site.initials}</span>
     <span class="who">
       <span class="name">{site.name}</span>
-      <span class="role">Research · AI · Automation</span>
+      <span class="role">AI in construction</span>
     </span>
   </a>
 
@@ -61,6 +64,9 @@ const icons: Record<string, string> = {
   </div>
 </aside>
 <div class="scrim" data-scrim></div>
+<button class="reopen" type="button" aria-label="Show sidebar" title="Show sidebar" data-reopen>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15M13.5 10l2 2-2 2" /></svg>
+</button>
 
 <script>
   const btn = document.querySelector<HTMLButtonElement>('[data-menu]');
@@ -74,46 +80,74 @@ const icons: Record<string, string> = {
   scrim?.addEventListener('click', () => set(false));
   side?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+
+  // Desktop: hide the sidebar completely, like a chat app, and remember the choice
+  const root = document.documentElement;
+  const collapse = (on: boolean) => {
+    root.classList.toggle('side-collapsed', on);
+    try { localStorage.setItem('side', on ? 'collapsed' : 'open'); } catch {}
+    window.dispatchEvent(new Event('resize'));
+  };
+  document.querySelector('[data-collapse]')?.addEventListener('click', () => collapse(true));
+  document.querySelector('[data-reopen]')?.addEventListener('click', () => collapse(false));
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); collapse(!root.classList.contains('side-collapsed')); }
+  });
 </script>
 
 <style>
   .logo { display: flex; align-items: center; gap: 12px; }
   .mark {
-    display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px;
-    background: var(--ink); color: #fff; font-family: var(--font-head); font-size: 16px; letter-spacing: 0.02em;
+    display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px;
+    background: var(--ink); color: #fff; font-family: var(--font-head); font-size: 14px; letter-spacing: 0.02em;
   }
-  .name { font-family: var(--font-head); font-size: 21px; line-height: 1.1; }
+  .name { font-family: var(--font-head); font-size: 15.5px; font-weight: 620; line-height: 1.2; letter-spacing: -0.01em; }
   .who { display: grid; gap: 3px; }
-  .role { font-size: 12.5px; color: var(--muted); font-style: italic; }
+  .role { font-size: 12px; color: var(--muted); }
 
   /* ---------- sidebar (desktop) ---------- */
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 60; width: var(--side);
-    display: flex; flex-direction: column; gap: 34px;
-    padding: 30px 22px 26px; background: var(--paper); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 28px;
+    padding: 24px 16px 20px; background: var(--paper); border-right: 1px solid var(--line);
     overflow-y: auto;
   }
+  .collapse, .reopen {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px;
+    border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .collapse svg, .reopen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .collapse:hover, .reopen:hover { background: var(--paper-2); color: var(--ink); border-color: var(--line); }
+  .collapse { position: absolute; top: 23px; right: 14px; width: 34px; height: 34px; border-color: var(--line); color: var(--ink-2); }
+  .reopen { position: fixed; top: 16px; left: 16px; z-index: 61; background: rgba(255,255,255,0.92); border-color: var(--line); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transform: translateX(-8px); transition: opacity 0.3s 0.15s, transform 0.3s 0.15s; }
+  :global(.side-collapsed) .reopen { opacity: 1; pointer-events: auto; transform: none; }
+  .sidebar { transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+  :global(.side-collapsed) .sidebar { transform: translateX(-102%); }
+  .side-logo { margin-top: 0; padding-right: 40px; }
   .menu { display: grid; gap: 4px; }
   .item {
     position: relative; display: flex; align-items: center; gap: 13px;
-    padding: 11px 14px; border-radius: 10px; font-size: 16.5px; color: var(--ink-2);
+    padding: 9px 12px; border-radius: 10px; font-size: 14px; color: var(--ink-2);
     transition: background 0.2s, color 0.2s;
   }
-  .item svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .item em { margin-left: auto; font-style: normal; font-family: var(--font-mono); font-size: 11px; color: #a6abb3; }
   .item:hover { background: var(--paper-2); color: var(--ink); }
   .item.active { background: var(--red-soft); color: var(--red-deep); }
-  .item.active::before { content: ''; position: absolute; left: -22px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--red); }
+  .item.active::before { content: ''; position: absolute; left: -16px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--red); }
   .item.active em { color: var(--red); }
   .side-foot { margin-top: auto; display: grid; gap: 16px; }
-  .contact { justify-content: center; padding: 11px 18px; font-size: 15px; }
-  .social { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+  .contact { justify-content: center; padding: 9px 16px; font-size: 13.5px; }
+  .social { display: flex; gap: 16px; font-size: 13.5px; color: var(--muted); }
   .social a:hover { color: var(--red); }
 
   /* ---------- top bar (tablet and phone) ---------- */
   .topbar { display: none; }
   .scrim { display: none; }
   @media (max-width: 1099px) {
+    .collapse, .reopen { display: none; }
+    .side-logo { margin-top: 0; }
+    :global(.side-collapsed) .sidebar { transform: translateX(-102%); }
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: 64px;
       display: flex; align-items: center; justify-content: space-between;

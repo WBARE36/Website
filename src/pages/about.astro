@@ -1,139 +1,230 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import fs from 'node:fs';
 import { site } from '../config';
 import { scholar, papers } from '../data/research';
-import fs from 'node:fs';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Drop a photo at public/about/wahid.jpg and it replaces the monogram.
 const photo = fs.existsSync('public/about/wahid.jpg') ? `${base}/about/wahid.jpg` : '';
+const projects = await getCollection('projects');
+const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+
+const stats = [
+  { value: '3.844', unit: '/ 4', label: 'MS CGPA at KFUPM' },
+  { value: String(papers.length), unit: '', label: `publications, ${firstAuthor} as first author` },
+  { value: String(scholar.citations), unit: '', label: 'citations on Google Scholar' },
+  { value: String(projects.length), unit: '', label: 'projects on this site' },
+  { value: '19', unit: 'of 131', label: 'merit position, BSc at CUET' },
+];
 
 const education = [
-  { when: '2024 to now', what: 'MS, Construction Engineering and Management', where: 'King Fahd University of Petroleum & Minerals (KFUPM), Dhahran', note: 'Advised by Dr. Ibrahim Yahaya Wuni' },
-  { when: '2018 to 2023', what: 'BSc, Civil Engineering', where: 'Chittagong University of Engineering & Technology (CUET), Bangladesh', note: 'Experimental work on lightweight concrete with an ECC layer' },
-  { when: '2015 to 2017', what: 'Higher Secondary Certificate', where: 'Chittagong College, Bangladesh', note: '' },
-  { when: '2015', what: 'Secondary School Certificate', where: 'Chittagong Collegiate School, Bangladesh', note: '' },
+  {
+    when: 'Aug 2024 to May 2026', what: 'MS, Construction Engineering and Management',
+    where: 'King Fahd University of Petroleum & Minerals (KFUPM), Saudi Arabia',
+    facts: ['CGPA 3.844 / 4', 'Fully funded scholarship', 'Advisor: Dr. Ibrahim Yahaya Wuni'],
+  },
+  {
+    when: '2018 to June 2023', what: 'BSc, Civil Engineering',
+    where: 'Chittagong University of Engineering & Technology (CUET), Bangladesh',
+    facts: ['CGPA 3.26 / 4, last two years 3.54', 'Merit position 19 of 131', 'Major: Structural, minor: Water Resources'],
+  },
+  {
+    when: '2017', what: 'Higher Secondary Certificate', where: 'Chittagong College, Bangladesh',
+    facts: ['General Scholarship, board position 166'],
+  },
+  {
+    when: '2015', what: 'Secondary School Certificate', where: 'Chittagong Collegiate School, Bangladesh',
+    facts: ['Talent Pool Scholarship, board position 48'],
+  },
 ];
+
+const pipeline = [
+  { status: 'Accepted', text: 'Benefits and challenges of integrating augmented and virtual reality in heavy construction equipment operation', venue: 'Smart Infrastructure and Construction' },
+  { status: 'Accepted', text: 'Risk-aware safety intervention in construction: a deep reinforcement learning framework using OSHA incident data', venue: '1st International Online Conference on CivilEng (MDPI), for presentation' },
+  { status: 'Under review', text: 'A science mapping of ChatGPT and generative AI studies in business research', venue: 'Management Research Review' },
+  { status: 'In progress', text: 'Who is better at project scheduling? Generative AI or construction professionals?', venue: 'With Dr. I. Y. Wuni' },
+];
+
+const experience = [
+  { when: 'Aug 2024 to now', role: 'Graduate Assistant', org: 'King Fahd University of Petroleum & Minerals', text: 'Support teaching and research in construction engineering and management alongside my MS.' },
+  { when: 'Mar 2023', role: 'Graduate Engineering Trainee', org: 'Local Government Engineering Department (LGED), Bangladesh', text: 'Three weeks of training on public infrastructure projects.' },
+];
+
+const honors = [
+  { title: 'Fully funded MS scholarship', org: 'KFUPM' },
+  { title: 'Talent Pool Scholarship, SSC 2015', org: 'Board position 48' },
+  { title: 'General Scholarship, HSC 2017', org: 'Board position 166' },
+];
+
 const toolkit = [
-  { group: 'Research', items: ['Machine learning', 'Explainable AI (SHAP)', 'Experimental design', 'Sustainable building materials'] },
-  { group: 'AI and code', items: ['Python', 'LLM agents', 'Prompt design', 'RAG and MCP', 'Google Colab'] },
-  { group: 'Automation', items: ['n8n', 'Make.com', 'Webhooks and APIs', 'Slack, Telegram, Sheets'] },
-  { group: 'Engineering', items: ['AutoCAD', 'Revit', 'ECC and concrete testing', 'AR and VR'] },
+  { group: 'AI and data', items: ['Python', 'scikit-learn', 'TensorFlow and Keras', 'LLM agents, RAG, MCP', 'Explainable ML (SHAP)'] },
+  { group: 'Automation', items: ['n8n', 'Make.com', 'Claude skills and connectors', 'APIs and webhooks'] },
+  { group: 'Engineering', items: ['ETABS', 'SAFE', 'Abaqus', 'AutoCAD', 'Revit'] },
+  { group: 'Simulation and code', items: ['Stroboscope', 'C++', 'Google Colab', 'Git and GitHub'] },
 ];
-const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+
 const links = [
-  site.links.linkedin && { label: 'LinkedIn', href: site.links.linkedin, note: 'Career and updates' },
-  { label: 'Google Scholar', href: scholar.url, note: `${papers.length} publications, ${scholar.citations} citations` },
-  site.links.github && { label: 'GitHub', href: site.links.github, note: 'Code, plugins and this website' },
   site.links.email && { label: 'Email', href: `mailto:${site.links.email}`, note: site.links.email },
+  site.links.linkedin && { label: 'LinkedIn', href: site.links.linkedin, note: 'Career and updates' },
+  { label: 'Google Scholar', href: scholar.url, note: `${papers.length} publications` },
+  site.links.github && { label: 'GitHub', href: site.links.github, note: 'Code and plugins' },
 ].filter(Boolean) as { label: string; href: string; note: string }[];
 ---
-<Base title="About" description="Wahid Billah: civil engineer and MS student in Construction Engineering and Management at KFUPM, working on AI for construction.">
-  <section class="intro wrap">
-    <div class="intro-text" data-reveal>
-      <p class="kicker">About</p>
-      <h1>I work where concrete meets code.</h1>
-      <div class="bio">
-        <p>
-          I am Wahid Billah, a civil engineer and a graduate student in Construction Engineering and Management at
-          King Fahd University of Petroleum &amp; Minerals (KFUPM) in Dhahran, Saudi Arabia. I research under the
-          supervision of Dr. Ibrahim Yahaya Wuni, and I work part time as a graduate assistant in the department.
-        </p>
-        <p>
-          My path began in the laboratory. At CUET I studied civil engineering and tested lightweight concrete
-          strengthened with an engineered cementitious composite layer. At KFUPM the questions moved from materials
-          to decisions: why material deliveries run late, which building materials carry the heaviest
-          environmental load, and how large language models can read the documents a project runs on.
-        </p>
-        <p>
-          Outside my thesis I build things. Some are no-code automations in n8n and Make.com. Some are Python and
-          machine learning notebooks. The largest so far is ICPP, an open set of six construction plugins that
-          give AI models 85 workflows for bids, contracts, schedules, RFIs, cost and handover.
-        </p>
+<Base title="About" description="Wahid Billah: civil engineer and MS student in Construction Engineering and Management at KFUPM, researching generative AI for construction.">
+  <section class="wrap hero">
+    <div class="hero-text" data-reveal>
+      <p class="kicker">About me</p>
+      <h1>Civil engineer by training. <em>AI researcher</em> by choice.</h1>
+      <p class="lede">
+        I am Wahid Billah, an MS student in Construction Engineering and Management at KFUPM, Saudi Arabia,
+        working with Dr. Ibrahim Yahaya Wuni. My research asks a simple question with a messy answer:
+        how far can generative AI go in the work construction professionals do every day?
+      </p>
+      <p class="lede">
+        Before that I tested concrete beams at CUET. Today I build machine learning models, LLM tools and
+        no-code agents, and I publish what I learn.
+      </p>
+      <div class="chips">
+        <span class="pill"><i class="live"></i>Open to research and engineering roles</span>
+        <span class="pill">Dhahran, Saudi Arabia</span>
       </div>
     </div>
 
-    <aside class="card facts" data-reveal data-delay="0.1">
-      {photo ? <img class="portrait" src={photo} alt="Portrait of Wahid Billah" width="560" height="700" loading="eager" /> : <div class="monogram">WB</div>}
-      <dl>
-        <div><dt>Based in</dt><dd>Dhahran, Saudi Arabia</dd></div>
-        <div><dt>Now</dt><dd>MS student and Graduate Assistant, KFUPM</dd></div>
-        <div><dt>Focus</dt><dd>Agentic AI and LLMs for construction</dd></div>
-        <div><dt>Papers</dt><dd>{papers.length} published, {firstAuthor} as first author</dd></div>
-        <div><dt>Open to</dt><dd>Research and engineering roles</dd></div>
-      </dl>
-    </aside>
+    <figure class="portrait-card" data-reveal data-delay="0.1">
+      {photo ? <img class="portrait" src={photo} alt="Portrait of Wahid Billah" width="480" height="600" /> : <div class="monogram">WB</div>}
+      <figcaption>
+        <strong>Wahid Billah</strong>
+        <span>MS, Construction Engineering and Management, KFUPM</span>
+      </figcaption>
+    </figure>
   </section>
 
-  <section class="section wrap">
-    <div class="section-head" data-reveal><h2>Education</h2></div>
-    <ol class="timeline">
-      {education.map((e) => (
-        <li data-reveal>
-          <span class="when">{e.when}</span>
-          <div>
+  <section class="wrap stats" data-reveal>
+    {stats.map((s) => (
+      <div class="stat">
+        <span class="num"><b data-countup={s.value}>{s.value}</b>{s.unit && <small>{s.unit}</small>}</span>
+        <span class="lbl">{s.label}</span>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap block">
+    <header class="b-head" data-reveal><p class="kicker">Right now</p><h2>My master's thesis</h2></header>
+    <article class="thesis" data-reveal>
+      <div>
+        <p class="tag">Generative AI · Cost estimation · Scheduling</p>
+        <h3>Comparative analysis of generative artificial intelligence and construction professionals in cost estimation and project scheduling</h3>
+        <p>
+          I configure large language models (Claude, ChatGPT and Gemini) with construction domain knowledge and
+          test them against practising professionals on estimation and scheduling tasks. Their answers are
+          judged in two ways: by expert validation and by natural language processing metrics.
+        </p>
+      </div>
+      <dl>
+        <div><dt>Funding</dt><dd>IRC for Construction and Building Materials, KFUPM</dd></div>
+        <div><dt>Advisor</dt><dd>Dr. Ibrahim Yahaya Wuni</dd></div>
+        <div><dt>Models</dt><dd>Claude, ChatGPT, Gemini</dd></div>
+      </dl>
+    </article>
+  </section>
+
+  <section class="wrap block two">
+    <div>
+      <header class="b-head" data-reveal><p class="kicker">Education</p><h2>Where I studied</h2></header>
+      <ol class="timeline">
+        {education.map((e) => (
+          <li data-reveal>
+            <span class="when">{e.when}</span>
             <h3>{e.what}</h3>
             <p class="where">{e.where}</p>
-            {e.note && <p class="note">{e.note}</p>}
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="section wrap split">
-    <div data-reveal>
-      <div class="section-head"><h2>My advisor</h2></div>
-      <article class="card advisor">
-        <p class="kicker">Supervisor, MS research</p>
+            <div class="facts">{e.facts.map((f) => <span>{f}</span>)}</div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div>
+      <header class="b-head" data-reveal><p class="kicker">Supervision</p><h2>My advisor</h2></header>
+      <article class="card advisor" data-reveal>
         <h3>Dr. Ibrahim Yahaya Wuni</h3>
-        <p class="role">Assistant Professor, Department of Architectural Engineering and Construction Management, KFUPM</p>
-        <p>
-          Dr. Wuni earned his PhD in Construction Engineering and Management at The Hong Kong Polytechnic University
-          in 2022. He is best known for his research on modular integrated construction and circular construction.
-        </p>
+        <p class="muted">Assistant Professor, Department of Architectural Engineering and Construction Management, KFUPM</p>
+        <p>PhD in Construction Engineering and Management, The Hong Kong Polytechnic University (2022). Known for his research on modular integrated construction and circular construction.</p>
         <div class="row">
-          <a class="btn small" href="https://aecm.kfupm.edu.sa/people1/faculty/dr.-ibrahim-yahaya-wuni" target="_blank" rel="noopener">Faculty page ↗</a>
-          <a class="btn small" href="https://pure.kfupm.edu.sa/en/persons/ibrahim-yahaya-wuni/" target="_blank" rel="noopener">Research profile ↗</a>
+          <a class="btn sm" href="https://scholar.google.com/citations?user=ZJqeDdoAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a>
+          <a class="btn sm" href="https://aecm.kfupm.edu.sa/people1/faculty/dr.-ibrahim-yahaya-wuni" target="_blank" rel="noopener">Faculty page ↗</a>
+          <a class="btn sm" href="https://pure.kfupm.edu.sa/en/persons/ibrahim-yahaya-wuni/" target="_blank" rel="noopener">Research profile ↗</a>
         </div>
       </article>
-    </div>
-    <div data-reveal data-delay="0.1">
-      <div class="section-head"><h2>Experience</h2></div>
-      <article class="card">
-        <p class="kicker">Sep 2024 to now · Part time</p>
-        <h3>Graduate Assistant</h3>
-        <p class="role">King Fahd University of Petroleum &amp; Minerals, Dhahran</p>
-        <p>I support teaching and research in construction engineering and management while completing my MS.</p>
-      </article>
-      <article class="card oss">
-        <p class="kicker">Open source</p>
-        <h3>Intelligent Construction Project Plugins (ICPP)</h3>
-        <p>Six plugins and 85 workflows that help AI agents review real project records, from a Primavera P6 schedule to an RFI log. Runs in Claude, ChatGPT, Codex, Gemini CLI or offline.</p>
-        <a class="btn small" href="https://github.com/WBARE36/Construction-Project-management-Plugins" target="_blank" rel="noopener">View on GitHub ↗</a>
-      </article>
-    </div>
-  </section>
 
-  <section class="section wrap">
-    <div class="section-head" data-reveal><h2>Toolkit</h2></div>
-    <div class="toolkit">
-      {toolkit.map((t) => (
-        <div class="card" data-reveal>
-          <h3>{t.group}</h3>
-          <ul>{t.items.map((i) => <li>{i}</li>)}</ul>
-        </div>
+      <header class="b-head sub" data-reveal><p class="kicker">Experience</p><h2>Where I worked</h2></header>
+      {experience.map((x) => (
+        <article class="card exp" data-reveal>
+          <span class="when">{x.when}</span>
+          <h3>{x.role}</h3>
+          <p class="muted">{x.org}</p>
+          <p>{x.text}</p>
+        </article>
       ))}
     </div>
   </section>
 
-  <section class="section wrap" id="contact">
+  <section class="wrap block">
+    <header class="b-head row-head" data-reveal>
+      <div><p class="kicker">In the pipeline</p><h2>Work on its way</h2></div>
+      <a class="more" href={`${base}/research`}>Published papers →</a>
+    </header>
+    <div class="pipeline">
+      {pipeline.map((p) => (
+        <article class="card pipe-item" data-reveal>
+          <span class:list={['status', p.status.toLowerCase().replace(' ', '-')]}>{p.status}</span>
+          <h3>{p.text}</h3>
+          <p class="muted">{p.venue}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap block two">
+    <div>
+      <header class="b-head" data-reveal><p class="kicker">Recognition</p><h2>Honors and awards</h2></header>
+      <ul class="honors">
+        {honors.map((h) => (
+          <li data-reveal>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5 0L7 21l5-2.5 5 2.5-1.5-6" /></svg>
+            <div><strong>{h.title}</strong><span>{h.org}</span></div>
+          </li>
+        ))}
+      </ul>
+      <a class="card teaser" href={`${base}/activities`} data-reveal>
+        <span class="kicker">Beyond the desk</span>
+        <strong>Hackathons, student chapters and leadership</strong>
+        <span class="muted">LLM Hackathon 2025, SPEED, ACI and ASCE student chapters, dorm supervisor at KFUPM →</span>
+      </a>
+    </div>
+    <div>
+      <header class="b-head" data-reveal><p class="kicker">Toolkit</p><h2>What I work with</h2></header>
+      <div class="toolkit">
+        {toolkit.map((t) => (
+          <div class="card" data-reveal>
+            <h3>{t.group}</h3>
+            <div class="tools">{t.items.map((i) => <span>{i}</span>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="contact">
     <div class="contact-box" data-reveal>
-      <p class="kicker">Contact</p>
-      <h2>Have a question worth asking, or a task worth automating?</h2>
-      <p class="sub">Either way, I would like to hear it.</p>
+      <div>
+        <p class="kicker">Contact</p>
+        <h2>Have a question worth asking, or a task worth automating?</h2>
+        <p class="sub">Either way, I would like to hear it.</p>
+      </div>
       <div class="links">
         {links.map((l) => (
-          <a href={l.href} target="_blank" rel="noopener" class="lk">
+          <a href={l.href} target={l.href.startsWith('mailto') ? undefined : '_blank'} rel="noopener" class="lk">
             <span>{l.label} ↗</span>
             <small>{l.note}</small>
           </a>
@@ -143,53 +234,126 @@ const links = [
   </section>
 </Base>
 
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-countup]').forEach((el) => {
+      const raw = el.dataset.countup!;
+      const target = Number(raw);
+      const dec = raw.includes('.') ? raw.split('.')[1].length : 0;
+      const o = { v: 0 };
+      el.textContent = (0).toFixed(dec);
+      gsap.to(o, { v: target, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%' }, onUpdate: () => { el.textContent = o.v.toFixed(dec); } });
+    });
+  }
+</script>
+
 <style>
-  .intro { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; padding-top: clamp(48px, 7vw, 96px); }
-  h1 { font-size: clamp(40px, 5.4vw, 68px); margin: 8px 0 28px; letter-spacing: -0.02em; }
-  .bio { display: grid; gap: 18px; max-width: 68ch; color: var(--ink-2); font-size: 18.5px; }
-  .card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: clamp(20px, 2.4vw, 28px); transition: transform 0.25s, border-color 0.25s; }
-  .card:hover { transform: translateY(-2px); border-color: #c9cdd3; }
-  .facts { position: sticky; top: calc(var(--bar) + 24px); }
-  .monogram { width: 64px; height: 64px; border-radius: 16px; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-size: 26px; margin-bottom: 20px; }
-  .portrait { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; margin-bottom: 22px; background: var(--paper-2); }
-  .facts dl { margin: 0; display: grid; gap: 14px; }
-  .facts dt { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-family: var(--font-mono); }
-  .facts dd { margin: 2px 0 0; font-size: 16.5px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(28px, 5vw, 64px); align-items: center; padding-top: clamp(40px, 6vw, 80px); }
+  h1 { font-size: clamp(30px, 3.4vw, 44px); margin: 6px 0 20px; max-width: 20ch; }
+  .lede { color: var(--ink-2); max-width: 62ch; margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink-2); }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: #1f9d4c; box-shadow: 0 0 0 3px rgba(31,157,76,0.18); }
+  .portrait-card { margin: 0; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: #fff; }
+  .portrait { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+  .monogram { aspect-ratio: 4 / 5; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 64px var(--font-head); letter-spacing: -0.03em; }
+  figcaption { display: grid; gap: 2px; padding: 12px 6px 4px; }
+  figcaption strong { font-size: 15px; }
+  figcaption span { font-size: 12.5px; color: var(--muted); }
 
-  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); display: grid; gap: 34px; }
-  .timeline li { position: relative; display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding-left: 28px; }
-  .timeline li::before { content: ''; position: absolute; left: -6px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
-  .when { font-family: var(--font-mono); font-size: 13px; color: var(--muted); padding-top: 6px; }
-  .timeline h3 { font-size: 25px; }
-  .where { color: var(--ink-2); margin-top: 4px; }
-  .note { margin-top: 6px; font-style: italic; color: var(--red-deep); font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; margin-top: clamp(36px, 5vw, 56px); background: #fff; }
+  .stat { padding: 18px 20px; display: grid; gap: 4px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .num { display: flex; align-items: baseline; gap: 5px; }
+  .num b { font: 650 clamp(24px, 2.4vw, 30px)/1 var(--font-head); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .num small { font-size: 13px; color: var(--muted); }
+  .lbl { font-size: 13px; color: var(--muted); line-height: 1.35; }
 
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 56px); }
-  .split .card { display: grid; gap: 10px; }
-  .split .card + .card { margin-top: 18px; }
-  .split h3 { font-size: 27px; }
-  .role { color: var(--muted); font-size: 16px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-  .small { padding: 9px 18px; font-size: 15px; justify-self: start; }
-  .advisor { border-top: 3px solid var(--red); }
+  .block { padding-top: clamp(48px, 6vw, 80px); }
+  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+  .b-head { margin-bottom: 18px; }
+  .b-head.sub { margin-top: 36px; }
+  .b-head h2 { font-size: clamp(22px, 2.2vw, 28px); margin-top: 2px; }
+  .row-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  .more { font-size: 14px; color: var(--red-deep); }
+  .more:hover { text-decoration: underline; }
+  h3 { font-size: 16.5px; line-height: 1.35; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .card { display: block; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 18px 20px; transition: transform 0.25s, border-color 0.25s; }
+  .card:hover { transform: translateY(-2px); border-color: #b9bec6; }
+  .card p { font-size: 14.5px; }
+  .card + .card { margin-top: 12px; }
 
-  .toolkit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-  .toolkit h3 { font-size: 23px; margin-bottom: 12px; }
-  .toolkit ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--ink-2); font-size: 16.5px; }
-  .toolkit li::before { content: '·'; color: var(--red); margin-right: 8px; }
+  .thesis { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: clamp(20px, 3vw, 40px); padding: clamp(22px, 3vw, 34px); border-radius: 16px; background: var(--ink); color: #fff; }
+  .thesis h3 { color: #fff; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.3; margin: 8px 0 12px; }
+  .thesis p { color: rgba(255,255,255,0.75); font-size: 15px; }
+  .thesis .tag { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #ff8a93; }
+  .thesis dl { margin: 0; display: grid; gap: 14px; align-content: start; border-left: 1px solid rgba(255,255,255,0.14); padding-left: clamp(16px, 2vw, 28px); }
+  .thesis dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+  .thesis dd { margin: 2px 0 0; font-size: 14.5px; }
 
-  .contact-box { background: var(--ink); color: #fff; border-radius: 20px; padding: clamp(36px, 6vw, 72px); }
-  .contact-box h2 { color: #fff; font-size: clamp(32px, 4.2vw, 52px); max-width: 18ch; margin-top: 8px; }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 1px solid var(--line); display: grid; gap: 22px; }
+  .timeline li { position: relative; }
+  .timeline li::before { content: ''; position: absolute; left: -26px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
+  .when { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+  .where { color: var(--ink-2); font-size: 14px; margin: 2px 0 8px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .facts span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+  .facts span:first-child { background: var(--red-soft); color: var(--red-deep); }
+
+  .advisor { border-top: 3px solid var(--red); display: grid; gap: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .sm { padding: 6px 13px; font-size: 13px; }
+  .exp { display: grid; gap: 4px; }
+
+  .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .pipe-item { display: grid; gap: 8px; align-content: start; }
+  .pipe-item + .pipe-item { margin-top: 0; }
+  .status { justify-self: start; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: #e8f6ee; color: #1f7a42; }
+  .status.under-review { background: #fff4de; color: #9a6400; }
+  .status.in-progress { background: var(--paper-2); color: var(--ink-2); }
+
+  .honors { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+  .honors li { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: transform 0.25s; }
+  .honors li:hover { transform: translateY(-2px); }
+  .honors svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--red); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .honors strong { display: block; font-size: 14.5px; font-weight: 600; }
+  .honors span { font-size: 13px; color: var(--muted); }
+  .teaser { display: grid; gap: 4px; background: var(--paper-2); }
+  .teaser strong { font-size: 15.5px; }
+
+  .toolkit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .toolkit .card + .card { margin-top: 0; }
+  .toolkit h3 { font-size: 14.5px; margin-bottom: 10px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools span { font-size: 12.5px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
+
+  .contact-box { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; background: var(--ink); color: #fff; border-radius: 18px; padding: clamp(28px, 4vw, 48px); margin-bottom: clamp(48px, 6vw, 80px); }
+  .contact-box h2 { color: #fff; font-size: clamp(22px, 2.4vw, 30px); margin-top: 4px; }
   .contact-box .kicker { color: #ff8a93; }
-  .sub { color: rgba(255,255,255,0.7); margin-top: 14px; }
-  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 34px; }
-  .lk { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; transition: background 0.25s, transform 0.25s; }
+  .sub { color: rgba(255,255,255,0.7); margin-top: 10px; font-size: 15px; }
+  .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lk { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; font-size: 14.5px; transition: background 0.25s, transform 0.25s; min-width: 0; }
   .lk:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
-  .lk small { color: rgba(255,255,255,0.6); font-size: 13.5px; }
+  .lk small { color: rgba(255,255,255,0.6); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 
-  @media (max-width: 900px) {
-    .intro, .split { grid-template-columns: 1fr; }
-    .facts { position: static; }
-    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+  @media (max-width: 1000px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat:nth-child(4) { border-left: 0; }
+    .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
+    .two, .thesis, .contact-box { grid-template-columns: 1fr; }
+    .thesis dl { border-left: 0; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 16px; }
+  }
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; }
+    .portrait-card { max-width: 260px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { border-left: 0; border-top: 1px solid var(--line); }
+    .stat:nth-child(-n+2) { border-top: 0; }
+    .stat:nth-child(even) { border-left: 1px solid var(--line); }
+    .toolkit, .links { grid-template-columns: 1fr; }
   }
 </style>

@@ -142,7 +142,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .r-text { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px clamp(32px, 5vw, 72px); align-items: end; }
   .r-text .btn { grid-column: 2; justify-self: start; }
   .r-text .section-head { margin-bottom: 0; grid-row: span 2; align-self: end; }
-  .lede { font-size: 18.5px; color: var(--ink-2); margin: 0; }
+  .lede { font-size: 16px; color: var(--ink-2); margin: 0; }
   .r-art { margin: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #e9e2d8; }
   .stage { position: relative; aspect-ratio: 16 / 9; }
   .stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; opacity: 0; transition: opacity 0.9s ease; }
@@ -152,12 +152,12 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .site { display: block; width: 100%; height: auto; }
   .hud {
     padding: 12px 16px 14px; border-top: 1px solid var(--line); background: #fff;
-    font: 13px/1.4 var(--font-body); color: var(--ink); min-height: 96px;
+    font: 12.5px/1.4 var(--font-body); color: var(--ink); min-height: 96px;
   }
   .hud-t { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.08em; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--red); display: flex; align-items: center; gap: 6px; }
   .hud .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4d5a; animation: ping 1.6s infinite; }
   .alog { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-  .alog :global(li) { color: var(--muted); font-size: 13px; }
+  .alog :global(li) { color: var(--muted); font-size: 12.5px; }
   .alog :global(li.new) { color: var(--ink); animation: rise 0.4s ease; }
   .alog :global(li i) { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
   .alog :global(li b) { font-weight: 600; margin-right: 3px; }
@@ -201,26 +201,26 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   @keyframes trolley { 0%, 100% { transform: translateX(185px); } 45%, 55% { transform: translateX(285px); } }
   .link { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 3 5; }
   .chip { fill: var(--ink); }
-  .ai text { font: 700 15px var(--font-head); fill: #fff; letter-spacing: 0.04em; }
+  .ai text { font: 700 14px var(--font-head); fill: #fff; letter-spacing: 0.04em; }
   .sig { fill: var(--red); }
   .frame .ln { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 2.4s ease forwards; }
   .frame .ln.dash { stroke-dasharray: 4 5; stroke-dashoffset: 0; animation: blinkd 1.6s ease-in-out infinite; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes blinkd { 50% { opacity: 0.2; } }
 
-  .sub-head { font-size: clamp(28px, 3.4vw, 38px); margin: 0 0 22px; }
+  .sub-head { font-size: clamp(22px, 2.24vw, 25px); margin: 0 0 22px; }
   .interests { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .interest { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--white); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; }
   .interest:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -26px rgba(25, 27, 32, 0.35); border-color: #d3d7dd; }
   .i-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--red-soft); color: var(--red); margin-bottom: 16px; transition: background 0.3s, color 0.3s, transform 0.4s; }
   .interest:hover .i-icon { background: var(--red); color: #fff; transform: rotate(-6deg) scale(1.05); }
   .i-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .interest h3 { font-size: 22px; line-height: 1.2; margin-bottom: 8px; }
-  .interest p { font-size: 15.5px; color: var(--ink-2); line-height: 1.6; }
+  .interest h3 { font-size: 17px; line-height: 1.2; margin-bottom: 8px; }
+  .interest p { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
   .numbers { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 36px; }
-  .numbers div { padding: 22px 24px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 15px; }
+  .numbers div { padding: 22px 24px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 14px; }
   .numbers div + div { border-left: 1px solid var(--line); }
-  .n { font-family: var(--font-head); font-size: 44px; line-height: 1; color: var(--ink); }
+  .n { font-family: var(--font-head); font-size: 29px; line-height: 1; color: var(--ink); }
 
   .papers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   .paper {
@@ -231,32 +231,32 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .paper::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--red); transform: scaleY(0); transition: transform 0.35s ease; }
   .paper:hover { transform: translateX(4px); box-shadow: 0 18px 40px -26px rgba(25, 27, 32, 0.35); border-color: #d3d7dd; }
   .paper:hover::before { transform: scaleY(1); }
-  .year { font-family: var(--font-head); font-size: 28px; line-height: 1.1; color: var(--red); }
+  .year { font-family: var(--font-head); font-size: 22px; line-height: 1.1; color: var(--red); }
   .main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; }
   .type { font-style: italic; color: var(--muted); }
   .first { color: #fff; background: var(--ink); border-radius: 999px; padding: 0 9px; }
   .cites { color: var(--red); background: var(--red-soft); border-radius: 999px; padding: 0 9px; }
-  .title { font-family: var(--font-head); font-size: 23px; line-height: 1.25; color: var(--ink); transition: color 0.2s; }
+  .title { font-family: var(--font-head); font-size: 18px; line-height: 1.25; color: var(--ink); transition: color 0.2s; }
   .title:hover { color: var(--red); }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
-  .cite-btn { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: all 0.2s; }
+  .cite-btn { display: inline-flex; align-items: center; gap: 6px; font: 13.5px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: all 0.2s; }
   .cite-btn:hover, .cite-btn[aria-expanded='true'] { border-color: var(--red); color: var(--red); }
   .cite-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .cite { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--paper-2); border-left: 3px solid var(--red); display: flex; gap: 14px; align-items: flex-start; animation: drop 0.3s ease; }
   .cite[hidden], .viz-wrap[hidden] { display: none; }
   .actions { display: flex; gap: 8px; }
-  .viz-btn { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); color: var(--red); background: var(--red-soft); border: 1px solid transparent; border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: all 0.2s; }
+  .viz-btn { display: inline-flex; align-items: center; gap: 6px; font: 13.5px var(--font-body); color: var(--red); background: var(--red-soft); border: 1px solid transparent; border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: all 0.2s; }
   .viz-btn:hover { border-color: var(--red); }
   .viz-btn.open { background: var(--red); color: #fff; }
   .viz-btn svg { width: 12px; height: 12px; fill: currentColor; transition: transform 0.3s; }
   .viz-btn.open svg { transform: rotate(90deg); }
   @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
-  .cite-text { flex: 1; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
-  .copy-cite { flex-shrink: 0; font: 13px var(--font-body); color: #fff; background: var(--ink); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
+  .cite-text { flex: 1; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+  .copy-cite { flex-shrink: 0; font: 12.5px var(--font-body); color: #fff; background: var(--ink); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
   .copy-cite:hover { background: var(--red); }
-  .authors { font-size: 15px; color: var(--ink-2); }
-  .venue { font-size: 15px; font-style: italic; color: var(--muted); }
+  .authors { font-size: 14px; color: var(--ink-2); }
+  .venue { font-size: 14px; font-style: italic; color: var(--muted); }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tags .chip { font-size: 12.5px; padding: 2px 10px; background: var(--paper-2); border-color: transparent; }
   .go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink-2); transition: all 0.3s; }
@@ -276,8 +276,8 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
     .numbers div:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .paper { grid-template-columns: 1fr; gap: 8px; padding: 20px; }
     .go { display: none; }
-    .year { font-size: 22px; }
-    .title { font-size: 20px; }
+    .year { font-size: 17px; }
+    .title { font-size: 16px; }
   }
 </style>
 

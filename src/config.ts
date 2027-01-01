@@ -8,7 +8,7 @@ export const site = {
     'Let machines carry the repetition, and let people keep the judgement. I build the AI agents and automations that draw that line.',
   // Leave a link empty ('') to hide it.
   links: {
-    email: '',
+    email: 'wahidbillah.edu@gmail.com',
     linkedin: 'https://www.linkedin.com/in/wahid-billah-asif-76456b241/',
     github: 'https://github.com/WBARE36',
   },

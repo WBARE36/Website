@@ -78,15 +78,15 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 <style>
   .page-hero { padding: clamp(56px, 8vw, 110px) 0 clamp(40px, 6vw, 80px); background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
   .page-hero .kicker { margin-bottom: 10px; }
-  .intro { max-width: 760px; margin-inline: auto; font-size: 20px; color: var(--ink-2); }
+  .intro { max-width: 760px; margin-inline: auto; font-size: 16px; color: var(--ink-2); }
   .canvas-wrap { max-width: 1060px; margin: 56px auto 0; }
   .list-head { padding-top: 90px; }
   .list-head .section-head { margin-bottom: 28px; }
 
   .stats { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
+  .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 14px; }
   .stat + .stat { border-left: 1px solid var(--line); }
-  .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--ink); }
+  .big { font-family: var(--font-head); font-size: 37px; line-height: 1; color: var(--ink); }
 
   .section { padding: 40px 0 110px; }
   .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 34px; }
@@ -95,10 +95,10 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   .track-tab.active { border-color: var(--ink); background: var(--ink); color: #fff; }
   .t-num { font-family: var(--font-mono); font-size: 12px; color: var(--red); }
   .track-tab.active .t-num { color: #ff8a93; }
-  .t-label { font-family: var(--font-head); font-size: clamp(21px, 2vw, 25px); line-height: 1.15; }
-  .t-meta { font-size: 13.5px; color: var(--muted); }
+  .t-label { font-family: var(--font-head); font-size: clamp(16px, 1.32vw, 20px); line-height: 1.15; }
+  .t-meta { font-size: 13px; color: var(--muted); }
   .track-tab.active .t-meta { color: rgba(255,255,255,0.65); }
-  .filter { font: 15px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
+  .filter { font: 14px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
   .filter.active { background: var(--red); color: #fff; border-color: var(--red); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .grid :global(.card.hidden) { display: none; }
@@ -107,7 +107,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   .ticker { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .track { display: flex; width: max-content; animation: slide 70s linear infinite; }
   .ticker:hover .track { animation-play-state: paused; }
-  .tool { font-family: var(--font-head); font-size: 30px; padding: 22px 0; white-space: nowrap; color: var(--ink); }
+  .tool { font-family: var(--font-head); font-size: 23px; padding: 22px 0; white-space: nowrap; color: var(--ink); }
   .tool::after { content: '·'; color: var(--red); margin: 0 28px; }
   .tool:nth-child(even) { font-style: italic; color: var(--muted); }
   @keyframes slide { to { transform: translateX(-50%); } }

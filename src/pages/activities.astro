@@ -2,13 +2,21 @@
 import Base from '../layouts/Base.astro';
 // Add activities here when they are ready. Newest first.
 // { year: '2026', title: '', where: '', kind: 'Talk' | 'Workshop' | 'Competition' | 'Volunteering', text: '', link: '' }
-const activities: { year: string; title: string; where: string; kind: string; text: string; link?: string }[] = [];
+const activities: { year: string; title: string; where: string; kind: string; text: string; link?: string }[] = [
+  { year: '2025', kind: 'Hackathon', title: 'LLM Hackathon for Applications in Materials Science and Chemistry', where: 'Team 4, KFUPM', text: 'Built "Catalyst Assistant", an LLM tool for catalyst research, with five teammates. The organisers compiled the submissions into an arXiv preprint that lists our team.', link: 'https://llmhackathon.github.io/' },
+  { year: 'KFUPM', kind: 'Leadership', title: 'Building Supervisor, Student Dorm 816', where: 'King Fahd University of Petroleum & Minerals', text: 'Supervisor of a student residence building on the KFUPM campus.' },
+  { year: '2024', kind: 'Conference', title: 'ICCESD 2024, 7th International Conference on Civil Engineering for Sustainable Development', where: 'KUET, Bangladesh', text: 'My undergraduate thesis on lightweight concrete beams with an ECC layer appeared in the Scopus-indexed proceedings.', link: 'http://www.iccesd.com/proc_2024/Papers/274.pdf' },
+  { year: '2023', kind: 'Training', title: 'Graduate Engineering Trainee', where: 'Local Government Engineering Department (LGED)', text: 'Three weeks of training on public infrastructure projects, 6 to 27 March 2023.' },
+  { year: 'CUET', kind: 'Leadership', title: 'General Secretary, SPEED', where: 'Save People from Earthquake and Environmental Disaster, CUET Chapter', text: 'Helped run a student organisation on earthquake and environmental disaster awareness.' },
+  { year: 'CUET', kind: 'Student chapter', title: 'Executive Member, American Concrete Institute', where: 'ACI Student Chapter, CUET', text: 'Part of the executive team of the concrete student chapter.' },
+  { year: 'CUET', kind: 'Student chapter', title: 'Executive Member, American Society of Civil Engineers', where: 'ASCE Student Chapter, CUET', text: 'Part of the executive team of the civil engineering student chapter.' },
+];
 ---
 <Base title="Activities" description="Talks, workshops, competitions and volunteer work by Wahid Billah.">
   <section class="wrap head" data-reveal>
     <p class="kicker">Activities</p>
     <h1>Beyond the desk</h1>
-    <p class="lede">Talks, workshops, competitions and the work I do with people outside my thesis.</p>
+    <p class="lede">Hackathons, conferences, student chapters and the people work that happens outside my thesis.</p>
   </section>
 
   <section class="wrap list">
@@ -38,11 +46,11 @@ const activities: { year: string; title: string; where: string; kind: string; te
 
 <style>
   .head { padding-top: clamp(48px, 7vw, 96px); }
-  h1 { font-size: clamp(40px, 5.4vw, 68px); margin: 8px 0 18px; letter-spacing: -0.02em; }
-  .lede { max-width: 56ch; color: var(--ink-2); font-size: 19px; }
+  h1 { font-size: clamp(26px, 3.56vw, 45px); margin: 8px 0 18px; letter-spacing: -0.02em; }
+  .lede { max-width: 56ch; color: var(--ink-2); font-size: 16.5px; }
   .list { padding: clamp(40px, 6vw, 72px) 0 clamp(64px, 8vw, 110px); }
   .empty { border: 1px dashed #c9cdd3; border-radius: 18px; padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px); text-align: center; background: var(--paper-2); }
-  .empty h2 { font-size: clamp(28px, 3.4vw, 40px); margin: 18px 0 10px; }
+  .empty h2 { font-size: clamp(22px, 2.24vw, 26px); margin: 18px 0 10px; }
   .empty p { color: var(--muted); max-width: 46ch; margin-inline: auto; }
   .dots { display: inline-flex; gap: 8px; }
   .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--red); animation: b 1.2s infinite ease-in-out; }
@@ -51,9 +59,9 @@ const activities: { year: string; title: string; where: string; kind: string; te
   .acts { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
   .act { display: grid; grid-template-columns: 110px 1fr; gap: 24px; border: 1px solid var(--line); border-radius: 14px; padding: 24px; transition: transform 0.25s; }
   .act:hover { transform: translateY(-2px); }
-  .year { font-family: var(--font-head); font-size: 30px; color: var(--red); }
-  .kind { font-style: italic; color: var(--muted); font-size: 15px; }
-  .act h3 { font-size: 24px; margin: 2px 0 4px; }
+  .year { font-family: var(--font-head); font-size: 23px; color: var(--red); }
+  .kind { font-style: italic; color: var(--muted); font-size: 14px; }
+  .act h3 { font-size: 19px; margin: 2px 0 4px; }
   .where { color: var(--ink-2); margin-bottom: 8px; }
   @media (max-width: 640px) { .act { grid-template-columns: 1fr; gap: 6px; } }
 </style>
