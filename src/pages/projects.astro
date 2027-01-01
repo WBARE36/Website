@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { categories } from '../config';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
+const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
+---
+<Base title="Projects" description="AI agents and automations built with n8n, Make.com and Claude.">
+  <header class="page-hero">
+    <div class="wrap">
+      <p class="kicker" data-reveal>Projects</p>
+      <h1 data-reveal data-delay="0.05">Things I've built</h1>
+      <p class="intro" data-reveal data-delay="0.1">AI agents and automations, each one solving a real, repetitive problem. Open any project to see the workflow run, the code behind it and the proof.</p>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="stats">
+      <div class="stat" data-reveal><span class="big" data-count={projects.length}>{projects.length}</span><span>projects built</span></div>
+      <div class="stat" data-reveal data-delay="0.08"><span class="big">3</span><span>platforms: n8n, Make.com and Claude</span></div>
+      <div class="stat" data-reveal data-delay="0.16"><span class="big" data-count={tools.length}>{tools.length}</span><span>tools and APIs put to work</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      {usedCategories.length > 1 && (
+        <div class="filters" data-reveal>
+          <button class="filter active" data-filter="all">All</button>
+          {usedCategories.map((c) => <button class="filter" data-filter={c.id}>{c.label}</button>)}
+        </div>
+      )}
+      <div class="grid">
+        {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="toolkit" id="toolkit">
+    <div class="wrap section-head">
+      <div data-reveal>
+        <p class="kicker">Toolkit</p>
+        <h2>What I work with</h2>
+      </div>
+    </div>
+    <div class="ticker" aria-label="Tools">
+      <div class="track">
+        {[...tools, ...tools].map((t) => <span class="tool">{t}</span>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-hero { padding: 160px 0 56px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .page-hero h1 { font-size: clamp(48px, 7vw, 88px); margin: 8px 0 20px; }
+  .intro { max-width: 720px; font-size: 20px; color: var(--ink-2); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--ink); }
+
+  .section { padding: 70px 0 110px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .filter { font: 15px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
+  .filter.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid :global(.card.hidden) { display: none; }
+
+  .toolkit { padding: 0 0 100px; }
+  .ticker { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .track { display: flex; width: max-content; animation: slide 70s linear infinite; }
+  .ticker:hover .track { animation-play-state: paused; }
+  .tool { font-family: var(--font-head); font-size: 30px; padding: 22px 0; white-space: nowrap; color: var(--ink); }
+  .tool::after { content: '·'; color: var(--red); margin: 0 28px; }
+  .tool:nth-child(even) { font-style: italic; color: var(--muted); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) {
+    .page-hero { padding: 120px 0 40px; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count);
+      const obj = { v: 0 };
+      el.textContent = '0';
+      gsap.to(obj, { v: target, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%' }, onUpdate: () => { el.textContent = String(Math.round(obj.v)); } });
+    });
+  }
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
+  const cards = document.querySelectorAll<HTMLElement>('.card');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.classList.toggle('active', x === b));
+    const f = b.dataset.filter;
+    cards.forEach((c) => c.classList.toggle('hidden', f !== 'all' && c.dataset.category !== f));
+  }));
+</script>
