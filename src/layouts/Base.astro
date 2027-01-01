@@ -1,4 +1,5 @@
 ---
+import { scholar } from '../data/research';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -8,6 +9,22 @@ interface Props { title?: string; description?: string }
 const { title, description = site.intro } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
+const ogImage = new URL(`${base}/about/wahid.jpg`, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: ['Wahid Billah Asif', 'WB Asif'],
+  url: new URL(`${base}/`, Astro.site).href,
+  image: ogImage,
+  jobTitle: 'Graduate researcher in Construction Engineering and Management',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'King Fahd University of Petroleum and Minerals (KFUPM)' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Chittagong University of Engineering and Technology (CUET)' },
+  knowsAbout: ['Construction engineering and management', 'Generative AI', 'Machine learning', 'Construction automation'],
+  sameAs: [site.links.github, site.links.linkedin, scholar.url].filter(Boolean),
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -18,6 +35,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={isHome ? 'profile' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="author" content={site.name} />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
