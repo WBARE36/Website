@@ -1,93 +1,249 @@
 ---
-// Interactive visual abstract: three steps (data, method, result) drawn as small animated scenes.
-// Click a step, or let it play. Captions only state what each paper reports.
+// Visual abstract for one paper: a large illustrated scene per step (data, method, result).
+// Drawings use real material colours. Captions state only what each paper reports.
 interface Props { id: string }
 const { id } = Astro.props;
 
+// ---------- drawing helpers (isometric) ----------
+const C = Math.cos(Math.PI / 6);
+const P = (ox: number, oy: number, X: number, Y: number, Z: number) => `${(ox + (X - Y) * C).toFixed(1)},${(oy + (X + Y) * 0.5 - Z).toFixed(1)}`;
+function box(ox: number, oy: number, w: number, d: number, h: number, mat: string, z0 = 0, cls = '', tex = true) {
+  const top = [P(ox, oy, 0, 0, z0 + h), P(ox, oy, w, 0, z0 + h), P(ox, oy, w, d, z0 + h), P(ox, oy, 0, d, z0 + h)].join(' ');
+  const left = [P(ox, oy, 0, d, z0), P(ox, oy, w, d, z0), P(ox, oy, w, d, z0 + h), P(ox, oy, 0, d, z0 + h)].join(' ');
+  const right = [P(ox, oy, w, 0, z0), P(ox, oy, w, d, z0), P(ox, oy, w, d, z0 + h), P(ox, oy, w, 0, z0 + h)].join(' ');
+  const t = tex ? `<polygon points="${left}" fill="url(#speckle)"/><polygon points="${right}" fill="url(#speckle)"/><polygon points="${top}" fill="url(#speckle)"/>` : '';
+  return `<g class="bx ${cls}"><polygon points="${left}" fill="url(#${mat}-l)"/><polygon points="${right}" fill="url(#${mat}-r)"/><polygon points="${top}" fill="url(#${mat}-t)"/>${t}<polygon class="edge" points="${left}"/><polygon class="edge" points="${right}"/><polygon class="edge" points="${top}"/></g>`;
+}
+const shadow = (cx: number, cy: number, rx: number, ry: number) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#191b20" opacity="0.12" filter="url(#soft)"/>`;
+function block(ox: number, oy: number, w: number, d: number, h: number, z0 = 0, cls = '') {
+  const core = (a: number, b: number) => [P(ox, oy, a, d * 0.22, z0 + h), P(ox, oy, b, d * 0.22, z0 + h), P(ox, oy, b, d * 0.78, z0 + h), P(ox, oy, a, d * 0.78, z0 + h)].join(' ');
+  return box(ox, oy, w, d, h, 'conc', z0, cls) + `<polygon points="${core(w * 0.1, w * 0.45)}" fill="#6d7279"/><polygon points="${core(w * 0.55, w * 0.9)}" fill="#6d7279"/>`;
+}
+function timber(ox: number, oy: number, w: number, d: number, h: number, z0 = 0) {
+  let s = box(ox, oy, w, d, h, 'wood', z0, '', false);
+  for (let k = 1; k < 4; k++) { const z = z0 + (h * k) / 4; s += `<path d="M${P(ox, oy, 0, d, z)} L${P(ox, oy, w, d, z + (k % 2 ? 1.5 : -1))}" stroke="#8b5b30" stroke-opacity=".35" stroke-width=".8"/>`; }
+  const [cx, cy] = P(ox, oy, w, d / 2, z0 + h / 2).split(',');
+  s += `<g transform="matrix(-0.866 0.5 0 -1 ${cx} ${cy})">${[0.85, 0.6, 0.35].map((f) => `<ellipse rx="${(d / 2) * f}" ry="${(h / 2) * f}" fill="none" stroke="#7b4f28" stroke-opacity=".45" stroke-width=".8"/>`).join('')}<circle r="1.2" fill="#7b4f28" fill-opacity=".6"/></g>`;
+  return s;
+}
+const atom = (x: number, y: number, r: number, el: string, cls = '') => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}" fill="url(#atom-${el})"/>`;
+const bondL = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a9099" stroke-width="3.2" stroke-linecap="round"/>`;
+const epdDoc = (x: number, y: number, cls = '', d = 0) => `<g class="${cls}" style="--d:${d}s"><rect x="${x}" y="${y}" width="24" height="31" rx="2.5" fill="#fff" stroke="#c9cdd3"/><rect x="${x}" y="${y}" width="24" height="6" rx="2.5" fill="#ca2230"/><text x="${x + 12}" y="${y + 17}" text-anchor="middle" class="tiny b">EPD</text><path d="M${x + 5} ${y + 22}h14M${x + 5} ${y + 26}h10" stroke="#c9cdd3" stroke-width="1.4"/></g>`;
+const label = (x: number, y: number, t: string, cls = '') => `<text x="${x}" y="${y}" text-anchor="middle" class="lbl ${cls}">${t}</text>`;
+const chip = (x: number, y: number, w: number, t: string, cls = '') => `<g class="${cls}"><rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="#fff" stroke="#dfe2e6"/><text x="${x + w / 2}" y="${y + 17}" text-anchor="middle" class="sm">${t}</text></g>`;
+
 type Stage = { label: string; caption: string; art: string };
-const scenes: Record<string, Stage[]> = {
-  lohc: [
-    { label: 'Data', caption: '10,345 dehydrogenation reaction pairs for liquid organic hydrogen carriers, taken from QM9-G4MP2.',
-      art: `<g class="spin-slow" style="transform-origin:70px 65px"><polygon class="bond" points="70,37 94,51 94,79 70,93 46,79 46,51"/>
-        <circle class="atom" cx="70" cy="37" r="5"/><circle class="atom" cx="94" cy="51" r="5"/><circle class="atom" cx="94" cy="79" r="5"/><circle class="atom" cx="70" cy="93" r="5"/><circle class="atom" cx="46" cy="79" r="5"/><circle class="atom" cx="46" cy="51" r="5"/></g>
-        <g class="float"><circle class="hot" cx="150" cy="58" r="8"/><circle class="hot" cx="166" cy="58" r="8"/><text x="158" y="90" text-anchor="middle">H₂</text></g>` },
-    { label: 'Method', caption: 'Reaction-aware dual-graph neural networks read both molecules in each reaction.',
-      art: `<g class="net"><path class="edge" d="M30 40 L60 70 L30 100 M60 70 L90 45 M60 70 L90 95"/><circle class="nd" style="--d:0s" cx="30" cy="40" r="7"/><circle class="nd" style="--d:.2s" cx="60" cy="70" r="7"/><circle class="nd" style="--d:.4s" cx="30" cy="100" r="7"/><circle class="nd" style="--d:.6s" cx="90" cy="45" r="7"/><circle class="nd" style="--d:.8s" cx="90" cy="95" r="7"/></g>
-        <path class="arrowln" d="M104 70 H124"/><path class="arrowhd" d="M120 64 L128 70 L120 76"/>
-        <g class="net"><path class="edge" d="M150 45 L180 70 L150 95 M180 70 L205 70"/><circle class="nd" style="--d:1s" cx="150" cy="45" r="7"/><circle class="nd" style="--d:1.2s" cx="180" cy="70" r="7"/><circle class="nd" style="--d:1.4s" cx="150" cy="95" r="7"/><circle class="nd" style="--d:1.6s" cx="205" cy="70" r="7"/></g>` },
-    { label: 'Result', caption: 'D-MPNN+XGB predicts reaction enthalpy with a test error of 3.70 kJ/mol (R² = 0.94). SHAP shows ΔLogP and learned embeddings matter most.',
-      art: `<path class="axis" d="M30 110 H200 M30 110 V20"/><path class="diag" d="M30 110 L195 25"/>
-        ${[[50,96],[68,88],[84,76],[100,71],[118,60],[134,52],[150,44],[170,35],[186,30]].map(([x,y],i)=>`<circle class="pt" style="--d:${i*0.12}s" cx="${x}" cy="${y}" r="4.5"/>`).join('')}
-        <text x="200" y="124" text-anchor="end" class="small">predicted vs true</text>` },
-  ],
-  delays: [
+const scenes: Record<string, Stage[]> = {};
+
+// ---------- EPD: building material environmental impact ----------
+{
+  let bricks = '';
+  for (let z = 0; z < 3; z++) for (const Y of [0, 28]) for (const X of [0, 56]) { const off = z % 2 ? 14 : 0; bricks += box(96 + (X + off - Y) * C, 152 + (X + off + Y) * 0.5, 54, 26, 17, 'brick', z * 19); }
+  let blocks = '';
+  for (let z = 0; z < 2; z++) for (const Y of [0, 30]) for (const X of [0, 62]) blocks += block(292 + (X - Y) * C, 140 + (X + Y) * 0.5, 60, 28, 28, z * 30);
+  let woods = '';
+  for (let z = 0; z < 3; z++) for (const Y of [0, 20]) woods += timber(492 - Y * C, 160 + Y * 0.5, 112, 18, 18, z * 19);
+  const drops = [epdDoc(118, 14, 'fall', 0), epdDoc(322, 8, 'fall', 0.9), epdDoc(546, 18, 'fall', 1.8)].join('');
+  scenes.epd = [
+    { label: 'Data', caption: '333 verified EPD records for brick (110), concrete block (119) and wood (104), from 23 European countries, declared under EN 15804+A2 from cradle to gate (A1 to A3).',
+      art: `${shadow(130, 240, 90, 12)}${shadow(330, 240, 95, 12)}${shadow(540, 240, 95, 12)}${bricks}${blocks}${woods}${drops}
+        ${label(128, 268, 'Clay brick')}${label(128, 286, '110 EPDs', 'red')}${label(330, 268, 'Concrete block')}${label(330, 286, '119 EPDs', 'red')}${label(540, 268, 'Timber')}${label(540, 286, '104 EPDs', 'red')}` },
+    { label: 'Method', caption: 'Ten environmental and technical indicators are standardised and combined into one composite burden index. Logistic regression, SVM and random forest are tuned the same way with repeated stratified 5-fold cross-validation.',
+      art: `<text x="40" y="44" class="sm b">10 indicators per EPD</text>
+        ${[70, 96, 58, 110, 84, 64, 100, 76, 90, 60].map((h, i) => `<rect class="grow" style="--d:${i * 0.08}s" x="${40 + i * 21}" y="${222 - h}" width="14" height="${h}" rx="2" fill="${i < 3 ? '#ca2230' : '#c4c8ce'}"/>`).join('')}
+        <path d="M38 224h214" stroke="#191b20" stroke-width="1.2"/>
+        <text x="40" y="246" class="tiny"><tspan fill="#ca2230">■</tspan> durability, embodied energy, fossil GWP</text><text x="40" y="262" class="tiny">■ seven more indicators</text>
+        <path d="M262 150 C 290 150, 290 150, 312 150" stroke="#ca2230" stroke-width="2" fill="none"/><path d="M306 144 l8 6 -8 6" stroke="#ca2230" stroke-width="2" fill="none"/>
+        <text x="322" y="118" class="sm b">Composite burden index</text><rect x="322" y="132" width="150" height="14" rx="7" fill="url(#gauge)"/>
+        <g class="marker"><path d="M340 128 l6 -9 h-12z" fill="#191b20"/></g>
+        <text x="322" y="166" class="tiny">Low</text><text x="397" y="166" class="tiny" text-anchor="middle">Medium</text><text x="472" y="166" class="tiny" text-anchor="end">High</text>
+        ${chip(500, 86, 122, 'Logistic regression', 'pop1')}${chip(500, 122, 122, 'SVM', 'pop2')}${chip(500, 158, 122, 'Random forest', 'pop3')}
+        <text x="561" y="206" text-anchor="middle" class="tiny">tuned the same way</text><text x="561" y="220" text-anchor="middle" class="tiny">repeated stratified 5-fold CV</text>` },
+    { label: 'Result', caption: 'All three models reach 0.940 accuracy, so the result follows the labelling rule, not the algorithm. Indicators beat material identity (macro-F1 0.97 vs 0.55). Durability, embodied energy and fossil GWP matter most.',
+      art: `${['Low', 'Medium', 'High'].map((n, i) => { const ox = 60 + i * 196; return `${shadow(ox + 70, 250, 80, 10)}${box(ox + 14, 176, 110, 60, 8, 'steel', 0, '', false)}
+          <g class="land" style="--d:${i * 0.35}s">${box(ox + 34, 184, 30, 14, 10, 'brick', 8)}</g>
+          <g class="land" style="--d:${i * 0.35 + 0.15}s">${block(ox + 66, 194, 28, 14, 14, 8)}</g>
+          <g class="land" style="--d:${i * 0.35 + 0.3}s">${timber(ox + 34, 214, 44, 9, 9, 8)}</g>
+          ${label(ox + 70, 284, n, i === 2 ? 'red b' : 'b')}`; }).join('')}
+        <g class="badge"><rect x="238" y="18" width="164" height="70" rx="14" fill="#191b20"/><text x="320" y="56" text-anchor="middle" class="big">0.940</text><text x="320" y="76" text-anchor="middle" class="tiny w">accuracy, all three models</text></g>
+        <text x="60" y="40" class="tiny">Materials mix across classes:</text><text x="60" y="54" class="tiny">the classes follow indicators,</text><text x="60" y="68" class="tiny">not material type</text>
+        <text x="590" y="40" text-anchor="end" class="tiny">Macro-F1</text><text x="590" y="56" text-anchor="end" class="sm b">0.97 indicators</text><text x="590" y="72" text-anchor="end" class="sm">0.55 material only</text>` },
+  ];
+}
+
+// ---------- ECC: lightweight concrete beam with an ECC layer ----------
+{
+  const ox = 196, oy = 78, w = 250, d = 46;
+  const [ex, ey] = P(ox, oy, w, d / 2, 14 + 23).split(',');
+  const agg = `<g transform="matrix(-0.866 0.5 0 -1 ${ex} ${ey})">${[[-14, 8, 3], [6, 12, 4], [14, -6, 3], [-6, -10, 3.5], [0, 2, 2.5], [-16, -4, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8d9298"/>`).join('')}</g>`;
+  let fib = '';
+  for (let k = 0; k < 26; k++) { const X = 10 + k * 9; const z = 3 + (k % 4) * 2.5; fib += `<path d="M${P(ox, oy, X, d, z)} L${P(ox, oy, X + 5, d, z + 3)}" stroke="#8b7a5c" stroke-width=".9" stroke-opacity=".7"/>`; }
+  const beam = box(ox, oy, w, d, 14, 'ecc', 0, '', false) + fib + box(ox, oy, w, d, 46, 'conc', 14) + agg;
+  const topPt = P(ox, oy, 60, 0, 60).split(',');
+  const eccPt = P(ox, oy, w, d, 6).split(',');
+  scenes.ecc = [
+    { label: 'Data', caption: 'Lightweight concrete beams, with a layer of engineered cementitious composite (ECC) at the bottom.',
+      art: `${shadow(330, 236, 190, 18)}${beam}
+        <path d="M${topPt[0]} ${topPt[1]} L 150 40" stroke="#191b20" stroke-width="1"/><text x="146" y="36" text-anchor="end" class="sm b">Lightweight concrete</text>
+        <path d="M${eccPt[0]} ${eccPt[1]} L 560 250" stroke="#ca2230" stroke-width="1"/><text x="564" y="254" class="sm b red">ECC layer</text><text x="564" y="270" class="tiny">fibre-reinforced</text>` },
+    { label: 'Method', caption: 'The beams are loaded in bending in the lab to measure their flexural strength.',
+      art: `<rect x="120" y="30" width="20" height="236" fill="url(#steel-l)" stroke="#878d96"/><rect x="500" y="30" width="20" height="236" fill="url(#steel-l)" stroke="#878d96"/>
+        <rect x="110" y="26" width="420" height="22" rx="3" fill="url(#steel-t)" stroke="#878d96"/><rect x="100" y="262" width="440" height="12" rx="2" fill="url(#dark-l)"/>
+        <rect x="298" y="48" width="44" height="50" rx="4" fill="url(#dark-l)"/><text x="320" y="78" text-anchor="middle" class="tiny w">actuator</text>
+        <g class="ram"><rect x="312" y="98" width="16" height="40" fill="url(#steel-r)"/><rect x="296" y="136" width="48" height="8" rx="2" fill="url(#dark-t)"/></g>
+        <path fill="url(#conc-l)" stroke="#7f848a"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="M180 146 Q320 146 460 146 L460 184 Q320 184 180 184 Z;M180 146 Q320 160 460 146 L460 184 Q320 198 180 184 Z;M180 146 Q320 146 460 146 L460 184 Q320 184 180 184 Z"/></path>
+        <path fill="url(#ecc-l)" stroke="#b3a283"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="M180 184 Q320 184 460 184 L460 196 Q320 196 180 196 Z;M180 184 Q320 198 460 184 L460 196 Q320 210 180 196 Z;M180 184 Q320 184 460 184 L460 196 Q320 196 180 196 Z"/></path>
+        <circle cx="204" cy="204" r="7" fill="url(#atom-M)"/><circle cx="436" cy="204" r="7" fill="url(#atom-M)"/>
+        <path d="M204 211 l-16 51 h32z M436 211 l-16 51 h32z" fill="url(#steel-l)" stroke="#878d96"/>
+        <circle cx="320" cy="236" r="18" fill="#fff" stroke="#191b20" stroke-width="1.5"/><g class="needle2"><path d="M320 236 L320 222" stroke="#ca2230" stroke-width="2" stroke-linecap="round"/></g><circle cx="320" cy="236" r="2.5" fill="#191b20"/>
+        <path d="M320 218 V 204" stroke="#191b20" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="352" y="120" class="sm">load</text><text x="344" y="256" class="tiny">deflection gauge</text><text x="560" y="150" class="sm b">Flexural test</text>` },
+    { label: 'Result', caption: 'Load and deflection are recorded up to failure, and the crack patterns are observed and compared.',
+      art: `<rect x="40" y="120" width="280" height="40" fill="url(#conc-l)" stroke="#7f848a"/><rect x="40" y="120" width="280" height="40" fill="url(#speckle)"/><rect x="40" y="160" width="280" height="12" fill="url(#ecc-l)" stroke="#b3a283"/>
+        ${[110, 140, 170, 200, 230, 255].map((x, i) => `<path class="crack" style="--d:${i * 0.25}s" d="M${x} 172 l3 -12 l-4 -9 l3 -10 l-2 -8" stroke="#191b20" stroke-width="1.3" fill="none"/>`).join('')}
+        <text x="180" y="200" text-anchor="middle" class="tiny">crack pattern at the bottom of the beam</text>
+        <path d="M380 250 H600 M380 250 V60" stroke="#191b20" stroke-width="1.3"/><text x="600" y="268" text-anchor="end" class="tiny">deflection</text><text x="374" y="70" text-anchor="end" class="tiny">load</text>
+        <path class="curve" d="M380 250 C 420 170, 450 120, 490 105 S 560 120, 590 160" stroke="#ca2230" stroke-width="2.5" fill="none"/>` },
+  ];
+}
+
+// ---------- Delivery delays ----------
+{
+  const truck = `<g>
+      <rect x="0" y="62" width="150" height="14" rx="2" fill="url(#steel-l)" stroke="#878d96"/>
+      <rect x="10" y="54" width="60" height="8" fill="url(#wood-l)"/><rect x="12" y="20" width="56" height="34" fill="url(#bricks)"/>
+      <rect x="80" y="54" width="62" height="8" fill="url(#wood-l)"/>${[0, 1, 2, 3].map((k) => `<line x1="80" y1="${28 + k * 6}" x2="146" y2="${28 + k * 6}" stroke="#8f4a2e" stroke-width="3" stroke-linecap="round"/>`).join('')}
+      <path d="M150 76 V34 a6 6 0 0 1 6 -6 h26 l18 22 v26 z" fill="url(#red-l)" stroke="#8f1822"/><path d="M160 36 h20 l12 14 h-32z" fill="#cfe0ea" stroke="#8f1822" stroke-width=".8"/>
+      ${[24, 60, 124, 176].map((x) => `<g transform="translate(${x} 80)"><circle r="11" fill="#22252a"/><circle r="5" fill="url(#atom-M)"/><g class="spin"><path d="M-5 0h10M0 -5v10" stroke="#5d636b" stroke-width="1.4"/></g></g>`).join('')}
+    </g>`;
+  const rows: [string, number, number, number][] = [['Rebar', 160, 130, 0], ['Ready-mix', 200, 110, 1], ['Bricks', 240, 150, 0], ['Timber', 190, 120, 1], ['Steel', 260, 100, 0]];
+  scenes.delays = [
     { label: 'Data', caption: 'Procurement and logistics records for construction material deliveries.',
-      art: `<path class="road" d="M10 100 H210"/><g class="drive"><rect class="truck" x="0" y="70" width="46" height="26" rx="3"/><rect class="cab2" x="46" y="78" width="16" height="18" rx="3"/><circle class="wheel" cx="12" cy="100" r="6"/><circle class="wheel" cx="52" cy="100" r="6"/></g>
-        <rect class="box" x="150" y="40" width="22" height="22"/><rect class="box" x="176" y="40" width="22" height="22"/><rect class="box hotfill" x="163" y="16" width="22" height="22"/>` },
-    { label: 'Method', caption: 'Several ensemble machine learning models are trained and compared side by side.',
-      art: `${[40,95,150].map((x,i)=>`<g class="tree" style="--d:${i*0.25}s"><path class="edge" d="M${x} 30 L${x-18} 60 M${x} 30 L${x+18} 60 M${x-18} 60 L${x-28} 88 M${x-18} 60 L${x-8} 88 M${x+18} 60 L${x+28} 88"/><circle class="nd" cx="${x}" cy="30" r="6"/><circle class="nd" cx="${x-18}" cy="60" r="5"/><circle class="nd" cx="${x+18}" cy="60" r="5"/></g>`).join('')}
-        <path class="edge dashed" d="M40 100 Q 95 125 190 110 M95 100 Q 140 120 190 110 M150 100 Q 170 112 190 110"/><circle class="hot pulse" cx="195" cy="110" r="9"/>` },
-    { label: 'Result', caption: 'A model that flags which material deliveries are likely to arrive late.',
-      art: `<path class="axis" d="M20 80 H205"/>${[40,75,110,145,180].map((x,i)=>`<g class="flag ${i===1||i===3?'late':''}" style="--d:${i*0.2}s"><path class="pole" d="M${x} 80 V40"/><path class="cloth" d="M${x} 40 h22 l-6 8 l6 8 h-22z"/></g>`).join('')}
-        <text x="20" y="110" class="small">on time</text><text x="120" y="110" class="small hottext">likely late</text>` },
-  ],
-  ammonia: [
+      art: `<rect x="0" y="236" width="640" height="64" fill="url(#floor)"/><path d="M0 252 H640" stroke="#c9cdd3" stroke-width="2" stroke-dasharray="18 14"/>
+        <g opacity=".9"><path d="M560 236 V70 M574 236 V70 M500 70 H640 M500 64 H640" stroke="#191b20" stroke-width="2" fill="none"/><path d="M567 44 L500 64 M567 44 L640 64 M567 44 V70" stroke="#9aa0a8" stroke-width="1.2"/><rect x="500" y="70" width="18" height="12" fill="#191b20"/><path d="M600 70 V110" stroke="#191b20"/><rect x="590" y="110" width="20" height="8" fill="#ca2230"/>
+        <path d="M470 236 V150 H620 V236 M470 194 H620 M520 150 V236 M570 150 V236" stroke="#191b20" stroke-width="1.6" fill="none"/></g>
+        <g class="drive">${truck}</g>
+        <g class="float"><rect x="40" y="26" width="120" height="66" rx="8" fill="#fff" stroke="#dfe2e6" filter="url(#lift2)"/><text x="54" y="46" class="tiny b">Purchase order</text><path d="M54 58h88M54 68h70M54 78h80" stroke="#dfe2e6" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="float2"><rect x="200" y="40" width="120" height="66" rx="8" fill="#fff" stroke="#dfe2e6" filter="url(#lift2)"/><text x="214" y="60" class="tiny b">Delivery record</text><path d="M214 72h88M214 82h60M214 92h76" stroke="#dfe2e6" stroke-width="3" stroke-linecap="round"/></g>` },
+    { label: 'Method', caption: 'Several ensemble machine learning models are trained on the records and compared side by side.',
+      art: `<rect x="30" y="50" width="150" height="190" rx="10" fill="#fff" stroke="#dfe2e6"/>${Array.from({ length: 8 }, (_, r) => `<g class="row" style="--d:${r * 0.1}s">${[0, 1, 2].map((c) => `<rect x="${42 + c * 44}" y="${66 + r * 21}" width="${c === 2 ? 26 : 36}" height="10" rx="3" fill="${c === 2 ? (r % 3 === 1 ? '#ca2230' : '#191b20') : '#dfe2e6'}"/>`).join('')}</g>`).join('')}
+        <text x="105" y="258" text-anchor="middle" class="tiny">delivery records</text>
+        ${[245, 355, 465].map((x, i) => `<g class="tree" style="--d:${i * 0.3}s"><path d="M${x} 70 L${x - 30} 120 M${x} 70 L${x + 30} 120 M${x - 30} 120 L${x - 40} 170 M${x - 30} 120 L${x - 18} 170 M${x + 30} 120 L${x + 40} 170 M${x + 30} 120 L${x + 18} 170" stroke="#9aa0a8" stroke-width="1.6" fill="none"/>${[[x, 70, 9], [x - 30, 120, 7], [x + 30, 120, 7], [x - 40, 170, 5], [x - 18, 170, 5], [x + 18, 170, 5], [x + 40, 170, 5]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#191b20" stroke-width="1.6"/>`).join('')}<path d="M${x} 180 Q ${x} 220 550 226" stroke="#ca2230" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/></g>`).join('')}
+        <circle cx="570" cy="226" r="20" fill="#ca2230" class="pulse"/><text x="570" y="231" text-anchor="middle" class="tiny w b">vote</text><text x="570" y="268" text-anchor="middle" class="tiny">ensemble models compared</text>` },
+    { label: 'Result', caption: 'The models flag which material deliveries are likely to arrive late, before it happens.',
+      art: `<text x="40" y="40" class="sm b">Delivery schedule</text><path d="M150 52 V262" stroke="#191b20" stroke-width="1.3" stroke-dasharray="4 4"/><text x="150" y="278" text-anchor="middle" class="tiny">today</text>
+        ${rows.map(([n, x, w, late], i) => { const y = 56 + i * 40; return `<text x="40" y="${y + 18}" class="sm">${n}</text><rect x="${x}" y="${y + 4}" width="${w}" height="20" rx="5" fill="none" stroke="#9aa0a8" stroke-dasharray="4 3"/><rect class="bar2" style="--d:${i * 0.2}s" x="${x}" y="${y + 4}" width="${w + (late ? 70 : 0)}" height="20" rx="5" fill="${late ? '#ca2230' : '#191b20'}"/>${late ? `<g class="warn" style="--d:${i * 0.2 + 0.6}s"><path d="M${x + w + 82} ${y + 2} l10 18 h-20z" fill="#febc2e" stroke="#191b20" stroke-width="1"/><text x="${x + w + 82}" y="${y + 17}" text-anchor="middle" class="tiny b">!</text><text x="${x + w + 98}" y="${y + 18}" class="tiny red">likely late</text></g>` : ''}`; }).join('')}
+        <text x="600" y="40" text-anchor="end" class="tiny">dashed: planned · solid: predicted</text>` },
+  ];
+}
+
+// ---------- LLM hackathon ----------
+{
+  const laptop = (x: number, y: number, d: number) => `<g class="lap" style="--d:${d}s"><rect x="${x}" y="${y}" width="64" height="42" rx="3" fill="url(#dark-l)" stroke="#1c1f23"/><rect x="${x + 4}" y="${y + 4}" width="56" height="34" fill="#f6f7f9"/>${[0, 1, 2, 3].map((k) => `<rect class="code" style="--d:${d + k * 0.2}s" x="${x + 8}" y="${y + 9 + k * 7}" width="${[34, 44, 26, 38][k]}" height="3" rx="1.5" fill="${k === 1 ? '#ca2230' : '#9aa0a8'}"/>`).join('')}<path d="M${x - 8} ${y + 46} h80 l-6 7 h-68z" fill="url(#steel-l)" stroke="#878d96"/></g>`;
+  const person = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="11" fill="url(#dark-t)"/><path d="M${x - 18} ${y + 32} a18 16 0 0 1 36 0z" fill="url(#dark-l)"/>`;
+  let lattice = '';
+  const pts = [[0, 0, 0], [40, 0, 0], [40, 40, 0], [0, 40, 0], [0, 0, 40], [40, 0, 40], [40, 40, 40], [0, 40, 40]].map(([X, Y, Z]) => P(535, 80, X, Y, Z).split(',').map(Number));
+  [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([a, b]) => { lattice += bondL(pts[a][0], pts[a][1], pts[b][0], pts[b][1]); });
+  pts.forEach(([x, y], i) => { lattice += atom(x, y, i % 2 ? 7 : 9, i % 2 ? 'N' : 'M'); });
+  scenes.hackathon = [
+    { label: 'Data', caption: 'Teams from the 2025 Large Language Model Hackathon for Applications in Materials Science and Chemistry.',
+      art: `${shadow(320, 262, 240, 14)}<rect x="120" y="170" width="400" height="16" rx="4" fill="url(#wood-t)" stroke="#8b5b30" stroke-opacity=".5"/><rect x="120" y="184" width="400" height="6" fill="url(#wood-r)"/><path d="M150 190 v66 M490 190 v66" stroke="#8b5b30" stroke-width="8" stroke-linecap="round"/>${laptop(160, 118, 0)}${laptop(290, 118, 0.4)}${laptop(420, 118, 0.8)}
+        ${person(192, 58)}${person(322, 52)}${person(452, 58)}<text x="320" y="290" text-anchor="middle" class="sm">2025 LLM Hackathon</text>` },
+    { label: 'Method', caption: 'Large language models are applied to real problems in materials science and chemistry.',
+      art: `<rect x="40" y="40" width="300" height="220" rx="14" fill="#fff" stroke="#dfe2e6" filter="url(#lift2)"/><rect x="40" y="40" width="300" height="34" rx="14" fill="#f3f4f6"/><circle cx="60" cy="57" r="5" fill="#ff5f57"/><circle cx="76" cy="57" r="5" fill="#febc2e"/><circle cx="92" cy="57" r="5" fill="#28c840"/><text x="190" y="62" text-anchor="middle" class="tiny">LLM</text>
+        <g class="msg1"><rect x="150" y="90" width="170" height="40" rx="12" fill="#191b20"/><path d="M166 106h120M166 116h84" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="msg2"><rect x="60" y="144" width="200" height="56" rx="12" fill="#fff0f1"/><path d="M76 162h160M76 172h130M76 182h146" stroke="#ca2230" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="msg3"><rect x="60" y="212" width="110" height="30" rx="12" fill="#fff0f1"/><circle class="dot1" cx="84" cy="227" r="3.5" fill="#ca2230"/><circle class="dot2" cx="98" cy="227" r="3.5" fill="#ca2230"/><circle class="dot3" cx="112" cy="227" r="3.5" fill="#ca2230"/></g>
+        <g>${lattice}</g><text x="535" y="160" text-anchor="middle" class="tiny">materials</text>
+        <path d="M440 188 v30 l-20 36 a7 7 0 0 0 6 11 h48 a7 7 0 0 0 6 -11 l-20 -36 v-30 M434 188 h32" stroke="#191b20" stroke-width="1.6" fill="rgba(255,255,255,.6)"/><path d="M425 244 h50 l5 10 a5 5 0 0 1 -4 7 h-52 a5 5 0 0 1 -4 -7z" fill="#ca2230" fill-opacity=".25"/><circle class="rise" cx="448" cy="246" r="3" fill="#ca2230"/><circle class="rise" style="animation-delay:.8s" cx="458" cy="250" r="2.5" fill="#ca2230"/><text x="450" y="286" text-anchor="middle" class="tiny">chemistry</text>` },
+    { label: 'Result', caption: 'A shared paper that brings together what the hackathon projects achieved, from knowledge to action.',
+      art: `${shadow(320, 262, 120, 14)}
+        <rect class="sheet" style="--d:0s" x="230" y="70" width="170" height="200" rx="6" fill="#fff" stroke="#dfe2e6" transform="rotate(-6 315 170)"/>
+        <rect class="sheet" style="--d:.2s" x="236" y="60" width="170" height="200" rx="6" fill="#fff" stroke="#dfe2e6" transform="rotate(3 321 160)"/>
+        <g class="sheet" style="--d:.4s"><rect x="234" y="52" width="170" height="200" rx="6" fill="#fff" stroke="#c9cdd3" filter="url(#lift2)"/><text x="319" y="88" text-anchor="middle" class="sm b">From Knowledge</text><text x="319" y="106" text-anchor="middle" class="sm b">to Action</text><path d="M254 126h130M254 138h110M254 150h124M254 162h96M254 186h130M254 198h118M254 210h100" stroke="#dfe2e6" stroke-width="3" stroke-linecap="round"/></g>
+        <circle cx="404" cy="238" r="22" fill="#ca2230" class="pulse"/><path d="M394 238 l7 7 l12 -14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+  ];
+}
+
+// ---------- Ammonia decomposition catalysts ----------
+{
+  const tube = (y: number) => `<rect x="120" y="${y}" width="400" height="70" rx="35" fill="url(#glass-l)" stroke="#9fb0bf" stroke-width="1.5"/><rect x="140" y="${y + 8}" width="360" height="10" rx="5" fill="#fff" opacity=".7"/>`;
+  const pellets = (y0: number) => { let s = ''; for (let k = 0; k < 36; k++) { const x = 250 + (k % 12) * 12 + (Math.floor(k / 12) % 2) * 6; const y = y0 + Math.floor(k / 12) * 13; s += atom(x, y, 6, 'M'); } return s; };
+  const nh3 = (x: number, y: number) => `${bondL(x, y, x - 12, y - 9)}${bondL(x, y, x + 12, y - 9)}${bondL(x, y, x, y + 14)}${atom(x - 12, y - 9, 5.5, 'H')}${atom(x + 12, y - 9, 5.5, 'H')}${atom(x, y + 14, 5.5, 'H')}${atom(x, y, 9, 'N')}`;
+  const heights = [120, 150, 175, 135, 110];
+  scenes.ammonia = [
     { label: 'Data', caption: 'Catalyst data for ammonia decomposition, expanded with synthetic data augmentation.',
-      art: `${Array.from({length:18},(_,i)=>{const x=35+(i%6)*30,y=30+Math.floor(i/6)*32;const syn=i%3===2;return `<circle class="${syn?'syn':'real'}" style="--d:${i*0.08}s" cx="${x}" cy="${y}" r="7"/>`;}).join('')}
-        <text x="35" y="128" class="small">real</text><text x="110" y="128" class="small hottext">synthetic</text>` },
-    { label: 'Method', caption: 'Multiple machine learning models are compared, each with hyperparameter tuning.',
-      art: `<path class="axis" d="M25 110 H205"/>${[45,85,125,165].map((x,i)=>`<rect class="bar ${i===2?'hotfill':''}" style="--d:${i*0.2}s" x="${x}" y="30" width="24" height="80"/>`).join('')}
-        <g class="knob"><path class="axis" d="M40 18 H200"/><circle class="hot slide" cx="60" cy="18" r="6"/></g>` },
-    { label: 'Result', caption: 'Data-driven guidance for optimizing catalysts that split ammonia into nitrogen and hydrogen.',
-      art: `<g class="mol2"><circle class="atom big" cx="40" cy="65" r="12"/><circle class="atom" cx="22" cy="50" r="6"/><circle class="atom" cx="58" cy="50" r="6"/><circle class="atom" cx="40" cy="86" r="6"/><text x="40" y="115" text-anchor="middle">NH₃</text></g>
-        <path class="arrowln" d="M78 65 H112"/><path class="arrowhd" d="M108 59 L116 65 L108 71"/>
-        <g class="float"><circle class="atom big" cx="142" cy="55" r="10"/><circle class="atom big" cx="160" cy="55" r="10"/><text x="151" y="84" text-anchor="middle">N₂</text></g>
-        <g class="float2"><circle class="hot" cx="188" cy="55" r="7"/><circle class="hot" cx="202" cy="55" r="7"/><text x="195" y="84" text-anchor="middle">H₂</text></g>` },
-  ],
-  hackathon: [
-    { label: 'Data', caption: 'Teams from the 2025 Large Language Model Hackathon for materials science and chemistry.',
-      art: `<path class="edge" d="M60 40 L110 70 L160 40 M60 100 L110 70 L160 100 M60 40 L60 100 M160 40 L160 100"/>${[[60,40],[160,40],[60,100],[160,100],[110,70],[195,70],[25,70]].map(([x,y],i)=>`<circle class="nd person" style="--d:${i*0.15}s" cx="${x}" cy="${y}" r="9"/>`).join('')}<path class="edge" d="M25 70 L60 40 M25 70 L60 100 M195 70 L160 40 M195 70 L160 100"/>` },
-    { label: 'Method', caption: 'Large language models applied to real problems in materials science and chemistry.',
-      art: `<path class="bubble" d="M20 25 h100 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-60 l-18 16 v-16 h-22 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z"/><path class="typing" d="M35 45 H110 M35 62 H90"/>
-        <path class="flask" d="M165 25 v30 l-22 40 a8 8 0 0 0 7 12 h50 a8 8 0 0 0 7 -12 l-22 -40 v-30 M160 25 h30"/><path class="liquid" d="M150 90 h50 l6 10 a6 6 0 0 1 -5 8 h-52 a6 6 0 0 1 -5 -8z"/><circle class="hot bubble-up" cx="172" cy="92" r="3"/><circle class="hot bubble-up" style="animation-delay:.7s" cx="182" cy="96" r="2.5"/>` },
-    { label: 'Result', caption: 'A shared paper on what the hackathon projects achieved, from knowledge to action.',
-      art: `<rect class="doc" x="60" y="15" width="90" height="110" rx="6"/><path class="typing" d="M75 38 H135 M75 54 H135 M75 70 H120 M75 86 H130"/><circle class="hot pulse" cx="150" cy="110" r="16"/><path class="tick" d="M143 110 l5 5 l9 -10"/>` },
-  ],
-  epd: [
-    { label: 'Data', caption: '333 verified EPD records for brick (110), concrete block (119) and wood (104) from 23 European countries.',
-      art: `${[['Brick',110,'hotfill'],['Block',119,''],['Wood',104,'wood']].map(([n,v,c],i)=>`<g><rect class="bar ${c}" style="--d:${i*0.2}s" x="${35+i*60}" y="${115-(v as number)*0.75}" width="40" height="${(v as number)*0.75}"/><text x="${55+i*60}" y="${108-(v as number)*0.75}" text-anchor="middle" class="small">${v}</text><text x="${55+i*60}" y="130" text-anchor="middle" class="small">${n}</text></g>`).join('')}` },
-    { label: 'Method', caption: 'Ten indicators combined into one burden index, then logistic regression, SVM and random forest compared.',
-      art: `<path class="gauge" d="M40 105 A70 70 0 0 1 180 105"/><path class="gauge low" d="M40 105 A70 70 0 0 1 75 45"/><path class="gauge high" d="M145 45 A70 70 0 0 1 180 105"/><g class="needle"><path d="M110 105 L110 48"/><circle cx="110" cy="105" r="6"/></g>
-        <text x="45" y="124" class="small">Low</text><text x="96" y="124" class="small">Medium</text><text x="160" y="124" class="small">High</text>` },
-    { label: 'Result', caption: 'All three models reach 0.940 accuracy. Durability, embodied energy and fossil global warming potential matter most.',
-      art: `${['Low','Medium','High'].map((n,i)=>`<g><rect class="bin" x="${25+i*62}" y="70" width="52" height="42" rx="4"/><text x="${51+i*62}" y="128" text-anchor="middle" class="small">${n}</text><circle class="${i===2?'hot':'atom'} drop" style="--d:${i*0.4}s" cx="${51+i*62}" cy="20" r="6"/></g>`).join('')}
-        <text x="110" y="40" text-anchor="middle" class="big-num">0.940</text>` },
-  ],
-  ecc: [
-    { label: 'Data', caption: 'Lightweight concrete beams, with a layer of engineered cementitious composite (ECC).',
-      art: `<rect class="concrete" x="30" y="40" width="160" height="50" rx="2"/>${Array.from({length:14},(_,i)=>`<circle class="agg" cx="${42+(i%7)*22}" cy="${54+Math.floor(i/7)*18}" r="${3+(i%3)}"/>`).join('')}<rect class="ecc" x="30" y="90" width="160" height="12"/><text x="196" y="100" class="small hottext">ECC</text>` },
-    { label: 'Method', caption: 'Beams are loaded in the lab to measure their flexural strength.',
-      art: `<path class="beam"><animate attributeName="d" dur="2.2s" repeatCount="indefinite" values="M25 70 Q110 70 195 70;M25 70 Q110 88 195 70;M25 70 Q110 70 195 70"/></path>
-        <path class="support" d="M40 76 l-10 18 h20z M180 76 l-10 18 h20z"/><g class="press"><path class="arrowln" d="M110 18 V52"/><path class="arrowhd" d="M104 46 L110 56 L116 46"/></g><text x="122" y="30" class="small">load</text>` },
-    { label: 'Result', caption: 'The study compares how the ECC layer changes flexural strength and cracking.',
-      art: `<rect class="concrete" x="30" y="40" width="160" height="50" rx="2"/><rect class="ecc" x="30" y="90" width="160" height="12"/>
-        ${[70,95,120,145].map((x,i)=>`<path class="crack" style="--d:${i*0.3}s" d="M${x} 102 l4 -14 l-5 -10 l4 -12"/>`).join('')}<text x="110" y="124" text-anchor="middle" class="small">crack pattern is observed and compared</text>` },
-  ],
-};
+      art: `${tube(80)}${pellets(102)}<text x="320" y="176" text-anchor="middle" class="tiny">catalyst bed</text>
+        <rect x="70" y="222" width="500" height="58" rx="10" fill="#fff" stroke="#dfe2e6"/>${Array.from({ length: 10 }, (_, i) => `<rect class="${i > 6 ? 'syn2' : ''}" style="--d:${(i - 7) * 0.25}s" x="${86 + i * 48}" y="236" width="38" height="30" rx="5" fill="${i > 6 ? '#fff0f1' : '#eef0f3'}" stroke="${i > 6 ? '#ca2230' : 'none'}" stroke-dasharray="${i > 6 ? '4 3' : ''}"/>`).join('')}
+        <text x="86" y="212" class="tiny">measured data</text><text x="554" y="212" text-anchor="end" class="tiny red">synthetic data</text>` },
+    { label: 'Method', caption: 'Several machine learning models are compared, each with hyperparameter tuning.',
+      art: `<path d="M60 250 H360 M60 250 V50" stroke="#191b20" stroke-width="1.3"/>${heights.map((h, i) => `<rect class="grow" style="--d:${i * 0.15}s" x="${84 + i * 54}" y="${250 - h}" width="34" height="${h}" rx="4" fill="${i === 2 ? '#ca2230' : '#c4c8ce'}"/>`).join('')}
+        <text x="210" y="274" text-anchor="middle" class="tiny">models compared</text>
+        <rect x="400" y="60" width="200" height="190" rx="14" fill="#fff" stroke="#dfe2e6"/><text x="420" y="88" class="sm b">Hyperparameters</text>
+        ${[0, 1, 2].map((k) => `<path d="M420 ${124 + k * 44} H580" stroke="#dfe2e6" stroke-width="4" stroke-linecap="round"/><circle class="knob${k}" cx="${450 + k * 30}" cy="${124 + k * 44}" r="8" fill="#fff" stroke="#ca2230" stroke-width="2.5"/>`).join('')}` },
+    { label: 'Result', caption: 'Data-driven guidance for optimising catalysts that split ammonia into nitrogen and hydrogen: 2NH₃ → N₂ + 3H₂.',
+      art: `<rect x="200" y="70" width="240" height="160" rx="20" fill="url(#heat)"/>${tube(115)}${pellets(137)}
+        <g class="in1">${nh3(60, 150)}</g><g class="in2">${nh3(100, 190)}</g>
+        <g class="out1">${bondL(560, 130, 578, 130)}${atom(560, 130, 9, 'N')}${atom(578, 130, 9, 'N')}<text x="569" y="112" text-anchor="middle" class="tiny">N₂</text></g>
+        <g class="out2">${bondL(556, 200, 570, 200)}${atom(556, 200, 6, 'H')}${atom(570, 200, 6, 'H')}<text x="563" y="186" text-anchor="middle" class="tiny">H₂</text></g>
+        <text x="320" y="262" text-anchor="middle" class="sm b">2NH₃ → N₂ + 3H₂</text><text x="80" y="232" text-anchor="middle" class="tiny">NH₃</text>` },
+  ];
+}
+
+// ---------- Liquid organic hydrogen carriers ----------
+{
+  const ring = (cx: number, cy: number, r: number) => {
+    const pts = Array.from({ length: 6 }, (_, i) => [cx + r * Math.cos((Math.PI / 3) * i - Math.PI / 6), cy + r * Math.sin((Math.PI / 3) * i - Math.PI / 6)]);
+    let s = '';
+    pts.forEach((p, i) => { const q = pts[(i + 1) % 6]; s += bondL(p[0], p[1], q[0], q[1]); });
+    pts.forEach(([x, y]) => { const hx = cx + (x - cx) * 1.55, hy = cy + (y - cy) * 1.55; s += bondL(x, y, hx, hy) + atom(hx, hy, 6.5, 'H'); });
+    pts.forEach(([x, y]) => { s += atom(x, y, 10, 'C'); });
+    return s;
+  };
+  const graph = (cx: number, cy: number, r: number, d: number) => {
+    const pts = Array.from({ length: 6 }, (_, i) => [cx + r * Math.cos((Math.PI / 3) * i), cy + r * Math.sin((Math.PI / 3) * i)]);
+    let s = '';
+    pts.forEach((p, i) => { const q = pts[(i + 1) % 6]; s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#9aa0a8" stroke-width="1.6"/>`; });
+    pts.forEach(([x, y], i) => { s += `<circle class="mp" style="--d:${d + i * 0.15}s" cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#191b20" stroke-width="1.6"/>`; });
+    return s;
+  };
+  scenes.lohc = [
+    { label: 'Data', caption: '10,345 dehydrogenation reaction pairs for liquid organic hydrogen carriers, taken from the QM9-G4MP2 dataset.',
+      art: `${shadow(250, 250, 110, 14)}<g class="spinslow" style="transform-origin:250px 145px">${ring(250, 145, 48)}</g>
+        <g class="h2a">${bondL(430, 120, 448, 120)}${atom(430, 120, 8, 'H')}${atom(448, 120, 8, 'H')}</g>
+        <g class="h2b">${bondL(470, 170, 488, 170)}${atom(470, 170, 8, 'H')}${atom(488, 170, 8, 'H')}</g>
+        <g class="h2c">${bondL(440, 220, 458, 220)}${atom(440, 220, 8, 'H')}${atom(458, 220, 8, 'H')}</g>
+        <text x="460" y="266" text-anchor="middle" class="sm b red">H₂ released</text><text x="250" y="286" text-anchor="middle" class="sm">10,345 reaction pairs · QM9-G4MP2</text>` },
+    { label: 'Method', caption: 'Reaction-aware dual-graph neural networks read both the hydrogen-rich and the hydrogen-lean molecule in each reaction.',
+      art: `${graph(140, 140, 56, 0)}<text x="140" y="232" text-anchor="middle" class="tiny">hydrogen-rich</text>${graph(320, 140, 56, 0.9)}<text x="320" y="232" text-anchor="middle" class="tiny">hydrogen-lean</text>
+        <path d="M205 140 H255" stroke="#ca2230" stroke-width="2" stroke-dasharray="4 4"/>
+        <path d="M390 140 C 420 140, 420 140, 440 140" stroke="#ca2230" stroke-width="2"/><path d="M434 134 l8 6 -8 6" stroke="#ca2230" stroke-width="2" fill="none"/>
+        <rect x="450" y="104" width="150" height="72" rx="14" fill="#191b20"/><text x="525" y="136" text-anchor="middle" class="sm w b">Dual-graph GNN</text><text x="525" y="156" text-anchor="middle" class="tiny w">predicts ΔH</text>` },
+    { label: 'Result', caption: 'D-MPNN+XGB predicts dehydrogenation enthalpy with a test error of 3.70 kJ/mol (R² = 0.94). SHAP shows ΔLogP and learned embeddings matter most.',
+      art: `<rect x="190" y="110" width="80" height="140" fill="#fff0f1"/>
+        <path d="M110 250 H420 M110 250 V40" stroke="#191b20" stroke-width="1.3"/><path d="M110 250 L410 50" stroke="#ca2230" stroke-width="1.5" stroke-dasharray="5 5"/>
+        ${Array.from({ length: 22 }, (_, i) => { const t = 0.06 + i * 0.042; const x = 110 + t * 300; const y = 250 - t * 200 + Math.sin(i * 2.3) * 9; return `<circle class="pt2" style="--d:${i * 0.06}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#191b20" fill-opacity=".8"/>`; }).join('')}
+        <text x="420" y="270" text-anchor="end" class="tiny">true ΔH</text><text x="104" y="50" text-anchor="end" class="tiny">predicted</text><text x="230" y="102" text-anchor="middle" class="tiny red">40 to 70 kJ/mol design window</text>
+        <g class="badge"><rect x="450" y="70" width="160" height="110" rx="14" fill="#191b20"/><text x="530" y="100" text-anchor="middle" class="tiny w">test MAE</text><text x="530" y="128" text-anchor="middle" class="big">3.70</text><text x="530" y="146" text-anchor="middle" class="tiny w">kJ/mol</text><text x="530" y="168" text-anchor="middle" class="tiny w">R² = 0.94</text></g>` },
+  ];
+}
+
 const stages = scenes[id];
 ---
 {stages && (
   <div class="viz" data-viz>
-    <div class="stages">
+    <div class="tabs">
       {stages.map((s, i) => (
-        <>
-          <button class:list={['stage', { on: i === 0 }]} data-stage={i} aria-label={`${s.label}: ${s.caption}`}>
-            <span class="s-num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="s-label">{s.label}</span>
-            <svg viewBox="0 0 220 135" set:html={s.art} />
-          </button>
-          {i < stages.length - 1 && <span class="flowline" aria-hidden="true"><i /><i /><i /></span>}
-        </>
+        <button class:list={['tab', { on: i === 0 }]} data-stage={i}>
+          <span class="t-num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="t-label">{s.label}</span>
+          <span class="t-bar"><i /></span>
+        </button>
+      ))}
+    </div>
+    <div class="stage">
+      {stages.map((s, i) => (
+        <svg class:list={['scene', { on: i === 0 }]} data-scene={i} viewBox="0 0 640 300" role="img" aria-label={`${s.label}: ${s.caption}`} set:html={`<rect width="640" height="300" fill="url(#grid-dots)"/>${s.art}`} />
       ))}
     </div>
     <p class="caption" data-caption aria-live="polite">{stages[0].caption}</p>
@@ -96,116 +252,143 @@ const stages = scenes[id];
 )}
 
 <style>
-  .viz { margin-top: 12px; padding: 18px; border-radius: 14px; background: var(--paper-2); }
-  .stages { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: center; }
-  .stage { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); cursor: pointer; text-align: left; opacity: 0.55; filter: grayscale(0.6); transition: opacity 0.35s, filter 0.35s, border-color 0.35s, transform 0.35s, box-shadow 0.35s; font: inherit; }
-  .stage:hover { opacity: 0.85; }
-  .stage.on { opacity: 1; filter: none; border-color: var(--red); transform: translateY(-3px); box-shadow: 0 16px 34px -22px rgba(202, 34, 48, 0.45); }
-  .s-num { font-style: italic; font-size: 13px; color: var(--red); }
-  .s-label { font-family: var(--font-head); font-size: 19px; color: var(--ink); }
-  .stage svg { width: 100%; height: auto; display: block; margin-top: 4px; }
-  .flowline { display: flex; justify-content: center; gap: 4px; }
-  .flowline i { width: 5px; height: 5px; border-radius: 50%; background: #c9cdd3; animation: hop 1.2s infinite; }
-  .flowline i:nth-child(2) { animation-delay: 0.15s; }
-  .flowline i:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes hop { 0%, 100% { background: #c9cdd3; transform: none; } 30% { background: var(--red); transform: translateY(-3px); } }
-  .caption { margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--ink-2); min-height: 3.2em; animation: fadein 0.4s ease; }
-  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+  .viz { margin-top: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--white); overflow: hidden; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: #fafbfc; }
+  .tab { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 12px 16px 14px; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; color: var(--muted); transition: color 0.3s, background 0.3s; }
+  .tab + .tab { border-left: 1px solid var(--line); }
+  .tab:hover { color: var(--ink); }
+  .tab.on { color: var(--ink); background: var(--white); }
+  .t-num { font-style: italic; font-size: 13px; color: var(--red); }
+  .t-label { font-family: var(--font-head); font-size: 19px; }
+  .t-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+  .t-bar i { display: block; height: 100%; width: 0; background: var(--red); }
+  .tab.on .t-bar i { animation: fill var(--dur, 6.5s) linear forwards; }
+  .viz:global(.paused) .tab.on .t-bar i { animation: none; width: 100%; }
+  @keyframes fill { to { width: 100%; } }
+  .stage { position: relative; aspect-ratio: 640 / 300; background: #fcfcfd; }
+  .scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(0.985); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+  .scene.on { opacity: 1; transform: none; }
+  .caption { padding: 14px 18px 16px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.6; color: var(--ink-2); min-height: 4.6em; margin: 0; }
 
-  /* shared drawing styles */
-  .viz :global(text) { font: 13px var(--font-body); fill: var(--ink); }
-  .viz :global(.small) { font-size: 11px; fill: var(--muted); }
-  .viz :global(.hottext) { fill: var(--red); }
-  .viz :global(.big-num) { font: 700 22px var(--font-head); fill: var(--ink); }
-  .viz :global(.bond), .viz :global(.edge), .viz :global(.axis), .viz :global(.road), .viz :global(.pole), .viz :global(.bubble), .viz :global(.flask), .viz :global(.doc), .viz :global(.gauge), .viz :global(.support), .viz :global(.bin) { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .viz :global(.edge) { stroke: #9aa0a8; stroke-width: 1.3; }
-  .viz :global(.dashed) { stroke-dasharray: 3 4; }
-  .viz :global(.atom) { fill: var(--ink); }
-  .viz :global(.atom.big) { fill: #454950; }
-  .viz :global(.hot), .viz :global(.hotfill) { fill: var(--red); }
-  .viz :global(.nd) { fill: #fff; stroke: var(--ink); stroke-width: 1.6; animation: glow 2.4s infinite; animation-delay: var(--d); }
-  @keyframes glow { 0%, 60%, 100% { fill: #fff; } 15% { fill: var(--red); } }
-  .viz :global(.arrowln) { stroke: var(--red); stroke-width: 2; fill: none; }
-  .viz :global(.arrowhd) { stroke: var(--red); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .viz :global(.diag) { stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
-  .viz :global(.pt) { fill: var(--ink); animation: popin 3s infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
-  @keyframes popin { 0% { transform: scale(0); } 15%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
-  .viz :global(.float) { animation: float 2.6s ease-in-out infinite; }
-  .viz :global(.float2) { animation: float 2.6s ease-in-out infinite 0.6s; }
-  @keyframes float { 50% { transform: translateY(-10px); } }
-  .viz :global(.spin-slow) { animation: spin 14s linear infinite; }
+  .viz :global(.lbl) { font: 14px var(--font-body); fill: var(--ink); }
+  .viz :global(.sm) { font: 13px var(--font-body); fill: var(--ink); }
+  .viz :global(.tiny) { font: 11.5px var(--font-body); fill: var(--muted); }
+  .viz :global(.b) { font-weight: 700; }
+  .viz :global(.red) { fill: var(--red); }
+  .viz :global(.w) { fill: #fff; }
+  .viz :global(.big) { font: 700 28px var(--font-head); fill: #fff; }
+  .viz :global(.edge) { fill: none; stroke: rgba(0, 0, 0, 0.18); stroke-width: 0.6; }
+
+  .scene :global(*) { animation-play-state: paused; }
+  .scene.on :global(*) { animation-play-state: running; }
+  .viz :global(.fall) { animation: fall 2.7s ease-in infinite; animation-delay: var(--d); }
+  @keyframes fall { 0% { transform: translateY(-30px); opacity: 0; } 20% { opacity: 1; } 75% { transform: translateY(70px); opacity: 1; } 100% { transform: translateY(80px); opacity: 0; } }
+  .viz :global(.grow) { transform-box: fill-box; transform-origin: bottom; animation: grow 3s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes grow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.8); } }
+  .viz :global(.marker) { animation: marker 4s ease-in-out infinite; }
+  @keyframes marker { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(110px); } }
+  .viz :global(.pop1), .viz :global(.pop2), .viz :global(.pop3) { animation: pop 3.6s ease-in-out infinite; }
+  .viz :global(.pop2) { animation-delay: 0.3s; }
+  .viz :global(.pop3) { animation-delay: 0.6s; }
+  @keyframes pop { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } }
+  .viz :global(.land) { animation: land 3.6s ease-out infinite; animation-delay: var(--d); }
+  @keyframes land { 0% { transform: translateY(-60px); opacity: 0; } 25% { transform: translateY(0); opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+  .viz :global(.badge) { animation: badge 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes badge { 50% { transform: scale(1.04); } }
+  .viz :global(.ram) { animation: ram 3s ease-in-out infinite; }
+  @keyframes ram { 50% { transform: translateY(12px); } }
+  .viz :global(.needle2) { transform-origin: 320px 236px; animation: needle2 3s ease-in-out infinite; }
+  @keyframes needle2 { 50% { transform: rotate(110deg); } }
+  .viz :global(.crack) { stroke-dasharray: 60; stroke-dashoffset: 60; animation: crack 3.6s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes crack { 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 60; } }
+  .viz :global(.curve) { stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 3.6s ease-in-out infinite; }
+  @keyframes draw { 60%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 420; } }
+  .viz :global(.drive) { animation: drive 7s linear infinite; }
+  @keyframes drive { from { transform: translate(-220px, 150px); } to { transform: translate(430px, 150px); } }
+  .viz :global(.spin) { animation: spin 0.8s linear infinite; }
+  .viz :global(.spinslow) { animation: spin 18s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .viz :global(.truck) { fill: var(--ink); }
-  .viz :global(.cab2) { fill: #454950; }
-  .viz :global(.wheel) { fill: #fff; stroke: var(--ink); stroke-width: 2; }
-  .viz :global(.box) { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
-  .viz :global(.box.hotfill) { fill: var(--red); stroke: var(--red); }
-  .viz :global(.drive) { animation: drive 4s linear infinite; }
-  @keyframes drive { from { transform: translateX(-70px); } to { transform: translateX(150px); } }
-  .viz :global(.tree) { animation: nod 2.4s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: top; }
-  @keyframes nod { 50% { transform: translateY(-3px); } }
-  .viz :global(.pulse) { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes pulse { 50% { transform: scale(1.18); } }
-  .viz :global(.flag .cloth) { fill: var(--ink); }
-  .viz :global(.flag.late .cloth) { fill: var(--red); }
-  .viz :global(.flag) { animation: wave 2s ease-in-out infinite; animation-delay: var(--d); }
-  @keyframes wave { 50% { transform: translateY(-3px); } }
-  .viz :global(.real) { fill: var(--ink); }
-  .viz :global(.syn) { fill: #fff; stroke: var(--red); stroke-width: 1.6; stroke-dasharray: 3 3; animation: blinkin 2.4s infinite; animation-delay: var(--d); }
-  @keyframes blinkin { 0%, 100% { opacity: 0.2; } 40%, 70% { opacity: 1; } }
-  .viz :global(.bar) { fill: #c4c8ce; animation: tune 2.6s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: bottom; }
-  .viz :global(.bar.hotfill) { fill: var(--red); }
-  .viz :global(.bar.wood) { fill: #8a6d4f; }
-  @keyframes tune { 50% { transform: scaleY(0.82); } }
-  .viz :global(.slide) { animation: slide 2.6s ease-in-out infinite; }
-  @keyframes slide { 50% { transform: translateX(110px); } }
-  .viz :global(.typing) { fill: none; stroke: #9aa0a8; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 80; animation: type 2.4s ease-in-out infinite; }
-  @keyframes type { 0% { stroke-dashoffset: 80; } 60%, 100% { stroke-dashoffset: 0; } }
-  .viz :global(.liquid) { fill: var(--red-soft); stroke: none; }
-  .viz :global(.bubble-up) { animation: rise 1.8s ease-in infinite; }
-  @keyframes rise { to { transform: translateY(-30px); opacity: 0; } }
-  .viz :global(.tick) { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .viz :global(.person) { fill: #fff; }
-  .viz :global(.gauge) { stroke-width: 10; stroke: #e3e5e9; }
-  .viz :global(.gauge.low) { stroke: #c4c8ce; }
-  .viz :global(.gauge.high) { stroke: var(--red); }
-  .viz :global(.needle path) { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-  .viz :global(.needle circle) { fill: var(--ink); }
-  .viz :global(.needle) { transform-origin: 110px 105px; animation: needle 3s ease-in-out infinite; }
-  @keyframes needle { 0%, 100% { transform: rotate(-55deg); } 50% { transform: rotate(50deg); } }
-  .viz :global(.drop) { animation: drop 2.4s ease-in infinite; animation-delay: var(--d); }
-  @keyframes drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70%, 100% { transform: translateY(70px); opacity: 1; } }
-  .viz :global(.concrete) { fill: #d9dce1; stroke: var(--ink); stroke-width: 1.4; }
-  .viz :global(.agg) { fill: #b7bcc3; }
-  .viz :global(.ecc) { fill: var(--red); }
-  .viz :global(.beam) { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; }
-  .viz :global(.support) { fill: #fff; }
-  .viz :global(.press) { animation: press 2.2s ease-in-out infinite; }
-  @keyframes press { 50% { transform: translateY(8px); } }
-  .viz :global(.crack) { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 40; stroke-dashoffset: 40; animation: crack 3s ease-in-out infinite; animation-delay: var(--d); }
-  @keyframes crack { 30%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }
+  .viz :global(.float) { animation: float 3s ease-in-out infinite; }
+  .viz :global(.float2) { animation: float 3s ease-in-out infinite 0.8s; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .viz :global(.row) { animation: row 2.4s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes row { 0%, 100% { opacity: 0.55; } 30% { opacity: 1; } }
+  .viz :global(.tree) { animation: tree 2.4s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes tree { 50% { transform: translateY(-4px); } }
+  .viz :global(.pulse) { transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.12); } }
+  .viz :global(.bar2) { transform-box: fill-box; transform-origin: left; animation: bar2 4s ease-out infinite; animation-delay: var(--d); }
+  @keyframes bar2 { 0% { transform: scaleX(0); } 35%, 100% { transform: scaleX(1); } }
+  .viz :global(.warn) { animation: warn 4s ease-out infinite; animation-delay: var(--d); }
+  @keyframes warn { 0%, 30% { opacity: 0; transform: translateY(6px); } 45%, 100% { opacity: 1; transform: none; } }
+  .viz :global(.lap) { animation: float 3.4s ease-in-out infinite; animation-delay: var(--d); }
+  .viz :global(.code) { transform-box: fill-box; transform-origin: left; animation: code 2.2s steps(6) infinite; animation-delay: var(--d); }
+  @keyframes code { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+  .viz :global(.msg1) { animation: msg 5s ease-out infinite; }
+  .viz :global(.msg2) { animation: msg 5s ease-out infinite 0.9s; }
+  .viz :global(.msg3) { animation: msg 5s ease-out infinite 1.8s; }
+  @keyframes msg { 0% { opacity: 0; transform: translateY(8px); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .viz :global(.dot1), .viz :global(.dot2), .viz :global(.dot3) { animation: blinkd 1.2s infinite; }
+  .viz :global(.dot2) { animation-delay: 0.2s; }
+  .viz :global(.dot3) { animation-delay: 0.4s; }
+  @keyframes blinkd { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+  .viz :global(.rise) { animation: rise 2s ease-in infinite; }
+  @keyframes rise { to { transform: translateY(-34px); opacity: 0; } }
+  .viz :global(.sheet) { animation: sheet 4s ease-out infinite; animation-delay: var(--d); }
+  @keyframes sheet { 0% { opacity: 0; } 20%, 100% { opacity: 1; } }
+  .viz :global(.syn2) { animation: syn 3s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes syn { 0%, 100% { opacity: 0.15; } 40%, 80% { opacity: 1; } }
+  .viz :global(.knob0) { animation: knob 3s ease-in-out infinite; }
+  .viz :global(.knob1) { animation: knob 3s ease-in-out infinite 0.5s; }
+  .viz :global(.knob2) { animation: knob 3s ease-in-out infinite 1s; }
+  @keyframes knob { 50% { transform: translateX(90px); } }
+  .viz :global(.in1) { animation: in1 4s ease-in infinite; }
+  .viz :global(.in2) { animation: in1 4s ease-in infinite 1.3s; }
+  @keyframes in1 { 0% { transform: translateX(-40px); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateX(170px); opacity: 1; } 70%, 100% { transform: translateX(190px); opacity: 0; } }
+  .viz :global(.out1) { animation: out 4s ease-out infinite 1.6s; }
+  .viz :global(.out2) { animation: out 4s ease-out infinite 2.2s; }
+  @keyframes out { 0% { transform: translateX(-50px); opacity: 0; } 30%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+  .viz :global(.h2a) { animation: h2 3.6s ease-out infinite; }
+  .viz :global(.h2b) { animation: h2 3.6s ease-out infinite 1.2s; }
+  .viz :global(.h2c) { animation: h2 3.6s ease-out infinite 2.4s; }
+  @keyframes h2 { 0% { transform: translate(-120px, 20px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(0, -20px); opacity: 0; } }
+  .viz :global(.mp) { animation: mp 2.4s infinite; animation-delay: var(--d); }
+  @keyframes mp { 0%, 60%, 100% { fill: #fff; } 15% { fill: var(--red); } }
+  .viz :global(.pt2) { transform-box: fill-box; transform-origin: center; animation: pt2 3.6s infinite; animation-delay: var(--d); }
+  @keyframes pt2 { 0% { transform: scale(0); } 12%, 88% { transform: scale(1); } 100% { transform: scale(0); } }
 
-  @media (max-width: 760px) {
-    .stages { grid-template-columns: 1fr; gap: 8px; }
-    .flowline { transform: rotate(90deg); height: 16px; }
+  @media (max-width: 640px) {
+    .t-label { font-size: 16px; }
+    .tab { padding: 10px 10px 12px; }
+    .caption { font-size: 15px; }
   }
+  @media (prefers-reduced-motion: reduce) { .viz :global(*) { animation: none !important; } }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-viz]').forEach((viz) => {
-    const stages = [...viz.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+    const tabs = [...viz.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+    const scenes = [...viz.querySelectorAll<SVGElement>('[data-scene]')];
     const cap = viz.querySelector<HTMLElement>('[data-caption]')!;
     const captions: string[] = JSON.parse(viz.querySelector('template')!.innerHTML);
+    const DUR = 6500;
+    viz.style.setProperty('--dur', `${DUR / 1000}s`);
     let cur = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let visible = false;
+    let manual = false;
     const show = (i: number) => {
       cur = i;
-      stages.forEach((s, k) => s.classList.toggle('on', k === i));
+      tabs.forEach((t, k) => {
+        t.classList.toggle('on', k === i);
+        const bar = t.querySelector<HTMLElement>('.t-bar i');
+        if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+      });
+      scenes.forEach((s, k) => s.classList.toggle('on', k === i));
       cap.textContent = captions[i];
-      cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = '';
     };
-    const start = () => { clearInterval(timer); timer = setInterval(() => show((cur + 1) % stages.length), 3600); };
-    stages.forEach((s, i) => s.addEventListener('click', () => { show(i); start(); }));
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else clearInterval(timer); }, { threshold: 0.4 }).observe(viz);
+    const loop = () => { clearTimeout(timer); if (visible && !manual) timer = setTimeout(() => { show((cur + 1) % tabs.length); loop(); }, DUR); };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { manual = true; viz.classList.add('paused'); clearTimeout(timer); show(i); }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) loop(); else clearTimeout(timer); }, { threshold: 0.35 }).observe(viz);
   });
 </script>

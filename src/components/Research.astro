@@ -1,10 +1,12 @@
 ---
 import { papers, scholar } from '../data/research';
 import PaperViz from './PaperViz.astro';
+import VizDefs from './VizDefs.astro';
 
 const firstAuthor = papers.filter((p) => p.firstAuthor).length;
 const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>');
 ---
+<VizDefs />
 <section class="section research" id="research">
   <div class="wrap">
     <div class="r-head">
