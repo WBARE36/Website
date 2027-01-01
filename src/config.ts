@@ -12,6 +12,9 @@ export const site = {
     linkedin: 'https://www.linkedin.com/in/wahid-billah-asif-76456b241/',
     github: 'https://github.com/WBARE36',
   },
+  // Google Form for the "Ask me" page. Paste the form's link (docs.google.com/forms/d/e/.../viewform).
+  // Leave it empty and the page shows a simple email option instead.
+  queriesForm: '',
 };
 
 // Project categories, in the order they appear in the filter.

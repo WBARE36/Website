@@ -10,6 +10,7 @@ const items = [
   { href: '/research', label: 'Research', icon: 'flask' },
   { href: '/projects', label: 'Workbench', sub: '(Projects)', icon: 'grid' },
   { href: '/activities', label: 'Activities', icon: 'spark' },
+  { href: '/ask', label: 'Ask me', icon: 'chat' },
   ...(sections.certificates ? [{ href: '/certificates', label: 'Certificates', icon: 'award' }] : []),
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
@@ -19,6 +20,7 @@ const icons: Record<string, string> = {
   flask: 'M9.5 3.5h5M10.5 3.5v5.2L5 18.6A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.4l-5.5-9.9V3.5M7.6 15h8.8',
   grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
   spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8',
+  chat: 'M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM8 10h8M8 13h5',
   award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5 0L7 21l5-2.5 5 2.5-1.5-6',
 };
 const links = [
