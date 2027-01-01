@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import TypeHeadline from '../components/TypeHeadline.astro';
+import LiveCanvas from '../components/LiveCanvas.astro';
 import { categories } from '../config';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -11,11 +13,24 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 <Base title="Projects" description="AI agents and automations built with n8n, Make.com and Claude.">
   <header class="page-hero">
     <div class="wrap">
-      <p class="kicker" data-reveal>Projects</p>
-      <h1 data-reveal data-delay="0.05">Things I've built</h1>
-      <p class="intro" data-reveal data-delay="0.1">AI agents and automations, each one solving a real, repetitive problem. Open any project to see the workflow run, the code behind it and the proof.</p>
+      <p class="kicker" data-hero>No-code automation</p>
+      <div data-hero><TypeHeadline /></div>
+      <p class="intro" data-hero>Research taught me to ask why. Automation is where I answer with something that runs on its own. Watch one work below, or send it a message yourself.</p>
+      <div class="canvas-wrap" data-hero>
+        <LiveCanvas />
+      </div>
     </div>
   </header>
+
+  <section class="wrap list-head">
+    <div class="section-head">
+      <div data-reveal>
+        <p class="kicker">Selected work</p>
+        <h2>Things I've built</h2>
+      </div>
+    </div>
+  </section>
+
 
   <section class="wrap">
     <div class="stats">
@@ -55,16 +70,19 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 </Base>
 
 <style>
-  .page-hero { padding: 160px 0 56px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
-  .page-hero h1 { font-size: clamp(48px, 7vw, 88px); margin: 8px 0 20px; }
-  .intro { max-width: 720px; font-size: 20px; color: var(--ink-2); }
+  .page-hero { padding: 160px 0 80px; background: var(--paper-2); border-bottom: 1px solid var(--line); text-align: center; }
+  .page-hero .kicker { margin-bottom: 10px; }
+  .intro { max-width: 760px; margin-inline: auto; font-size: 20px; color: var(--ink-2); }
+  .canvas-wrap { max-width: 1060px; margin: 56px auto 0; }
+  .list-head { padding-top: 90px; }
+  .list-head .section-head { margin-bottom: 28px; }
 
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .stats { margin-bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
   .stat + .stat { border-left: 1px solid var(--line); }
   .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--ink); }
 
-  .section { padding: 70px 0 110px; }
+  .section { padding: 40px 0 110px; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
   .filter { font: 15px var(--font-body); color: var(--ink-2); cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); transition: all 0.25s; }
   .filter.active { background: var(--red); color: #fff; border-color: var(--red); }
@@ -93,6 +111,7 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   import { gsap } from 'gsap';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) {
+    gsap.from('[data-hero]', { y: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out', delay: 0.1 });
     document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
       const target = Number(el.dataset.count);
       const obj = { v: 0 };
