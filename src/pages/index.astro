@@ -92,11 +92,11 @@ const links = [
         </div>
 
         <a href={`${base}/projects`} class="door how" data-reveal data-delay="0.1">
-          <span class="step">02 · Projects</span>
+          <span class="step">02 · Workbench</span>
           <h3>How.</h3>
-          <p>Then I build: no-code agents in n8n, Make.com and Claude, and machine learning models in Python, from churn prediction to transfer learning.</p>
-          <span class="d-stats"><b>{projects.length}</b> projects <i>·</i> <b>2</b> tracks <i>·</i> try one live</span>
-          <span class="d-go">See the projects <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+          <p>Then I build: machine learning models in Python, no-code agents in n8n, Make.com and Claude, and open-source plugins that teach AI the language of construction.</p>
+          <span class="d-stats"><b>{projects.length}</b> projects <i>·</i> <b>3</b> tracks <i>·</i> open source</span>
+          <span class="d-go">Open the Workbench <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
         </a>
       </div>
     </div>
@@ -140,6 +140,8 @@ const links = [
   .door:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -36px rgba(25, 27, 32, 0.45); }
   .why { background: var(--white); }
   .how { background: var(--block); border-color: var(--block); color: #fff; }
+  :global([data-theme="dark"]) .how { border-color: var(--red); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme="light"])) .how { border-color: var(--red); } }
   .step { font-style: italic; font-size: 14px; color: var(--red); }
   .how .step { color: #ff8a93; }
   .door h3 { font-size: clamp(37px, 3.96vw, 55px); line-height: 1; }
