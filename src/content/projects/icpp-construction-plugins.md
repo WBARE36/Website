@@ -1,6 +1,6 @@
 ---
 title: "ICPP: Intelligent Construction Project Plugins"
-tagline: "Six open-source plugins that teach AI agents to review real construction project records."
+tagline: "Six open-source plugins that teach AI models to review real construction project records."
 order: 200
 featured: true
 category: "tools"
@@ -25,6 +25,7 @@ results:
   - { label: "Serve pre-construction", value: "56" }
   - { label: "Licence", value: "MIT" }
 repo: "https://github.com/WBARE36/Construction-Project-management-Plugins"
+website: "https://wbare36.github.io/Construction-Project-management-Plugins/"
 docs:
   - { label: "View on GitHub", href: "https://github.com/WBARE36/Construction-Project-management-Plugins" }
 pipeline:

@@ -165,7 +165,7 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   const mSteel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.9, roughness: 0.35 });
   const mRebar = new THREE.MeshStandardMaterial({ color: 0x6b4a36, metalness: 0.6, roughness: 0.7 });
   const mScaff = new THREE.MeshStandardMaterial({ color: 0xa9adb2, metalness: 0.85, roughness: 0.3 });
-  const mPrimer = new THREE.MeshStandardMaterial({ color: 0x7a2e22, metalness: 0.4, roughness: 0.6 });
+    const mPrimer = new THREE.MeshStandardMaterial({ color: 0x7a2e22, metalness: 0.4, roughness: 0.6 });
   const mDark = new THREE.MeshStandardMaterial({ color: 0x1d1f23, metalness: 0.3, roughness: 0.5 });
   const mCable = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.9, roughness: 0.4 });
   const mYellow = new THREE.MeshStandardMaterial({ color: 0xe0a722, roughness: 0.55 });
@@ -233,37 +233,57 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   bld.add(sc2.build(mScaff, true));
   for (let y = 2; y <= topY; y += 4) box(1.2, 0.05, 16, mPly, sx - 0.6, y + 0.05, 0, bld);
 
-  // ---------- site props ----------
-  // site office containers
+  // ---------- site props: a clean demo layout ----------
+  const sign = (text: string, bg: string, fg: string, w = 1024, h = 160) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d')!;
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = fg; g.font = `700 ${Math.round(h * 0.5)}px "Times New Roman", Times, serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 4);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
+  };
+  // ON SITE: one site office cabin next to the building
   const mCont = new THREE.MeshStandardMaterial({ map: corrugTex('#e8e4da'), roughness: 0.6, metalness: 0.2 });
-  const mCont2 = new THREE.MeshStandardMaterial({ map: corrugTex('#b8323a'), roughness: 0.55, metalness: 0.25 });
-  box(6, 2.6, 2.4, mCont, 24, 1.3, 14, scene);
-  box(6, 2.6, 2.4, mCont2, 24, 3.9, 14, scene);
-  box(6, 2.6, 2.4, mCont, 24, 1.3, 17, scene);
-  // steel I-beam stack
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) {
-    const g = new THREE.Group(); g.position.set(-22 + i * 0.5 + r * 0.25, 0.3 + r * 0.42, 16);
-    box(9, 0.04, 0.3, mPrimer, 0, 0.02, 0, g); box(9, 0.04, 0.3, mPrimer, 0, 0.38, 0, g); box(9, 0.36, 0.03, mPrimer, 0, 0.2, 0, g);
-    g.rotation.y = Math.PI / 2; scene.add(g);
-  }
-  // brick pallets
-  for (let i = 0; i < 4; i++) { box(1.1, 0.12, 1.1, mPly, 16 + i * 1.5, 0.06, 20, scene); box(1.0, 0.9, 1.0, mBrick, 16 + i * 1.5, 0.57, 20, scene); }
-  // site hoarding along the front
+  const so = new THREE.Group(); so.position.set(22, 0.3, 16); scene.add(so);
+  box(7.5, 3.2, 3.2, mCont, 0, 1.6, 0, so);
+  box(7.9, 0.2, 3.6, mWhite, 0, 3.3, 0, so);
+  for (const x of [-2.4, 0.9, 2.6]) box(1.3, 1.0, 0.06, mGlass, x, 1.95, 1.62, so);
+  box(1.0, 2.2, 0.06, mDark, -0.8, 1.1, 1.62, so); // door
+  box(1.6, 0.25, 0.9, mConcDark, -0.8, 0.12, 2.1, so); // step
+  const soSign = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.05), sign('SITE OFFICE', '#191b20', '#ffffff'));
+  soSign.position.set(0, 4.3, 0.06); so.add(soSign);
+  box(6.8, 1.2, 0.08, mDark, 0, 4.3, 0, so);
+  for (const x of [-2.8, 2.8]) box(0.1, 1.0, 0.1, mDark, x, 3.6, 0, so);
+  // site hoarding along the front and the west side: the line between on site and off site
   const mHoard = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.7 });
-  for (let x = -40; x < 40; x += 2.5) { box(2.42, 2.2, 0.08, mHoard, x, 1.1, 30, scene); box(2.42, 0.25, 0.09, mCrane, x, 1.9, 30.01, scene); }
-  // barriers and cones
-  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 16), mCrane); c.position.set(-6 + i * 2.2, 0.375, 22); c.castShadow = true; scene.add(c); }
-
-  // distant city in the haze
-  const city = new Beams();
-  for (let i = 0; i < 70; i++) {
-    const a = rand() * Math.PI * 2, r = 380 + rand() * 330, h = 14 + rand() ** 2 * 110, w = 18 + rand() * 30;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const m = new THREE.Matrix4().compose(V(x, h / 2, z), new THREE.Quaternion(), V(w, h, w * (0.6 + rand() * 0.8)));
-    city.mats.push(m);
+  for (let x = -31; x < 40; x += 2.5) { box(2.42, 2.2, 0.08, mHoard, x + 1.25, 1.1, 30, scene); box(2.42, 0.25, 0.09, mCrane, x + 1.25, 1.9, 30.01, scene); }
+  for (let z = -22; z < 30; z += 2.5) { box(0.08, 2.2, 2.42, mHoard, -31, 1.1, z + 1.25, scene); box(0.09, 0.25, 2.42, mCrane, -31.01, 1.9, z + 1.25, scene); }
+  // OFF SITE: the head office, outside the hoarding
+  const mPave = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.85 });
+  const mOfficeGlass = new THREE.MeshStandardMaterial({ color: 0xcfe3ee, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+  box(17, 0.12, 16, mPave, -39.5, 0.06, 12, scene);
+  const ho = new THREE.Group(); ho.position.set(-38.75, 0.12, 11); scene.add(ho);
+  const OW = 12, OH = 7.2, OD = 8;
+  box(OW, 0.3, OD, mWhite, 0, 0.15, 0, ho);
+  box(OW + 0.6, 0.5, OD + 0.6, mWhite, 0, OH + 0.25, 0, ho);
+  for (const x of [-OW / 2, OW / 2]) for (const z of [-OD / 2, OD / 2]) box(0.22, OH, 0.22, mMullion, x, OH / 2, z, ho);
+  const glassBox = new THREE.Mesh(new THREE.BoxGeometry(OW - 0.1, OH - 0.3, OD - 0.1), mOfficeGlass);
+  glassBox.position.y = OH / 2 + 0.15; glassBox.renderOrder = 2; ho.add(glassBox);
+  for (let x = -OW / 2 + 3; x < OW / 2 - 0.1; x += 3) box(0.08, OH - 0.3, 0.08, mMullion, x, OH / 2 + 0.15, OD / 2, ho);
+  const hoSign = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.9), sign('HEAD OFFICE', '#ca2230', '#ffffff'));
+  hoSign.position.set(0, OH + 0.25, OD / 2 + 0.31); ho.add(hoSign);
+  // desks with screens
+  const mScreen = new THREE.MeshStandardMaterial({ color: 0x9fd3ff, emissive: 0x3a7bd5, emissiveIntensity: 0.7 });
+  for (const x of [-3, 3]) {
+    box(3.6, 0.18, 1.8, mWhite, x, 2.3, -1.6, ho);
+    for (const dx of [-1.6, 1.6]) box(0.12, 2.2, 1.6, mMullion, x + dx, 1.2, -1.6, ho);
+    box(1.8, 1.1, 0.1, mDark, x, 3.1, -2.2, ho);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), mScreen); sc.position.set(x, 3.1, -2.14); ho.add(sc);
   }
-  const cityMesh = city.build(new THREE.MeshStandardMaterial({ color: 0xb9bec2, roughness: 0.85, metalness: 0.1 }));
-  cityMesh.castShadow = false; scene.add(cityMesh);
+  // a wall screen with the programme
+  box(4.5, 2.4, 0.1, mDark, 0, 4.6, -OD / 2 + 0.2, ho);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1), mScreen); wall.position.set(0, 4.6, -OD / 2 + 0.26); ho.add(wall);
 
   // ---------- tower crane ----------
   const H = 44, A = 1.9; // mast height and section

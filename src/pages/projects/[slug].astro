@@ -46,7 +46,12 @@ const blocks = [
       <div class="stack" data-reveal data-delay="0.15">
         {d.stack.map((s) => <span class="chip">{s}</span>)}
       </div>
-      {d.repo && <a class="btn primary repo" href={d.repo} target="_blank" rel="noopener" data-reveal data-delay="0.2">View the code on GitHub ↗</a>}
+      {(d.repo || d.website) && (
+        <div class="links-row" data-reveal data-delay="0.2">
+          {d.website && <a class="btn primary" href={d.website} target="_blank" rel="noopener">Visit the website ↗</a>}
+          {d.repo && <a class={`btn ${d.website ? 'ghost' : 'primary'}`} href={d.repo} target="_blank" rel="noopener">View the code on GitHub ↗</a>}
+        </div>
+      )}
     </header>
 
     {d.pipeline.length > 0 && (
@@ -239,7 +244,7 @@ const blocks = [
   .res-l { font-size: 13.5px; color: var(--muted); }
   .nb-section { margin-top: 56px; }
   .nb-stack { display: grid; gap: 18px; }
-  .repo { margin-top: 22px; }
+  .links-row { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
   .nb-section .panel-head { margin-bottom: 14px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { font: 14px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: all 0.2s; }
