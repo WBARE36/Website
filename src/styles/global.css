@@ -14,11 +14,16 @@
   --teal: #5fb3a8;
   --coral: #e07a5f;
 
-  --text: #e9eef3;
-  --muted: #a9b6c3;
-  --line: rgba(220, 228, 236, 0.12);
-  --card: rgba(113, 134, 155, 0.1);
-  --card-hover: rgba(113, 134, 155, 0.18);
+  /* Page colour: the calculator blue */
+  --bg: #6b8096;
+  --bg-deep: #5f7389;
+  --gold-text: #ffe3a1;
+
+  --text: #ffffff;
+  --muted: #eef2f6;
+  --line: rgba(255, 255, 255, 0.18);
+  --card: rgba(30, 39, 51, 0.2);
+  --card-hover: rgba(30, 39, 51, 0.3);
 
   --font-head: 'Space Grotesk Variable', system-ui, sans-serif;
   --font-body: 'Inter Variable', system-ui, sans-serif;
@@ -32,7 +37,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--night);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 17px;
@@ -46,8 +51,8 @@ p { margin: 0; }
 code {
   font-family: var(--font-mono);
   font-size: 0.86em;
-  background: rgba(212, 169, 79, 0.12);
-  color: #f0d79e;
+  background: rgba(30, 39, 51, 0.3);
+  color: var(--gold-text);
   padding: 0.1em 0.4em;
   border-radius: 6px;
 }
@@ -60,9 +65,9 @@ strong { color: #fff; font-weight: 600; }
 .bg {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(60vmax 60vmax at 10% -10%, rgba(113, 134, 155, 0.35), transparent 60%),
-    radial-gradient(50vmax 50vmax at 110% 20%, rgba(62, 79, 98, 0.55), transparent 60%),
-    var(--night);
+    radial-gradient(60vmax 60vmax at 10% -10%, rgba(255, 255, 255, 0.14), transparent 60%),
+    radial-gradient(50vmax 50vmax at 110% 30%, rgba(62, 79, 98, 0.35), transparent 60%),
+    var(--bg);
 }
 .bg::before {
   content: ''; position: absolute; inset: 0;
@@ -71,15 +76,15 @@ strong { color: #fff; font-weight: 600; }
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
-  opacity: 0.5;
+  opacity: 0.35;
 }
 .blob {
   position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.45;
   animation: drift 22s ease-in-out infinite alternate;
 }
-.blob.b1 { width: 36vmax; height: 36vmax; left: -8vmax; top: 30vh; background: var(--slate); }
-.blob.b2 { width: 22vmax; height: 22vmax; right: -4vmax; top: 8vh; background: var(--gold); opacity: 0.16; animation-duration: 28s; }
-.blob.b3 { width: 26vmax; height: 26vmax; right: 20vmax; bottom: -12vmax; background: var(--teal); opacity: 0.12; animation-duration: 34s; }
+.blob.b1 { width: 36vmax; height: 36vmax; left: -8vmax; top: 30vh; background: #8fa3b7; opacity: 0.35; }
+.blob.b2 { width: 22vmax; height: 22vmax; right: -4vmax; top: 8vh; background: var(--gold); opacity: 0.14; animation-duration: 28s; }
+.blob.b3 { width: 26vmax; height: 26vmax; right: 20vmax; bottom: -12vmax; background: var(--slate-deep); opacity: 0.3; animation-duration: 34s; }
 @keyframes drift {
   0% { transform: translate(0, 0) scale(1); }
   100% { transform: translate(6vmax, -4vmax) scale(1.15); }
@@ -89,7 +94,7 @@ strong { color: #fff; font-weight: 600; }
 .glow {
   position: fixed; width: 420px; height: 420px; border-radius: 50%;
   pointer-events: none; z-index: -1;
-  background: radial-gradient(circle, rgba(212, 169, 79, 0.12), transparent 65%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 65%);
   transform: translate(-50%, -50%); left: -500px; top: -500px;
   transition: opacity 0.3s;
 }
@@ -108,12 +113,13 @@ strong { color: #fff; font-weight: 600; }
 .chip {
   display: inline-block; padding: 5px 12px; border-radius: 999px;
   font-size: 13px; color: var(--mist);
-  border: 1px solid var(--line); background: rgba(30, 39, 51, 0.6);
+  border: 1px solid var(--line); background: rgba(30, 39, 51, 0.22);
 }
 
 .eyebrow {
-  font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--gold);
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--night); background: var(--gold-text);
 }
 .section { padding: 120px 0; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 48px; flex-wrap: wrap; }

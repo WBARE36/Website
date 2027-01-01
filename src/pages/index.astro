@@ -109,7 +109,7 @@ const links = [
   .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
   .word { display: inline-block; }
   .accent {
-    background: linear-gradient(100deg, var(--mist) 0%, var(--slate) 35%, var(--gold) 70%, var(--mist) 100%);
+    background: linear-gradient(100deg, #ffffff 0%, var(--gold-text) 35%, #ffffff 60%, var(--mist) 100%);
     background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: shine 8s linear infinite;
   }
@@ -118,7 +118,7 @@ const links = [
   .hero-cta { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
   .hero-flow {
     margin-top: 64px; padding: 22px; border-radius: var(--radius);
-    background: rgba(24, 32, 42, 0.55); border: 1px solid var(--line); backdrop-filter: blur(6px);
+    background: rgba(30, 39, 51, 0.2); border: 1px solid var(--line); backdrop-filter: blur(6px);
     width: fit-content; max-width: 100%;
   }
   .scroll-cue { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); width: 26px; height: 42px; border: 1.5px solid var(--muted); border-radius: 14px; }
@@ -136,7 +136,7 @@ const links = [
     transition: all 0.25s;
   }
   .filter:hover { color: #fff; }
-  .filter.active { background: var(--mist); color: var(--night); border-color: var(--mist); }
+  .filter.active { background: var(--night); color: #fff; border-color: var(--night); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .grid :global(.card.hidden) { display: none; }
 
@@ -148,15 +148,14 @@ const links = [
   .tool {
     padding: 14px 22px; border-radius: 14px; white-space: nowrap;
     font-family: var(--font-head); font-size: 17px; font-weight: 500;
-    background: rgba(113, 134, 155, 0.1); border: 1px solid var(--line);
+    background: rgba(30, 39, 51, 0.2); border: 1px solid var(--line);
   }
-  .tool:nth-child(3n) { border-color: rgba(212, 169, 79, 0.35); }
-  .tool:nth-child(5n) { border-color: rgba(95, 179, 168, 0.35); }
+  .tool:nth-child(3n) { border-color: rgba(255, 227, 161, 0.55); }
   @keyframes slide { to { transform: translateX(-50%); } }
 
   .contact {
     text-align: center; padding: 80px 32px; border-radius: 28px;
-    background: radial-gradient(600px circle at 50% 0%, rgba(212, 169, 79, 0.14), transparent 60%), linear-gradient(160deg, rgba(113, 134, 155, 0.22), rgba(30, 39, 51, 0.6));
+    background: radial-gradient(600px circle at 50% 0%, rgba(255, 255, 255, 0.14), transparent 60%), linear-gradient(160deg, rgba(62, 79, 98, 0.35), rgba(30, 39, 51, 0.45));
     border: 1px solid var(--line);
   }
   .contact h2 { font-size: clamp(32px, 5vw, 54px); max-width: 780px; margin: 14px auto 16px; }

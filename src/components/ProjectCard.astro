@@ -29,20 +29,20 @@ const num = String(d.order).padStart(2, '0');
   .card {
     position: relative; display: flex; flex-direction: column; gap: 14px;
     padding: 28px; border-radius: var(--radius);
-    background: linear-gradient(160deg, rgba(113, 134, 155, 0.16), rgba(30, 39, 51, 0.5));
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(30, 39, 51, 0.28));
     border: 1px solid var(--line); overflow: hidden;
     transition: border-color 0.35s, transform 0.35s;
     transform-style: preserve-3d;
   }
   .card::before {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 169, 79, 0.16), transparent 45%);
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 45%);
     opacity: 0; transition: opacity 0.35s;
   }
-  .card:hover { border-color: rgba(212, 169, 79, 0.45); }
+  .card:hover { border-color: rgba(255, 227, 161, 0.7); }
   .card:hover::before { opacity: 1; }
   .top { display: flex; justify-content: space-between; align-items: center; }
-  .num { font-family: var(--font-mono); font-size: 13px; color: var(--gold); letter-spacing: 0.1em; }
+  .num { font-family: var(--font-mono); font-size: 13px; color: var(--gold-text); letter-spacing: 0.1em; }
   .arrow {
     display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
     border: 1px solid var(--line); transition: background 0.3s, transform 0.3s, border-color 0.3s;
@@ -53,13 +53,13 @@ const num = String(d.order).padStart(2, '0');
   .tagline { color: var(--muted); font-size: 15.5px; flex: 1; }
   .mini-flow { display: flex; align-items: center; gap: 0; margin: 6px 0 2px; }
   .m-node {
-    width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid var(--slate);
-    background: rgba(113, 134, 155, 0.25);
+    width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, 0.5);
+    background: rgba(30, 39, 51, 0.3);
     animation: lit 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.35s);
   }
   .m-wire { width: 22px; height: 1.5px; background: var(--line); }
   @keyframes lit {
-    0%, 60%, 100% { border-color: var(--slate); background: rgba(113, 134, 155, 0.25); }
+    0%, 60%, 100% { border-color: rgba(255, 255, 255, 0.5); background: rgba(30, 39, 51, 0.3); }
     15% { border-color: var(--gold); background: rgba(212, 169, 79, 0.6); }
   }
   .stack { display: flex; flex-wrap: wrap; gap: 8px; }

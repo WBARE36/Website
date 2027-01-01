@@ -138,15 +138,15 @@ const blocks = [
   .back:hover { color: #fff; }
   .back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
   .meta { display: flex; gap: 14px; align-items: center; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
-  .num { color: var(--gold); }
+  .num { color: var(--gold-text); }
   .cat { color: var(--muted); }
   h1 { font-size: clamp(42px, 7vw, 88px); margin: 18px 0 22px; max-width: 14ch; }
   .tagline { font-size: clamp(18px, 2.2vw, 23px); color: var(--muted); max-width: 720px; }
   .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 
-  .panel { padding: 28px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(24, 32, 42, 0.6); backdrop-filter: blur(6px); }
+  .panel { padding: 28px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(30, 39, 51, 0.22); backdrop-filter: blur(6px); }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-  .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--teal); text-transform: uppercase; letter-spacing: 0.1em; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: #bff0e8; text-transform: uppercase; letter-spacing: 0.1em; }
   .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 var(--teal); animation: beat 1.6s infinite; }
   @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(95, 179, 168, 0.6); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
@@ -154,21 +154,19 @@ const blocks = [
   .lead { font-size: clamp(21px, 2.6vw, 28px); line-height: 1.5; color: #fff; font-family: var(--font-head); font-weight: 400; margin-bottom: 80px; }
   .block { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding: 44px 0; border-top: 1px solid var(--line); }
   .block-label { display: flex; flex-direction: column; gap: 10px; }
-  .idx { font-family: var(--font-mono); font-size: 13px; color: var(--gold); }
+  .idx { font-family: var(--font-mono); font-size: 13px; color: var(--gold-text); }
   .block-label h2 { font-size: 26px; }
   .block ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-  .block li { position: relative; padding-left: 28px; color: #d3dbe3; }
-  .block li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 12px; height: 2px; background: var(--slate); }
-  .b-impact li::before { background: var(--gold); }
-  .b-why li::before { background: var(--coral); }
-  .b-how li::before { background: var(--teal); }
+  .block li { position: relative; padding-left: 28px; color: #fff; }
+  .block li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 12px; height: 2px; background: #fff; }
+  .b-impact li::before { background: var(--gold-text); }
 
   .code-panel { margin-top: 40px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { font: 500 13px var(--font-body); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: all 0.2s; }
   .tab:hover { color: #fff; }
-  .tab.active { background: var(--gold); color: var(--night); border-color: var(--gold); }
-  .code { display: none; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #141b24; }
+  .tab.active { background: var(--night); color: #fff; border-color: var(--night); }
+  .code { display: none; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #1e2733; }
   .code.active { display: block; animation: fade 0.4s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
   .code-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
@@ -179,7 +177,7 @@ const blocks = [
   .dots i:last-child { background: var(--teal); }
   .lang { flex: 1; }
   .copy { font: 12px var(--font-mono); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
-  .copy:hover { color: #fff; border-color: var(--gold); }
+  .copy:hover { color: #fff; border-color: var(--gold-text); }
   pre { margin: 0; padding: 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.7; }
   pre code { background: none; color: #d6e2ee; padding: 0; font-size: inherit; }
 
@@ -194,13 +192,13 @@ const blocks = [
   .evidence { margin-top: 56px; }
   .evidence ul { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .evidence li { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14px; }
-  .evidence svg { width: 15px; height: 15px; fill: none; stroke: var(--teal); stroke-width: 2.4; }
+  .evidence svg { width: 15px; height: 15px; fill: none; stroke: var(--gold-text); stroke-width: 2.4; }
 
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 100px 0 80px; }
   .pg { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); transition: border-color 0.3s, transform 0.3s; }
-  .pg:hover { border-color: rgba(212, 169, 79, 0.5); transform: translateY(-3px); }
+  .pg:hover { border-color: rgba(255, 227, 161, 0.7); transform: translateY(-3px); }
   .next { text-align: right; }
-  .pg-label { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); }
+  .pg-label { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold-text); }
   .pg-title { font-family: var(--font-head); font-size: 20px; font-weight: 600; }
 
   @media (max-width: 760px) {

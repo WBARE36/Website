@@ -19,12 +19,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <style>
   .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background 0.3s, border-color 0.3s; border-bottom: 1px solid transparent; }
-  .nav:global(.scrolled) { background: rgba(24, 32, 42, 0.78); backdrop-filter: blur(14px); border-color: var(--line); }
+  .nav:global(.scrolled) { background: rgba(95, 115, 137, 0.88); backdrop-filter: blur(14px); border-color: var(--line); }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
   .logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 600; }
   .mark {
     display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--slate), var(--slate-deep));
+    background: linear-gradient(135deg, var(--slate-deep), var(--night));
     border: 1px solid rgba(212, 169, 79, 0.45); color: #fff; font-size: 15px;
   }
   .links { display: flex; align-items: center; gap: 28px; font-size: 15px; color: var(--muted); }
