@@ -141,12 +141,6 @@ const blocks = [
       <p class="lb-cap"></p>
     </div>
 
-    {d.evidence.length > 0 && (
-      <section class="wrap evidence" data-reveal>
-        <span class="kicker">Proof of work</span>
-        <ul>{d.evidence.map((e) => <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg>{e}</li>)}</ul>
-      </section>
-    )}
 
     <nav class="wrap pager">
       {prev ? (
@@ -231,10 +225,6 @@ const blocks = [
   .lb-cap { color: #ddd; font-style: italic; margin-top: 14px; font-size: 16px; text-align: center; }
   .lb-close { position: absolute; top: 18px; right: 24px; font-size: 40px; line-height: 1; color: #fff; background: none; border: 0; cursor: pointer; }
 
-  .evidence { margin-top: 56px; }
-  .evidence ul { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .evidence li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--white); font-size: 15px; color: var(--ink-2); }
-  .evidence svg { width: 15px; height: 15px; fill: none; stroke: var(--accent); stroke-width: 2.2; }
 
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 100px 0 80px; }
   .pg { display: flex; flex-direction: column; gap: 4px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--white); transition: transform 0.3s, box-shadow 0.3s; }
