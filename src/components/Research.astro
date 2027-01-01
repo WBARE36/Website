@@ -16,7 +16,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
           </div>
         </div>
         <p class="lede" data-reveal>
-          Alongside the automation work, I research how AI can plan, predict and build. My focus is agentic AI, large language models for construction automation, construction robotics and project risk management.
+          I research how AI can plan, predict and build. My focus is agentic AI, large language models for construction automation, construction robotics and project risk management.
         </p>
         <a href={scholar.url} target="_blank" rel="noopener" class="btn" data-reveal>View on Google Scholar ↗</a>
       </div>
@@ -63,6 +63,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
       </figure>
     </div>
 
+    <h3 class="sub-head" data-reveal>Research Interests</h3>
     <ul class="interests">
       {scholar.interests.map((it, i) => (
         <li class="interest" data-reveal data-delay={i * 0.07}>
@@ -152,6 +153,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes blinkd { 50% { opacity: 0.2; } }
 
+  .sub-head { font-size: clamp(28px, 3.4vw, 38px); margin: 0 0 22px; }
   .interests { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
   .interest { padding: 24px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--white); transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; }
   .interest:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -26px rgba(25, 27, 32, 0.35); border-color: #d3d7dd; }
