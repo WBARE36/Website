@@ -62,6 +62,18 @@ art += ' ' + rect(hookX - 12, top, 24, 7);
 const rope = hand(hookX, top + 7, hookX, 150, 0.5);
 const load = `M${hookX - 4} 150 q4 8 8 0 ` + ' ' + hand(hookX, 156, hookX - 40, 172, 0.4) + ' ' + hand(hookX, 156, hookX + 40, 172, 0.4) + ' ' + rect(hookX - 50, 172, 100, 9);
 
+// ----- two people on site, drawn in the same hand: hard hat and tablet
+function worker(x: number) {
+  const hy = gy - 64, r = 9;
+  let d = `M${x - r} ${hy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  d += ` M${x - 11} ${hy - 3} Q${x} ${hy - 19} ${x + 11} ${hy - 3} M${x - 14} ${hy - 2} L${x + 14} ${hy - 2}`;
+  d += ' ' + hand(x, hy + r, x, gy - 26, 0.4) + ' ' + hand(x, gy - 26, x - 10, gy, 0.3) + ' ' + hand(x, gy - 26, x + 10, gy, 0.3);
+  d += ' ' + hand(x, hy + 17, x - 13, gy - 34, 0.3) + ' ' + hand(x, hy + 17, x + 12, gy - 42, 0.3) + ' ' + rect(x + 10, gy - 50, 12, 15);
+  return d;
+}
+const people = [{ x: 840 }, { x: 215 }];
+art += ' ' + people.map((p) => worker(p.x)).join(' ');
+
 const tasks = ['Drawings', 'RFIs', 'Schedule', 'Cost', 'Procurement', 'Safety', 'Site photos', 'Reports', 'Approvals'];
 const hub = { x: 630, y: 280 };
 // After: an orderly arc of tasks around the agent hub
@@ -72,13 +84,14 @@ const after = tasks.map((_, i) => {
 // Before: scattered and out of reach
 const before = [[150, 200], [420, 150], [880, 180], [200, 340], [700, 370], [900, 300], [530, 230], [110, 270], [820, 235]].map(([x, y]) => ({ x, y }));
 const tangles = [[0, 4, 90, -120], [1, 5, -80, 140], [2, 7, 60, 160], [3, 6, -120, -60], [4, 8, 140, 30], [5, 0, -60, -160], [6, 2, 40, 120], [7, 1, 100, 90], [8, 3, -150, 40]];
-const data = JSON.stringify({ before, after, hub, tangles });
+const data = JSON.stringify({ before, after, hub, tangles, people: people.map((p) => ({ x: p.x, y: gy - 64 })) });
 ---
 <figure class="ba" data-ba data-ba-data={data}>
   <div class="ba-top">
     <div class="ba-toggle" role="tablist" aria-label="Before and after">
       <button type="button" role="tab" class="on" data-ba-state="0" aria-selected="true">Before</button>
       <button type="button" role="tab" data-ba-state="1" aria-selected="false">With AI agents</button>
+      <button type="button" role="tab" data-ba-state="2" aria-selected="false"><span class="lg">The future of construction</span><span class="sh">Future</span></button>
       <i class="ba-pill" aria-hidden="true"></i>
     </div>
     <p class="ba-cap" data-ba-cap aria-live="polite">Every task waits on a person: emails, spreadsheets and phone calls.</p>
@@ -91,6 +104,13 @@ const data = JSON.stringify({ before, after, hub, tangles });
       <g data-ba-tangles>{tangles.map(() => <path class="tangle" d="" />)}</g>
       <g data-ba-spokes>{tasks.map(() => <path class="spoke" d="" />)}</g>
       <g data-ba-packets>{tasks.map(() => <circle class="packet" r="4" cx="-20" cy="-20" />)}</g>
+      <g data-ba-people>{people.map((p) => (
+        <g class="review">
+          <path class="review-link" d="" />
+          <circle class="review-packet" r="4" cx="-20" cy="-20" />
+          <g class="check" transform={`translate(${p.x} ${gy - 100})`}><circle r="11" /><path d="M-5 0 l3.5 3.5 l6.5 -7" /></g>
+        </g>
+      ))}</g>
       <g class="hub" data-ba-hub transform={`translate(${hub.x} ${hub.y})`}>
         <circle class="hub-ring" r="34" />
         <circle class="hub-core" r="20" />
@@ -105,6 +125,11 @@ const data = JSON.stringify({ before, after, hub, tangles });
         ))}
       </g>
     </svg>
+    <div class="stage3d light-island" data-site3d aria-label="A 3D construction site where AI agents coordinate a crane lift"><span class="loading" aria-hidden="true"></span></div>
+  </div>
+  <div class="hud light-island" aria-hidden="true">
+    <p class="hud-t"><span class="dot"></span>Agent room · live</p>
+    <ul class="alog" data-hud="log"></ul>
   </div>
 </figure>
 
@@ -116,27 +141,32 @@ const data = JSON.stringify({ before, after, hub, tangles });
     const spokes = [...root.querySelectorAll<SVGPathElement>('.spoke')];
     const packets = [...root.querySelectorAll<SVGCircleElement>('.packet')];
     const hub = root.querySelector<SVGGElement>('[data-ba-hub]')!;
+    const reviews = [...root.querySelectorAll<SVGGElement>('.review')];
     const load = root.querySelector<SVGGElement>('[data-ba-load]')!;
     const cap = root.querySelector<HTMLElement>('[data-ba-cap]')!;
     const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-ba-state]')];
-    const caps = ['Every task waits on a person: emails, spreadsheets and phone calls.', 'Agents read, route and report the routine work. People keep the decisions.'];
+    const caps = ['Every task waits on a person: emails, spreadsheets and phone calls.', 'Agents read, route and report the routine work. People keep the decisions.', 'Drones, robots, the crane and the site team share one conversation and hand work to each other.'];
+    let state = 0;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let target = 0, t = 0, auto = true, last = performance.now(), since = 0, visible = false, raf = 0;
     const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
+    const pill = root.querySelector<HTMLElement>('.ba-pill')!;
+    const place = () => { const b = btns[state]; pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft - 3}px)`; };
     const set = (s: number, byUser = false) => {
-      target = s; since = 0; if (byUser) auto = false;
+      state = s; target = s === 0 ? 0 : 1; since = 0; if (byUser) auto = false;
       btns.forEach((b, i) => { b.classList.toggle('on', i === s); b.setAttribute('aria-selected', String(i === s)); });
-      root.classList.toggle('after', s === 1);
+      root.classList.toggle('after', s >= 1);
+      root.classList.toggle('s2', s === 2);
       cap.textContent = caps[s];
+      place();
     };
     btns.forEach((b, i) => b.addEventListener('click', () => set(i, true)));
-    const size = () => { root.style.setProperty('--w', btns[0].offsetWidth + 'px'); root.style.setProperty('--x', btns[0].offsetWidth + 'px'); root.style.setProperty('--w2', btns[1].offsetWidth + 'px'); };
-    size(); window.addEventListener('resize', size);
+    place(); window.addEventListener('resize', place);
 
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now; since += dt;
-      if (auto && !reduce && since > (target ? 6.5 : 4.5)) set(target ? 0 : 1);
+      if (auto && !reduce && since > [4.5, 6.5, 16][state]) set((state + 1) % 3);
       t += (target - t) * Math.min(1, dt * 2.2);
       if (reduce) t = target;
       const e = ease(Math.max(0, Math.min(1, t)));
@@ -163,6 +193,17 @@ const data = JSON.stringify({ before, after, hub, tangles });
         packets[i].setAttribute('cy', (d.hub.y + (pos[i].y - d.hub.y) * f).toFixed(1));
         packets[i].style.opacity = String(e * Math.sin(Math.PI * k));
       });
+      reviews.forEach((rv, i) => {
+        const p = d.people[i];
+        const lk = rv.querySelector<SVGPathElement>('.review-link')!, pk = rv.querySelector<SVGCircleElement>('.review-packet')!, ck = rv.querySelector<SVGGElement>('.check')!;
+        lk.setAttribute('d', `M${d.hub.x} ${d.hub.y} Q${(d.hub.x + p.x) / 2} ${Math.min(d.hub.y, p.y) - 60} ${p.x} ${p.y - 16}`);
+        lk.style.opacity = String(e * 0.9);
+        const k = (time * 0.35 + i * 0.5) % 1;
+        const cx = (1 - k) * (1 - k) * d.hub.x + 2 * (1 - k) * k * ((d.hub.x + p.x) / 2) + k * k * p.x;
+        const cy = (1 - k) * (1 - k) * d.hub.y + 2 * (1 - k) * k * (Math.min(d.hub.y, p.y) - 60) + k * k * (p.y - 16);
+        pk.setAttribute('cx', cx.toFixed(1)); pk.setAttribute('cy', cy.toFixed(1)); pk.style.opacity = String(e * Math.sin(Math.PI * k));
+        ck.style.opacity = String(Math.max(0, e * 1.4 - 0.4));
+      });
       hub.style.opacity = String(e);
       hub.setAttribute('transform', `translate(${d.hub.x} ${d.hub.y}) scale(${(0.6 + 0.4 * e).toFixed(3)})`);
       load.setAttribute('transform', `rotate(${(Math.sin(time * 0.9) * 1.2).toFixed(2)} 700 150)`);
@@ -177,15 +218,67 @@ const data = JSON.stringify({ before, after, hub, tangles });
 </script>
 
 <style>
-  .ba { margin: 0 auto; width: min(100%, calc((100svh - 140px) * 1000 / 480 * 0.86)); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; }
+  .ba { margin: 0 auto; width: min(100%, calc((100svh - 150px) * 16 / 9)); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; }
   .ba-top { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-  .ba-toggle { position: relative; display: inline-grid; grid-template-columns: auto auto; padding: 3px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
+  .ba-toggle { position: relative; display: inline-flex; flex-wrap: nowrap; padding: 3px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); }
   .ba-toggle button { position: relative; z-index: 1; border: 0; background: none; padding: 6px 14px; border-radius: 999px; font: 15px var(--font-body); color: var(--muted); cursor: pointer; transition: color 0.3s; }
   .ba-toggle button.on { color: #fff; }
-  .ba-pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: var(--w, 76px); border-radius: 999px; background: var(--block); transition: transform 0.45s cubic-bezier(.2,.8,.2,1), width 0.45s; }
-  .ba.after .ba-pill { background: var(--red); transform: translateX(var(--x, 76px)); width: var(--w2, 128px); }
+  .ba-pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 76px; border-radius: 999px; background: var(--block); transition: transform 0.45s cubic-bezier(.2,.8,.2,1), width 0.45s, background 0.3s; }
+  .ba.after .ba-pill { background: var(--red); }
+  .ba-toggle button { white-space: nowrap; }
+  .sh { display: none; }
   .ba-cap { margin: 0; font-size: 15.5px; font-style: italic; color: var(--ink-2); }
-  .ba-stage { position: relative; aspect-ratio: 1000 / 480; }
+  .ba-stage { position: relative; aspect-ratio: 1000 / 480; transition: aspect-ratio 0.5s; }
+  .ba.s2 .ba-stage { aspect-ratio: 16 / 9; }
+  .ba-stage > svg { transition: opacity 0.4s; }
+  .ba.s2 .ba-stage > svg { opacity: 0; pointer-events: none; }
+  .stage3d { position: absolute; inset: 0; display: none; background: linear-gradient(#cfe0f1, #e9e2d8); }
+  .ba.s2 .stage3d { display: block; }
+  .ba.s2 .hud { display: block; }
+
+  .loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 1.6s infinite; transition: opacity 0.6s; }
+  .stage3d.live .loading { opacity: 0; animation: none; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .stage3d :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; opacity: 0; transition: opacity 0.9s ease; }
+  .stage3d.live :global(canvas) { opacity: 1; }
+  .hud {
+    display: none;
+    padding: 12px 16px 14px; border-top: 1px solid var(--line); background: var(--surface);
+    font: 12.5px/1.4 var(--font-body); color: var(--ink); min-height: 96px;
+  }
+  .hud-t { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.08em; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--red); display: flex; align-items: center; gap: 6px; }
+  .hud .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4d5a; animation: ping 1.6s infinite; }
+  .alog { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .alog :global(li) { color: var(--muted); font-size: 12.5px; }
+  .alog :global(li.new) { color: var(--ink); animation: rise 0.4s ease; }
+  .alog :global(li i) { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .alog :global(li b) { font-weight: 600; margin-right: 3px; }
+  .stage3d :global(.agents) { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.8s; }
+  .stage3d.live :global(.agents) { opacity: 1; }
+  .stage3d :global(.links) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .stage3d :global(.link) { fill: none; stroke-width: 1.6; stroke-dasharray: 4 4; animation: dash 0.8s linear infinite; opacity: 0.9; }
+  .stage3d :global(.packet) { filter: drop-shadow(0 0 4px rgba(255,255,255,0.9)); }
+  .stage3d :global(.atag) { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: rgba(255,255,255,0.88); border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px 3px 5px; display: flex; align-items: center; gap: 4px; transition: opacity 0.3s; }
+  .stage3d :global(.atag i) { width: 7px; height: 7px; border-radius: 50%; }
+  .stage3d :global(.atag b) { font-weight: 500; color: var(--muted); }
+  .stage3d :global(.atag.talk) { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(202,34,48,0.18); }
+  .stage3d :global(.abubble) { position: absolute; left: 0; top: 0; max-width: 210px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(25,27,32,0.12); font: 12.5px/1.35 var(--font-body); color: var(--ink); opacity: 0; }
+  .stage3d :global(.abubble.show) { animation: pop 0.35s ease forwards; }
+  .stage3d :global(.abubble .who) { display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+  .stage3d :global(.abubble .who i) { width: 7px; height: 7px; border-radius: 50%; }
+  .stage3d :global(.abubble .say) { display: block; min-height: 1.35em; }
+  @keyframes dash { to { stroke-dashoffset: -8; } }
+  @keyframes pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+  @media (max-width: 600px) {
+    .hud { min-height: 0; }
+    .alog :global(li:not(.new)) { display: none; }
+    .stage3d :global(.atag b) { display: none; }
+    .stage3d :global(.atag:not(.talk)) { opacity: 0 !important; }
+    .stage3d :global(.abubble) { max-width: 170px; font-size: 11.5px; }
+  }
+  @keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(255,77,90,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,90,0); } }
+
   .ba-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   .ink { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -196,6 +289,11 @@ const data = JSON.stringify({ before, after, hub, tangles });
   .tangle { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 6; }
   .spoke { fill: none; stroke: var(--red); stroke-width: 1.8; opacity: 0; }
   .packet { fill: var(--red); }
+  .review-link { fill: none; stroke: var(--red); stroke-width: 1.6; stroke-dasharray: 3 5; opacity: 0; }
+  .review-packet { fill: var(--red); opacity: 0; }
+  .check { opacity: 0; }
+  .check circle { fill: var(--surface); stroke: var(--red); stroke-width: 2; }
+  .check path { fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .hub { opacity: 0; }
   .hub-ring { fill: none; stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 4 5; animation: spin 14s linear infinite; transform-origin: center; }
   .hub-core { fill: var(--red); }
@@ -206,6 +304,10 @@ const data = JSON.stringify({ before, after, hub, tangles });
   .lbl { font: 16px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
   @media (max-width: 640px) {
     .ba-top { padding: 12px; }
+    .ba.s2 .ba-stage { aspect-ratio: 4 / 3; }
+    .ba-toggle button { padding: 6px 10px; font-size: 13.5px; }
+    .lg { display: none; }
+    .sh { display: inline; }
     .ba-cap { font-size: 14px; }
     .lbl { font-size: 25px; stroke-width: 7px; }
     .dot { r: 14px; }

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-type Id = 'planner' | 'logistics' | 'safety' | 'inspector' | 'crane';
+type Id = 'planner' | 'logistics' | 'safety' | 'inspector' | 'crane' | 'engineer' | 'supervisor';
 type Line = { from: Id; to: Id; text: string | ((live: Live) => string) };
 export type Live = { radius: number; wind: number; hook: number };
 
@@ -14,6 +14,8 @@ const META: Record<Id, { role: string; model: string; eye: number; css: string }
   safety:    { role: 'Safety',    model: 'Gemini',   eye: 0x3fd1ff, css: '#1c8fbf' },
   inspector: { role: 'Inspector', model: 'Llama',    eye: 0x7dff9a, css: '#1f9d4c' },
   crane:     { role: 'Crane',     model: 'Mistral',  eye: 0xffffff, css: '#191b20' },
+  engineer:  { role: 'Site engineer', model: '', eye: 0, css: '#0f766e' },
+  supervisor: { role: 'Supervisor', model: '', eye: 0, css: '#6d28d9' },
 };
 
 const SCRIPT: Line[] = [
@@ -22,10 +24,12 @@ const SCRIPT: Line[] = [
   { from: 'safety', to: 'crane', text: (l) => `Wind is ${l.wind.toFixed(0)} km/h. You are clear to lift.` },
   { from: 'crane', to: 'safety', text: (l) => `Copy. 4.8 t at ${l.radius.toFixed(1)} m radius, inside the load chart.` },
   { from: 'inspector', to: 'planner', text: 'Level 6 rebar scanned. Column C3 is two bars short.' },
-  { from: 'planner', to: 'logistics', text: 'Order two 16 mm bars and hold the pour until Friday.' },
+  { from: 'planner', to: 'engineer', text: 'C3 needs two more bars. Shall we hold the pour until Friday?' },
+  { from: 'engineer', to: 'planner', text: 'Approved. Order the bars and send me the updated plan.' },
+  { from: 'planner', to: 'logistics', text: 'Order two 16 mm bars for column C3.' },
   { from: 'logistics', to: 'planner', text: 'Ordered. The supplier confirms delivery at 08:00.' },
-  { from: 'safety', to: 'inspector', text: 'Edge rail looks open on the east side of level 5.' },
-  { from: 'inspector', to: 'safety', text: 'Confirmed from the air. Site team alerted on Slack.' },
+  { from: 'safety', to: 'supervisor', text: 'Edge rail looks open on the east side of level 5.' },
+  { from: 'supervisor', to: 'safety', text: 'Checking it now. Nobody works there until I sign it off.' },
   { from: 'planner', to: 'crane', text: 'After this lift, take the formwork panels to level 6.' },
   { from: 'crane', to: 'planner', text: (l) => `Queued. Hook is at ${l.hook.toFixed(0)} m, landing in 40 s.` },
 ];
@@ -107,13 +111,46 @@ function drone(eye: number, shell: number) {
   return { g, eyeMat, rotors, face: fx, top: 1.2 };
 }
 
+// a site person: hard hat, hi-vis vest, tablet
+function person(vestColor: number, hatColor: number) {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: 0xc08a64, roughness: 0.7 });
+  const pants = new THREE.MeshStandardMaterial({ color: 0x2f3542, roughness: 0.8 });
+  const shirt = new THREE.MeshStandardMaterial({ color: 0x3d4a5c, roughness: 0.8 });
+  const vest = new THREE.MeshStandardMaterial({ color: vestColor, roughness: 0.55, emissive: vestColor, emissiveIntensity: 0.15 });
+  const stripe = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 0.6, roughness: 0.25 });
+  const hat = new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.35 });
+  const legL = new THREE.Group(); legL.position.set(-0.16, 0.9, 0); g.add(legL);
+  const legR = new THREE.Group(); legR.position.set(0.16, 0.9, 0); g.add(legR);
+  mesh(rbox(0.24, 0.9, 0.26, 0.08), pants, [0, -0.45, 0], legL); mesh(rbox(0.26, 0.14, 0.36, 0.05), dark, [0, -0.86, 0.05], legL);
+  mesh(rbox(0.24, 0.9, 0.26, 0.08), pants, [0, -0.45, 0], legR); mesh(rbox(0.26, 0.14, 0.36, 0.05), dark, [0, -0.86, 0.05], legR);
+  mesh(rbox(0.62, 0.78, 0.34, 0.12), shirt, [0, 1.3, 0], g);
+  mesh(rbox(0.66, 0.6, 0.38, 0.12), vest, [0, 1.36, 0], g);
+  for (const y of [1.2, 1.44]) mesh(new THREE.BoxGeometry(0.68, 0.05, 0.4), stripe, [0, y, 0], g);
+  const armL = new THREE.Group(); armL.position.set(-0.4, 1.62, 0); g.add(armL);
+  const armR = new THREE.Group(); armR.position.set(0.4, 1.62, 0); g.add(armR);
+  mesh(rbox(0.17, 0.72, 0.18, 0.07), shirt, [0, -0.34, 0], armL); mesh(new THREE.SphereGeometry(0.09, 10, 8), skin, [0, -0.74, 0], armL);
+  mesh(rbox(0.17, 0.72, 0.18, 0.07), shirt, [0, -0.34, 0], armR); mesh(new THREE.SphereGeometry(0.09, 10, 8), skin, [0, -0.74, 0], armR);
+  const tablet = mesh(rbox(0.36, 0.26, 0.03, 0.02), dark, [0, -0.78, 0.12], armR); tablet.rotation.x = -0.6;
+  const screen = mesh(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshStandardMaterial({ color: 0x9fd3ff, emissive: 0x3a7bd5, emissiveIntensity: 0.6 }), [0, -0.78, 0.14], armR); screen.rotation.x = -0.6; screen.castShadow = false;
+  const head = new THREE.Group(); head.position.y = 1.98; g.add(head);
+  mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.14, 10), skin, [0, -0.2, 0], head);
+  mesh(new THREE.SphereGeometry(0.23, 18, 14), skin, [0, 0, 0], head).scale.set(0.95, 1.08, 1);
+  mesh(new THREE.SphereGeometry(0.27, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hat, [0, 0.08, 0], head).scale.set(1, 0.85, 1.05);
+  mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 24), hat, [0, 0.08, 0.05], head);
+  g.scale.setScalar(2.45);
+  return { g, head, armL, armR, legL, legR, top: 2.5 * 2.45 };
+}
+
 export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: THREE.Object3D, log: HTMLElement | null) {
   // ---------- 3D agents ----------
   const planner = robot(0xff8a8a, 0xc8323a);
   const logistics = robot(0xffb020, 0xf1efe9);
   const safety = drone(0x7fe3ff, 0x2a2d33);
   const inspector = drone(0x7dff9a, 0xf1efe9);
-  scene.add(planner.g, logistics.g, safety.g, inspector.g);
+  const engineer = person(0xff8a00, 0xffffff);
+  const supervisor = person(0xd7f000, 0xf2b632);
+  scene.add(planner.g, logistics.g, safety.g, inspector.g, engineer.g, supervisor.g);
 
   // crane agent: a glowing beacon on the cab
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), glow(0xff4d5a));
@@ -122,10 +159,15 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
   const walk = {
     planner: [new THREE.Vector3(12, 0.3, 17), new THREE.Vector3(4, 0.3, 14), new THREE.Vector3(-6, 0.3, 14), new THREE.Vector3(6, 0.3, 18)],
     logistics: [new THREE.Vector3(-21, 0.3, 21), new THREE.Vector3(-16, 0.3, 4), new THREE.Vector3(-18, 0.3, 14)],
+    engineer: [new THREE.Vector3(17, 0.3, 21), new THREE.Vector3(19, 0.3, 19.5)],
+    supervisor: [new THREE.Vector3(-9, 0.3, 23), new THREE.Vector3(-2, 0.3, 24), new THREE.Vector3(-6, 0.3, 21)],
   };
-  const walkers = [
-    { r: planner, path: walk.planner, i: 0, p: walk.planner[0].clone(), wait: 0, phase: 0 },
-    { r: logistics, path: walk.logistics, i: 0, p: walk.logistics[0].clone(), wait: 1.5, phase: 1.3 },
+  type Walker = { id: Id; r: any; path: THREE.Vector3[]; i: number; p: THREE.Vector3; wait: number; phase: number; speed: number; human?: boolean };
+  const walkers: Walker[] = [
+    { id: 'planner', r: planner, path: walk.planner, i: 0, p: walk.planner[0].clone(), wait: 0, phase: 0, speed: 2.2 },
+    { id: 'logistics', r: logistics, path: walk.logistics, i: 0, p: walk.logistics[0].clone(), wait: 1.5, phase: 1.3, speed: 2.2 },
+    { id: 'engineer', r: engineer, path: walk.engineer, i: 0, p: walk.engineer[0].clone(), wait: 3, phase: 0.7, speed: 1.1, human: true },
+    { id: 'supervisor', r: supervisor, path: walk.supervisor, i: 0, p: walk.supervisor[0].clone(), wait: 1, phase: 2.1, speed: 1.4, human: true },
   ];
 
   // ---------- HTML overlay ----------
@@ -137,7 +179,7 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
   const tags = {} as Record<Id, HTMLElement>;
   (Object.keys(META) as Id[]).forEach((id) => {
     const el = document.createElement('div'); el.className = 'atag';
-    el.innerHTML = `<i style="background:${META[id].css}"></i>${META[id].role}<b>${META[id].model}</b>`;
+    el.innerHTML = `<i style="background:${META[id].css}"></i>${META[id].role}${META[id].model ? `<b>${META[id].model}</b>` : ''}`;
     layer.append(el); tags[id] = el;
   });
   const bubble = document.createElement('div'); bubble.className = 'abubble'; layer.append(bubble);
@@ -149,6 +191,8 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
     safety: () => safety.g.position.clone().add(new THREE.Vector3(0, 2.2, 0)),
     inspector: () => inspector.g.position.clone().add(new THREE.Vector3(0, 2.2, 0)),
     crane: () => craneCab.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 2.6, 0)),
+    engineer: () => engineer.g.position.clone().add(new THREE.Vector3(0, engineer.top, 0)),
+    supervisor: () => supervisor.g.position.clone().add(new THREE.Vector3(0, supervisor.top, 0)),
   };
   const bodies: Partial<Record<Id, { eyeMat: THREE.MeshStandardMaterial; face: { eyeL: THREE.Mesh; eyeR: THREE.Mesh; mouth: THREE.Mesh } }>> = { planner, logistics, safety, inspector };
 
@@ -178,18 +222,25 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
     // walkers
     for (const w of walkers) {
       const target = w.path[(w.i + 1) % w.path.length];
-      const speaking = line >= 0 && (SCRIPT[line].from === idOf(w.r) || SCRIPT[line].to === idOf(w.r));
+      const speaking = line >= 0 && (SCRIPT[line].from === w.id || SCRIPT[line].to === w.id);
       if (w.wait > 0 || speaking) { w.wait -= dt; }
       else {
         const d = target.clone().sub(w.p); const len = d.length();
         if (len < 0.2) { w.i = (w.i + 1) % w.path.length; w.wait = 1.2 + Math.random() * 1.5; }
-        else { w.p.add(d.multiplyScalar(Math.min(1, (2.2 * dt) / len))); w.r.g.rotation.y = THREE.MathUtils.lerp(w.r.g.rotation.y, Math.atan2(target.x - w.p.x, target.z - w.p.z), 0.12); }
+        else { w.p.add(d.multiplyScalar(Math.min(1, (w.speed * dt) / len))); w.r.g.rotation.y = THREE.MathUtils.lerp(w.r.g.rotation.y, Math.atan2(target.x - w.p.x, target.z - w.p.z), 0.12); }
       }
       const moving = w.wait <= 0 && !speaking;
       const s = moving ? Math.sin(t * 9 + w.phase) : 0;
-      w.r.armL.rotation.x = moving ? s * 0.25 : 0;
-      w.r.armR.rotation.x = speaking ? -1.9 + Math.sin(t * 6) * 0.35 : (moving ? -s * 0.25 : 0);
-      w.r.armR.rotation.z = speaking ? 0.35 : 0;
+      if (w.human) {
+        const st = Math.sin(t * 6 + w.phase);
+        w.r.legL.rotation.x = moving ? st * 0.45 : 0; w.r.legR.rotation.x = moving ? -st * 0.45 : 0;
+        w.r.armL.rotation.x = moving ? -st * 0.35 : 0;
+        w.r.armR.rotation.x = speaking ? -1.1 : (moving ? st * 0.2 : -0.9); // tablet up while reviewing
+      } else {
+        w.r.armL.rotation.x = moving ? s * 0.25 : 0;
+        w.r.armR.rotation.x = speaking ? -1.9 + Math.sin(t * 6) * 0.35 : (moving ? -s * 0.25 : 0);
+        w.r.armR.rotation.z = speaking ? 0.35 : 0;
+      }
       w.r.g.position.set(w.p.x, w.p.y + (moving ? Math.abs(s) * 0.05 : 0), w.p.z);
       w.r.head.rotation.z = speaking ? Math.sin(t * 2.2) * 0.08 : Math.sin(t * 0.7 + w.phase) * 0.03;
       w.r.head.rotation.y = speaking ? Math.sin(t * 1.6) * 0.25 : 0;
@@ -239,6 +290,5 @@ export function createAgents(scene: THREE.Scene, host: HTMLElement, craneCab: TH
     packet.setAttribute('cx', String(px)); packet.setAttribute('cy', String(py));
   }
 
-  function idOf(r: unknown): Id { return r === planner ? 'planner' : 'logistics'; }
   return { update };
 }
