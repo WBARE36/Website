@@ -59,5 +59,4 @@ images:
 video: "https://drive.google.com/file/d/1gnCvYWsa4r3LI26Kv9eRFWdMXPUtUtCg/preview"
 docs:
   - { label: "Design document", href: "https://drive.google.com/file/d/1Rq7w-qBu3qWgjhmNANjS9ixWcBckSlOw/view" }
-evidence: ["System workflow diagram", "Exported workflow JSON", "4-page design document", "Demo video"]
 ---

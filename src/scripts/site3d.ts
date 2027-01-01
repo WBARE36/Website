@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { createAgents } from './agents';
 
-type Hud = { log?: HTMLElement | null; radius?: HTMLElement | null; slew?: HTMLElement | null; hook?: HTMLElement | null; wind?: HTMLElement | null; marker?: HTMLElement | null };
+type Hud = { log?: HTMLElement | null };
 
 const rand = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
 
@@ -358,8 +358,6 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last = performance.now();
   let t = 14, running = false, raf = 0, frames = 0;
-  const proj = new THREE.Vector3();
-  const loadWorld = new THREE.Vector3();
   let sway = 0, swayV = 0, lastSlew = 0;
 
   function frame() {
@@ -387,19 +385,6 @@ export function mountSite(host: HTMLElement, hud: Hud) {
     agents.update(t, reduce ? 0 : dt, camera, { radius, wind, hook: H - drop });
     renderer.render(scene, camera);
 
-    // live HUD
-    if (frames++ % 6 === 0) {
-      if (hud.radius) hud.radius.textContent = radius.toFixed(1) + ' m';
-      if (hud.slew) hud.slew.textContent = (((THREE.MathUtils.radToDeg(slewA) % 360) + 360) % 360).toFixed(0) + '°';
-      if (hud.hook) hud.hook.textContent = (H - drop).toFixed(1) + ' m';
-      if (hud.wind) hud.wind.textContent = (11 + 2 * Math.sin(t * 0.4) + Math.sin(t * 1.7)).toFixed(0) + ' km/h';
-    }
-    if (hud.marker) {
-      load.getWorldPosition(loadWorld); loadWorld.y += 0.3;
-      proj.copy(loadWorld).project(camera);
-      const x = (proj.x * 0.5 + 0.5) * host.clientWidth, y = (-proj.y * 0.5 + 0.5) * host.clientHeight;
-      hud.marker.style.transform = `translate(${x}px, ${y}px)`;
-    }
     if (running && !reduce) raf = requestAnimationFrame(frame);
   }
 

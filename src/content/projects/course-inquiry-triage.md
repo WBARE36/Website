@@ -78,5 +78,4 @@ images:
   - { src: "https://drive.google.com/thumbnail?id=1Q1A4QZoDWMewgTy6g60N9AoYtH7WB8uE&sz=w1600", alt: "Complaints and failures escalated to Slack" }
   - { src: "https://drive.google.com/thumbnail?id=1GjQPYitH51INruABTOMHx0X6SgjNul18&sz=w1600", alt: "Every run logged with tokens and cost" }
 video: "https://drive.google.com/file/d/11Co9PxObzKRZ9jGt1Q2EJsxa0y8SVWlb/preview"
-evidence: ["2 workflow JSON files", "README", "Test table (13 of 13 pass)", "Fixing note and cost estimate", "18 screenshots", "Test scripts", "Demo video"]
 ---

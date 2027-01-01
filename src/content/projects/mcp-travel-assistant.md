@@ -37,5 +37,4 @@ images:
   - { src: "https://drive.google.com/thumbnail?id=1wdY8KIQJVAtEYVrCHtbvQnNhOU26pDF0&sz=w1600", alt: "The MCP server with seven tools, and the chat agent that uses them" }
 docs:
   - { label: "Chat transcript (PDF)", href: "https://drive.google.com/file/d/1JNpHMgytI7nmxsi10rdm3dqy7RAziEXW/view" }
-evidence: ["Workflow diagram", "Exported workflow JSON", "Chat transcript", "Project explanation"]
 ---

@@ -17,11 +17,6 @@
   --red-deep: #a81b27;
   --red-soft: #fff0f1;
 
-  /* older names used across components */
-  --accent: var(--red);
-  --accent-deep: var(--red-deep);
-  --accent-soft: var(--red-soft);
-  --clay: var(--red);
 
   --font-head: 'Times New Roman', Times, Georgia, serif;
   --font-serif: 'Times New Roman', Times, Georgia, serif;
@@ -90,13 +85,13 @@ p { margin: 0; }
 code {
   font-family: var(--font-mono);
   font-size: 0.8em;
-  background: var(--accent-soft);
-  color: var(--accent-deep);
+  background: var(--red-soft);
+  color: var(--red-deep);
   padding: 0.12em 0.4em;
   border-radius: 5px;
 }
 strong { font-weight: 700; color: var(--ink); }
-::selection { background: var(--accent-soft); color: var(--accent-deep); }
+::selection { background: var(--red-soft); color: var(--red-deep); }
 
 .wrap { width: min(var(--wrap), 100% - clamp(32px, 7vw, 120px)); margin-inline: auto; }
 main, .footer { margin-left: var(--side); }

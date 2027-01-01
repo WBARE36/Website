@@ -23,5 +23,4 @@ code: []
 # Put screenshots in public/projects/<file-name>/ and list them here:
 images: []
 #  - { src: "projects/my-new-agent/workflow.png", alt: "The full workflow in n8n" }
-evidence: []
 ---

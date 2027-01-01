@@ -3,9 +3,9 @@
 export const site = {
   name: 'Wahid Billah',
   initials: 'WB',
-  role: 'AI Automation Engineer',
+  role: 'Researcher, Civil Engineer, AI Automation',
   intro:
-    'Let machines carry the repetition, and let people keep the judgement. I build the AI agents and automations that draw that line.',
+    'Wahid Billah: civil engineer and researcher at KFUPM, working on generative AI, machine learning and automation for construction.',
   // Leave a link empty ('') to hide it.
   links: {
     email: 'wahidbillah.ac@gmail.com',

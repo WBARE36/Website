@@ -45,5 +45,4 @@ code:
 images:
   - { src: "https://drive.google.com/thumbnail?id=1b5s7E9ArPeENBB705FFlI6Wy-W8NNxMa&sz=w1600", alt: "The workflow in n8n: Telegram trigger, AI agent and reply" }
 video: "https://drive.google.com/file/d/18cXJmCy_FY2zZQ2ybBL39fxTgUGNUrKv/preview"
-evidence: ["Workflow screenshot", "Exported workflow JSON", "Telegram test video"]
 ---

@@ -41,5 +41,4 @@ code:
 video: "https://drive.google.com/file/d/1P15SfzLzOBwSDeMUn1Er9dHv9ekBifYT/preview"
 docs:
   - { label: "Full write-up with screenshots", href: "https://drive.google.com/file/d/1VHv5o0jnETEw0Dm8WeBsNEamk1cFGEyx/view" }
-evidence: ["10-page write-up with screenshots", "Screen recording"]
 ---

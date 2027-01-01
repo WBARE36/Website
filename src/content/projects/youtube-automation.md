@@ -37,5 +37,4 @@ videos:
   - { src: "https://drive.google.com/file/d/1GjV-Ge--C-nJeB6w_0INuCI21s6R9pnR/preview", label: "Time-lapse of the workflow runs" }
   - { src: "https://drive.google.com/file/d/1NrKUQMhRw59zNKEJkRCnTmx10q0uDZpF/preview", label: "The generated video" }
 credits: "Photos from Wikimedia Commons, cropped, with zoom and captions added: Chittagong Port Area 02 and Patenga Sea Beach 22 by Motiur Rahman Oni (CC BY-SA 4.0); Shah Amanat Bridge by Tanvir87bd (CC BY-SA 4.0); Foyas Lake by Mahmudul Karim Farsad (CC BY-SA 3.0); War Cemetery by Azim Al Jabber (CC BY 2.5). Voice generated with Kokoro text-to-speech."
-evidence: ["2 workflow JSON files", "Execution screenshots", "YouTube upload proof", "Time-lapse of the runs", "README"]
 ---

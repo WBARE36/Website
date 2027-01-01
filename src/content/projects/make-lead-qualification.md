@@ -55,5 +55,4 @@ images:
 video: "https://drive.google.com/file/d/12RhJZUEEakNqqKtcJC9MPWJHVmoR0AHZ/preview"
 docs:
   - { label: "How the router and error handling work (PDF)", href: "https://drive.google.com/file/d/19_QPiyjLxgG1YMv1Hy8dUTqOeQVbh5kN/view" }
-evidence: ["Scenario blueprint JSON", "Flow screenshot", "Sheet and Slack screenshots", "Explanation PDF", "Walkthrough video"]
 ---

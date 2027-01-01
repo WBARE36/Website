@@ -50,5 +50,4 @@ code:
         -TimeoutSec 600
 images:
   - { src: "https://drive.google.com/thumbnail?id=1gORAiwaX52wqZRY-khqEG3xCVJwd_Zkc&sz=w1600", alt: "Start the scraper, poll until done, save to Sheets, summarise with Gemini" }
-evidence: ["Workflow screenshot", "Exported workflow JSON", "Google Sheet output", "Trigger command"]
 ---
