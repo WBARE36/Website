@@ -44,6 +44,10 @@ const [first, last] = site.name.split(' ');
       <span class="name-line"><span class="first">{first}</span> <em class="last">{last}</em></span>
       <span class="role">Researcher · Civil Engineer<br />AI Automation</span>
     </a>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
+      <span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>Light</span>
+      <span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>Dark</span>
+    </button>
     <button class="collapse" type="button" aria-label="Hide sidebar" title="Hide sidebar (Ctrl + .)" data-collapse>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15M15.5 10l-2 2 2 2" /></svg>
     </button>
@@ -60,10 +64,6 @@ const [first, last] = site.name.split(' ');
   </nav>
 
   <div class="side-foot">
-    <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
-      <span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>Light</span>
-      <span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>Dark</span>
-    </button>
     <a href={`${base}/about#contact`} class="btn primary contact">Get in touch</a>
     <div class="social">
       {links.map((l) => <a href={l.href} target={l.href.startsWith('mailto') ? undefined : '_blank'} rel="noopener">{l.label}</a>)}
@@ -155,9 +155,9 @@ const [first, last] = site.name.split(' ');
   .item.active::before { content: ''; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--red); }
 
   .side-foot { margin-top: auto; display: grid; gap: 12px; }
-  .theme { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2); cursor: pointer; font: 13px var(--font-body); color: var(--muted); }
-  .theme span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 0; border-radius: 999px; transition: color 0.25s; }
-  .theme svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .theme { position: absolute; top: 0; left: 8px; width: 128px; height: 32px; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2); cursor: pointer; font: 12.5px var(--font-body); color: var(--muted); }
+  .theme span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0; border-radius: 999px; transition: color 0.25s; }
+  .theme svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .theme::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--surface); border: 1px solid var(--line); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
   .theme .sun { color: var(--ink); }
   :global([data-theme="dark"]) .theme::before { transform: translateX(100%); }
@@ -178,7 +178,7 @@ const [first, last] = site.name.split(' ');
   .scrim { display: none; }
   @media (max-width: 1099px) {
     .collapse, .reopen { display: none; }
-    .side-head { padding-top: 0; }
+    .side-head { padding-top: 46px; }
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: 64px;
       display: flex; align-items: center; justify-content: space-between;
