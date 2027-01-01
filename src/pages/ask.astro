@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../config';
 const form = site.queriesForm.trim();
-const embed = form ? form.replace(/\?.*$/, '') + '?embedded=true' : '';
 const topics = [
   { t: 'Working together', d: 'A collaboration, a project or a role.' },
   { t: 'Projects and plugins', d: 'A notebook, an automation or a plugin.' },
@@ -20,18 +19,13 @@ const topics = [
   </section>
 
   <section class="wrap body" data-reveal>
-    {embed ? (
-      <div class="frame">
-        <iframe src={embed} title="Ask me form" loading="lazy">Loading the form…</iframe>
-      </div>
-      <p class="alt">Form not loading? <a href={form} target="_blank" rel="noopener">Open it in a new tab ↗</a> or email <a href={`mailto:${site.links.email}`}>{site.links.email}</a>.</p>
-    ) : (
-      <div class="fallback">
-        <h2>Write to me directly</h2>
-        <p>The form is on its way. Until then, email me and I will reply as soon as I can.</p>
-        <a class="btn primary" href={`mailto:${site.links.email}?subject=${encodeURIComponent('Question from your website')}`}>Email {site.links.email}</a>
-      </div>
-    )}
+    <div class="cta">
+      {form ? (
+        <a class="btn primary big" href={form} target="_blank" rel="noopener">Fill the form ↗</a>
+      ) : (
+        <a class="btn primary big" href={`mailto:${site.links.email}`}>Email me</a>
+      )}
+    </div>
   </section>
 </Base>
 
@@ -43,13 +37,8 @@ const topics = [
   .topics li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; align-content: start; gap: 4px; background: var(--surface); }
   .topics b { font-size: 16px; }
   .topics span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
-  .body { padding: clamp(28px, 4vw, 44px) 0 clamp(64px, 8vw, 110px); }
-  .frame { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
-  .frame iframe { display: block; width: 100%; height: 1520px; border: 0; }
-  .alt { margin-top: 14px; font-size: 14.5px; color: var(--muted); text-align: center; }
-  .alt a { color: var(--red); }
-  .fallback { border: 1px dashed var(--line-strong); border-radius: 16px; padding: clamp(32px, 5vw, 56px); text-align: center; background: var(--paper-2); }
-  .fallback h2 { font-size: clamp(21px, 2.2vw, 26px); margin-bottom: 8px; }
-  .fallback p { color: var(--muted); margin: 0 auto 20px; max-width: 62ch; }
-  @media (max-width: 760px) { .topics { grid-template-columns: 1fr; } .frame iframe { height: 1780px; } }
+  .body { padding: clamp(24px, 3vw, 36px) 0 clamp(64px, 8vw, 110px); }
+  .cta { display: flex; justify-content: flex-start; }
+  .big { padding: 14px 30px; font-size: 16px; }
+  @media (max-width: 760px) { .topics { grid-template-columns: 1fr; } }
 </style>
