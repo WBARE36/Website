@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { site } from '../config';
 import { scholar, papers } from '../data/research';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Drop a photo at public/about/wahid.jpg and it replaces the monogram.
-const photo = fs.existsSync('public/about/wahid.jpg') ? `${base}/about/wahid.jpg` : '';
+const photo = fs.existsSync('public/about/wahid.jpg')
+  ? `${base}/about/wahid.jpg?v=${createHash('md5').update(fs.readFileSync('public/about/wahid.jpg')).digest('hex').slice(0, 8)}`
+  : '';
 const projects = await getCollection('projects');
 const pubs = papers.filter((p) => p.type !== 'Poster');
 const firstAuthor = pubs.filter((p) => p.firstAuthor).length;
