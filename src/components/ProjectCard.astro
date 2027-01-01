@@ -15,6 +15,12 @@ const num = String(d.order).padStart(2, '0');
   </div>
   <h3>{d.title}</h3>
   <p class="tagline">{plain(d.tagline)}</p>
+  <div class="mini" aria-hidden="true">
+    {d.flow.steps.slice(0, 6).map((_: any, i: number) => (
+      <><span class="m-node" style={`--i:${i}`} />{i < Math.min(d.flow.steps.length, 6) - 1 && <span class="m-wire" style={`--i:${i}`} />}</>
+    ))}
+    <span class="m-label">{d.flow.steps.length} steps</span>
+  </div>
   <div class="stack">
     {d.stack.slice(0, 4).map((s: string) => <span class="chip">{s}</span>)}
   </div>
@@ -42,6 +48,12 @@ const num = String(d.order).padStart(2, '0');
   .tagline { color: var(--ink-2); font-size: 16.5px; line-height: 1.6; flex: 1; }
   .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .stack .chip { font-size: 12.5px; padding: 3px 10px; background: var(--paper-2); border-color: transparent; }
+  .mini { display: flex; align-items: center; margin-top: 4px; }
+  .m-node { width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid #c9cdd3; background: #fff; transition: background 0.2s, border-color 0.2s; transition-delay: calc(var(--i) * 0.09s); }
+  .m-wire { width: 20px; height: 1.5px; background: #dfe2e6; transition: background 0.2s; transition-delay: calc(var(--i) * 0.09s + 0.05s); }
+  .m-label { margin-left: 12px; font-size: 13px; font-style: italic; color: var(--muted); }
+  .card:hover .m-node { background: var(--red); border-color: var(--red); }
+  .card:hover .m-wire { background: var(--red); }
   .wide { grid-column: span 2; }
   .wide h3 { font-size: 34px; }
   .wide .tagline { font-size: 18px; max-width: 48ch; }

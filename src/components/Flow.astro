@@ -21,6 +21,7 @@ const icons: Record<string, string> = {
       <li class={`node k-${s.kind}`} style={`--i:${i}`}>
         <span class="icon"><svg viewBox="0 0 24 24" set:html={icons[s.kind]} /></span>
         <span class="label">{s.label}</span>
+        <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" /></svg></span>
         {i < steps.length - 1 && <span class="wire" aria-hidden="true"><span class="pulse" /></span>}
       </li>
     ))}
@@ -30,7 +31,7 @@ const icons: Record<string, string> = {
       <span class="routes-label">Branches to</span>
       <ul>
         {routes.map((r) => (
-          <li class={`route k-${r.kind}`}><span class="dot" />{r.label}</li>
+          <li class={`route k-${r.kind}`} data-route><span class="dot" />{r.label}</li>
         ))}
       </ul>
     </div>
@@ -66,6 +67,16 @@ const icons: Record<string, string> = {
   }
 
   .node.row-end .wire { display: none; }
+  .tick { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: #1f9d55; display: grid; place-items: center; transform: scale(0); transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+  .tick svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .node:global(.done) .tick { transform: scale(1); }
+  .node:global(.done) { border-color: #b9dcc7; animation: none; }
+  .node:global(.active) { border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft); animation: none; }
+  .node:global(.active) .icon { animation: wob 0.6s ease-in-out infinite alternate; }
+  @keyframes wob { to { transform: scale(1.12); } }
+  .wire:global(.lit) { background: var(--red); }
+  .route:global(.picked) { border-color: var(--red); color: var(--ink); box-shadow: 0 0 0 4px var(--red-soft); }
+  .flow:global(.running) .pulse { display: none; }
   .k-trigger { --c: var(--red); }
   .k-output { --c: var(--ink); }
   .k-logic, .k-data { --c: var(--muted); }
@@ -99,4 +110,44 @@ const icons: Record<string, string> = {
   };
   mark();
   window.addEventListener('resize', mark);
+
+  // "Run workflow": light each node in turn, tick it off, then pick one branch
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((flow) => {
+    const panel = flow.closest('[data-flow-panel]');
+    const btn = panel?.querySelector<HTMLButtonElement>('[data-run-flow]');
+    const state = panel?.querySelector<HTMLElement>('[data-run-state]');
+    let busy = false;
+    const run = async () => {
+      if (busy) return;
+      busy = true; if (btn) btn.disabled = true;
+      const nodes = [...flow.querySelectorAll<HTMLElement>('.node')];
+      const routes = [...flow.querySelectorAll<HTMLElement>('[data-route]')];
+      nodes.forEach((n) => n.classList.remove('active', 'done'));
+      flow.querySelectorAll('.wire').forEach((w) => w.classList.remove('lit'));
+      routes.forEach((r) => r.classList.remove('picked'));
+      flow.classList.add('running');
+      if (state) state.textContent = 'Running…';
+      for (const n of nodes) {
+        n.classList.add('active');
+        await sleep(reduce ? 60 : 650);
+        n.classList.replace('active', 'done');
+        n.querySelector('.wire')?.classList.add('lit');
+        await sleep(reduce ? 20 : 180);
+      }
+      if (routes.length) {
+        const pick = routes[Math.floor(Math.random() * routes.length)];
+        pick.classList.add('picked');
+      }
+      flow.classList.remove('running');
+      if (state) state.textContent = `Succeeded in ${(nodes.length * 0.83).toFixed(1)}s`;
+      busy = false; if (btn) btn.disabled = false;
+    };
+    btn?.addEventListener('click', run);
+    if (panel && !reduce) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setTimeout(run, 500); } }, { threshold: 0.5 });
+      io.observe(panel);
+    }
+  });
 </script>

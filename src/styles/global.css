@@ -87,6 +87,10 @@ strong { font-weight: 700; color: var(--ink); }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 44px; flex-wrap: wrap; }
 .section-head h2 { font-size: clamp(38px, 5vw, 58px); margin-top: 6px; }
 
+/* Word-by-word heading reveal */
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.w > span { display: inline-block; }
+
 /* Elements that GSAP reveals start hidden only when JS runs */
 .js [data-reveal] { opacity: 0; transform: translateY(24px); }
 

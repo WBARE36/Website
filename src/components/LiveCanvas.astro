@@ -1,0 +1,249 @@
+---
+// A small n8n-style canvas that "runs" on its own: a lead comes in, the AI reads it,
+// an IF node decides, and the lead lands in Slack or Sheets while a log writes itself.
+---
+<div class="live" data-live>
+  <div class="bar">
+    <span class="dots"><i /><i /><i /></span>
+    <span class="title">lead-triage.workflow</span>
+    <span class="status" data-status><span class="pip" />Idle</span>
+    <button class="run" data-run aria-label="Run the workflow">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg> Run
+    </button>
+  </div>
+
+  <div class="body">
+    <svg class="canvas" viewBox="0 0 1000 310" role="img" aria-label="Animated workflow: new lead, AI agent, decision, Slack or Google Sheets">
+      <defs>
+        <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1.2" fill="#d9dce1" />
+        </pattern>
+        <filter id="lift" x="-20%" y="-20%" width="140%" height="160%">
+          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#191b20" flood-opacity="0.10" />
+        </filter>
+      </defs>
+      <rect width="1000" height="310" fill="url(#grid)" />
+
+      <!-- connectors -->
+      <path class="wire" id="w1" d="M200 150 C 240 150, 240 150, 280 150" />
+      <path class="wire" id="w2" d="M440 150 C 480 150, 480 150, 520 150" />
+      <path class="wire" id="w3" d="M680 150 C 730 150, 730 70, 780 70" />
+      <path class="wire" id="w4" d="M680 150 C 730 150, 730 230, 780 230" />
+      <path class="wire sub" d="M360 178 L 360 228" />
+      <text class="wire-label" x="712" y="92">true</text>
+      <text class="wire-label" x="712" y="222">false</text>
+
+      <!-- nodes -->
+      <g class="node" data-node="n1" transform="translate(40 122)">
+        <rect width="160" height="56" rx="12" filter="url(#lift)" />
+        <circle class="ic-bg" cx="28" cy="28" r="16" />
+        <path class="ic" d="M30 17 21 30h7l-1 9 9-13h-7l1-9z" />
+        <text x="52" y="33">New lead</text>
+        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+      </g>
+      <g class="node" data-node="n2" transform="translate(280 122)">
+        <rect width="160" height="56" rx="12" filter="url(#lift)" />
+        <circle class="ic-bg" cx="28" cy="28" r="16" />
+        <circle class="ic" cx="28" cy="28" r="5" />
+        <path class="ic" d="M28 16v4M28 36v4M16 28h4M36 28h4" />
+        <circle class="think" cx="28" cy="28" r="16" />
+        <text x="52" y="33">AI Agent</text>
+        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+      </g>
+      <g class="node small" transform="translate(305 228)">
+        <rect width="110" height="40" rx="10" />
+        <text x="55" y="25" text-anchor="middle">LLM</text>
+      </g>
+      <g class="node" data-node="n3" transform="translate(520 122)">
+        <rect width="160" height="56" rx="12" filter="url(#lift)" />
+        <circle class="ic-bg" cx="28" cy="28" r="16" />
+        <path class="ic" d="M22 20v5a6 6 0 0 0 6 6h8M33 27l3 4-3 4" />
+        <text x="52" y="33">Score ≥ 7?</text>
+        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+      </g>
+      <g class="node" data-node="n4" transform="translate(780 42)">
+        <rect width="170" height="56" rx="12" filter="url(#lift)" />
+        <circle class="ic-bg" cx="28" cy="28" r="16" />
+        <path class="ic" d="M20 24h16M20 30h10M22 36l-2 4 6-4" />
+        <text x="52" y="33">Slack alert</text>
+        <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+      </g>
+      <g class="node" data-node="n5" transform="translate(780 202)">
+        <rect width="170" height="56" rx="12" filter="url(#lift)" />
+        <circle class="ic-bg" cx="28" cy="28" r="16" />
+        <path class="ic" d="M20 19h16v18H20zM20 25h16M20 31h16M28 19v18" />
+        <text x="52" y="33">Google Sheets</text>
+        <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+      </g>
+
+      <circle class="packet-glow" r="11" cx="-20" cy="-20" data-glow />
+      <circle class="packet" r="5.5" cx="-20" cy="-20" data-packet />
+    </svg>
+
+    <ol class="log" data-log aria-live="polite"></ol>
+  </div>
+</div>
+
+<style>
+  .live { border: 1px solid var(--line); border-radius: 16px; background: var(--white); overflow: hidden; box-shadow: 0 30px 60px -40px rgba(25, 27, 32, 0.35); text-align: left; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+  .dots i:nth-child(2) { background: #febc2e; }
+  .dots i:nth-child(3) { background: #28c840; }
+  .title { font-family: var(--font-mono); font-size: 13px; color: var(--muted); flex: 1; }
+  .status { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--muted); font-style: italic; }
+  .pip { width: 8px; height: 8px; border-radius: 50%; background: #c4c8ce; }
+  .live:global(.running) .pip { background: var(--red); animation: beat 1s infinite; }
+  .live:global(.ok) .pip { background: #1f9d55; }
+  @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(202, 34, 48, 0.5); } 100% { box-shadow: 0 0 0 8px transparent; } }
+  .run { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); color: #fff; background: var(--red); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+  .run:hover { background: var(--red-deep); transform: translateY(-1px); }
+  .run:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .run svg { width: 13px; height: 13px; fill: currentColor; }
+
+  .body { display: grid; grid-template-columns: 1fr 300px; }
+  .canvas { width: 100%; height: auto; display: block; }
+  .wire { fill: none; stroke: #c9cdd3; stroke-width: 2; transition: stroke 0.3s; }
+  .wire.sub { stroke-dasharray: 4 5; }
+  .wire:global(.hot) { stroke: var(--red); }
+  .wire-label { font: italic 13px var(--font-body); fill: var(--muted); }
+
+  .node rect { fill: #fff; stroke: #dfe2e6; stroke-width: 1.5; transition: stroke 0.3s; }
+  .node text { font: 16px var(--font-body); fill: var(--ink); }
+  .node.small rect { fill: #fafbfc; stroke-dasharray: 4 4; }
+  .node.small text { font-size: 14px; fill: var(--muted); }
+  .ic-bg { fill: var(--red-soft); }
+  .ic { fill: none; stroke: var(--red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .think { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 20 81; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .node:global(.active) rect { stroke: var(--red); }
+  .node:global(.active) .think { opacity: 1; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge { opacity: 0; transform-box: fill-box; transition: opacity 0.25s; }
+  .badge circle { fill: #1f9d55; }
+  .badge path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .node:global(.done) .badge { opacity: 1; }
+  .node:global(.done) rect { stroke: #b9dcc7; }
+  .packet { fill: var(--red); }
+  .packet-glow { fill: var(--red); opacity: 0.18; }
+
+  .log { list-style: none; margin: 0; padding: 14px 16px; border-left: 1px solid var(--line); background: #fcfcfd; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--ink-2); height: 100%; min-height: 0; contain: size; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .log :global(li) { animation: in 0.35s ease; display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+  .log :global(.t) { color: #9aa0a8; }
+  .log :global(.ok) { color: #1f9d55; }
+  .log :global(.red) { color: var(--red); }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; }
+    .log { border-left: 0; border-top: 1px solid var(--line); height: 170px; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-live]');
+  if (root) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const svg = root.querySelector<SVGSVGElement>('svg.canvas')!;
+    const packet = root.querySelector<SVGCircleElement>('[data-packet]')!;
+    const glow = root.querySelector<SVGCircleElement>('[data-glow]')!;
+    const log = root.querySelector<HTMLOListElement>('[data-log]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const node = (id: string) => svg.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
+    const wire = (id: string) => svg.querySelector<SVGPathElement>(`#${id}`)!;
+
+    const leads = [
+      { name: 'Priya', msg: 'Need Power BI training for 40 analysts', score: 9, intent: 'corporate training' },
+      { name: 'Sabbir', msg: 'bhai course er fee koto?', score: 5, intent: 'price' },
+      { name: 'Nusrat', msg: 'Can I join the next batch this month?', score: 8, intent: 'schedule' },
+      { name: 'Sam', msg: 'Just looking around', score: 2, intent: 'other' },
+    ];
+    let i = 0;
+    let busy = false;
+
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const stamp = () => new Date().toTimeString().slice(0, 8);
+    const write = (html: string) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="t">${stamp()}</span><span>${html}</span>`;
+      log.appendChild(li);
+      while (log.children.length > 9) log.firstElementChild?.remove();
+    };
+    const setStatus = (text: string, cls: string) => {
+      root.classList.remove('running', 'ok');
+      if (cls) root.classList.add(cls);
+      status.lastChild!.textContent = text;
+    };
+    const travel = (path: SVGPathElement, ms: number) => new Promise<void>((resolve) => {
+      const len = path.getTotalLength();
+      path.classList.add('hot');
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min((now - start) / ms, 1);
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const p = path.getPointAtLength(e * len);
+        packet.setAttribute('cx', String(p.x)); packet.setAttribute('cy', String(p.y));
+        glow.setAttribute('cx', String(p.x)); glow.setAttribute('cy', String(p.y));
+        if (t < 1) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+    const hide = () => { packet.setAttribute('cx', '-20'); glow.setAttribute('cx', '-20'); };
+    const reset = () => {
+      svg.querySelectorAll('.node').forEach((n) => n.classList.remove('active', 'done'));
+      svg.querySelectorAll('.wire').forEach((w) => w.classList.remove('hot'));
+      hide();
+    };
+
+    async function run() {
+      if (busy) return;
+      busy = true; runBtn.disabled = true;
+      reset();
+      const lead = leads[i++ % leads.length];
+      const hot = lead.score >= 7;
+      setStatus('Running', 'running');
+
+      node('n1').classList.add('active');
+      write(`Webhook received lead from <b>${lead.name}</b>`);
+      await wait(500);
+      node('n1').classList.replace('active', 'done');
+      await travel(wire('w1'), 700);
+
+      node('n2').classList.add('active');
+      write(`AI reading: "${lead.msg}"`);
+      await wait(1300);
+      node('n2').classList.replace('active', 'done');
+      write(`Intent <b>${lead.intent}</b>, score <span class="red">${lead.score}/10</span>`);
+      await travel(wire('w2'), 700);
+
+      node('n3').classList.add('active');
+      await wait(450);
+      node('n3').classList.replace('active', 'done');
+      write(`Score ≥ 7? <b>${hot ? 'true' : 'false'}</b>`);
+      await travel(wire(hot ? 'w3' : 'w4'), 800);
+
+      const end = node(hot ? 'n4' : 'n5');
+      end.classList.add('active');
+      await wait(500);
+      end.classList.replace('active', 'done');
+      hide();
+      write(hot ? '<span class="ok">✓</span> Hot lead sent to <b>#sales</b> on Slack' : '<span class="ok">✓</span> Lead saved to <b>Google Sheets</b>');
+      setStatus('Succeeded', 'ok');
+      busy = false; runBtn.disabled = false;
+    }
+
+    runBtn.addEventListener('click', () => { clearTimeout(loop); run().then(schedule); });
+
+    let loop: ReturnType<typeof setTimeout>;
+    let visible = false;
+    const schedule = () => { clearTimeout(loop); if (visible && !reduce) loop = setTimeout(() => run().then(schedule), 2600); };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) { if (!busy) { if (reduce) return; run().then(schedule); } }
+      else clearTimeout(loop);
+    }, { threshold: 0.35 }).observe(root);
+
+    write('Workflow ready. Waiting for a lead…');
+  }
+</script>

@@ -45,9 +45,13 @@ const blocks = [
       </div>
     </header>
 
-    <section class="wrap panel flow-panel" data-reveal>
+    <section class="wrap panel flow-panel" data-reveal data-flow-panel>
       <div class="panel-head">
         <span class="kicker">How the workflow runs</span>
+        <div class="runner">
+          <span class="run-state" data-run-state>Ready</span>
+          <button class="run-btn" data-run-flow><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>Run workflow</button>
+        </div>
       </div>
       <Flow steps={d.flow.steps} routes={d.flow.routes} />
     </section>
@@ -180,6 +184,12 @@ const blocks = [
   .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
 
   .panel { padding: 30px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper-2); }
+  .runner { display: flex; align-items: center; gap: 12px; }
+  .run-state { font-size: 14px; font-style: italic; color: var(--muted); }
+  .run-btn { display: inline-flex; align-items: center; gap: 7px; font: 15px var(--font-body); color: #fff; background: var(--red); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+  .run-btn:hover { background: var(--red-deep); transform: translateY(-1px); }
+  .run-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .run-btn svg { width: 13px; height: 13px; fill: currentColor; }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 
   .story { padding: 100px 0 40px; max-width: 900px; margin-inline: auto; }

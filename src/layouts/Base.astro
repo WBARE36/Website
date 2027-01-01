@@ -33,6 +33,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      // Section headings rise word by word
+      if (!reduce) {
+        document.querySelectorAll<HTMLElement>('.section-head h2, .contact h2').forEach((h) => {
+          const words = (h.textContent || '').trim().split(/\s+/);
+          h.innerHTML = words.map((w) => `<span class="w"><span>${w}</span></span>`).join(' ');
+          gsap.from(h.querySelectorAll('.w > span'), {
+            yPercent: 110, duration: 0.9, stagger: 0.07, ease: 'power4.out',
+            scrollTrigger: { trigger: h, start: 'top 88%' },
+          });
+        });
+      }
+
       // Gentle fade-up for anything marked data-reveal
       if (!reduce) {
         gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {

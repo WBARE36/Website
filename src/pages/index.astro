@@ -2,19 +2,13 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import Flow from '../components/Flow.astro';
+import LiveCanvas from '../components/LiveCanvas.astro';
 import { site, categories } from '../config';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
 const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 
-const heroFlow = [
-  { label: 'A message arrives', kind: 'trigger' },
-  { label: 'AI reads it', kind: 'ai' },
-  { label: 'Tools check the facts', kind: 'tool' },
-  { label: 'The right answer goes out', kind: 'output' },
-];
 
 const links = [
   site.links.email && { href: `mailto:${site.links.email}`, text: site.links.email },
@@ -26,14 +20,15 @@ const links = [
   <!-- Hero -->
   <section class="hero">
     <div class="wrap">
-      <h1 class="hero-title" data-hero>I make AI do the <em>busywork</em><span class="stop">.</span></h1>
+      <h1 class="hero-title" data-hero aria-label="I make AI do the busywork.">I make AI do the <em data-type>busywork</em><span class="caret" aria-hidden="true"></span><span class="stop">.</span></h1>
       <p class="hero-intro" data-hero>{site.intro}</p>
       <div class="hero-cta" data-hero>
         <a href="#projects" class="btn primary">See my work</a>
         <a href="#contact" class="btn">Get in touch</a>
       </div>
       <div class="hero-flow" data-hero>
-        <Flow steps={heroFlow} />
+        <LiveCanvas />
+        <p class="hero-note">A real pattern from my projects. Press Run, or just watch it work.</p>
       </div>
     </div>
   </section>
@@ -103,7 +98,10 @@ const links = [
   .stop { color: var(--ink); }
   .hero-intro { max-width: 760px; margin-inline: auto; font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); }
   .hero-cta { display: flex; justify-content: center; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
-  .hero-flow { margin: 64px auto 0; padding: 24px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); width: fit-content; max-width: 100%; text-align: left; }
+  .hero-flow { margin: 64px auto 0; max-width: 1060px; }
+  .hero-note { margin-top: 14px; font-size: 15px; font-style: italic; color: var(--muted); }
+  .caret { display: inline-block; width: 3px; height: 0.78em; margin-left: 4px; background: var(--red); vertical-align: -0.04em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 0; border-bottom: 1px solid var(--line); }
   .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
@@ -139,13 +137,31 @@ const links = [
     .stats { grid-template-columns: 1fr; }
     .stat + .stat { border-left: 0; border-top: 1px solid var(--line); }
     .section { padding: 80px 0; }
-    .hero-flow { display: none; }
   }
 </style>
 
 <script>
   import { gsap } from 'gsap';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The last word of the headline types itself, then swaps for another chore
+  const typed = document.querySelector<HTMLElement>('[data-type]');
+  if (typed && !reduce) {
+    const words = ['busywork', 'follow-ups', 'data entry', 'lead sorting', 'inbox triage', 'reporting'];
+    let w = 0;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      await sleep(2600);
+      while (true) {
+        const cur = words[w % words.length];
+        for (let k = cur.length; k >= 0; k--) { typed.textContent = cur.slice(0, k); await sleep(45); }
+        w++;
+        const next = words[w % words.length];
+        for (let k = 1; k <= next.length; k++) { typed.textContent = next.slice(0, k); await sleep(85); }
+        await sleep(2200);
+      }
+    })();
+  }
 
   if (!reduce) {
     gsap.from('[data-hero]', { y: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out', delay: 0.1 });
