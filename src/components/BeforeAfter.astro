@@ -3,44 +3,74 @@
 // Before, the tasks float apart with tangled hand-offs. After, an agent hub connects them
 // and work flows along clean links. Ink follows the theme; nodes stay red.
 
-// deterministic jitter so the "hand-drawn" line is the same on every build
+// deterministic wobble so the "hand-drawn" line is the same on every build.
+// Endpoints stay exact, so every joint meets cleanly; only the middle of a line bends a little.
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const j = (v: number, a = 1.6) => +(v + (rnd() - 0.5) * a).toFixed(1);
-// a slightly wobbly stroke between two points, drawn as a few quadratic segments
-function hand(x1: number, y1: number, x2: number, y2: number, wob = 2.2) {
-  const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 70));
-  let d = `M${j(x1)} ${j(y1)}`;
+const f = (v: number) => +v.toFixed(1);
+function hand(x1: number, y1: number, x2: number, y2: number, wob = 1.1) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const n = Math.max(1, Math.round(len / 90));
+  const nx = -(y2 - y1) / (len || 1), ny = (x2 - x1) / (len || 1);
+  let d = `M${f(x1)} ${f(y1)}`;
   for (let k = 1; k <= n; k++) {
-    const t0 = (k - 0.5) / n, t1 = k / n;
-    d += ` Q${j(x1 + (x2 - x1) * t0, wob * 2)} ${j(y1 + (y2 - y1) * t0, wob * 2)} ${j(x1 + (x2 - x1) * t1)} ${j(y1 + (y2 - y1) * t1)}`;
+    const t0 = (k - 0.5) / n, t1 = k / n, o = (rnd() - 0.5) * 2 * wob;
+    d += ` Q${f(x1 + (x2 - x1) * t0 + nx * o)} ${f(y1 + (y2 - y1) * t0 + ny * o)} ${f(x1 + (x2 - x1) * t1)} ${f(y1 + (y2 - y1) * t1)}`;
   }
   return d;
 }
-// building under construction: 4 floors, 3 bays, top floor open
-const bx = 470, bw = 300, fh = 62, gy = 430;
-let art = hand(120, gy, 900, gy, 1.4);
-for (let f = 0; f <= 4; f++) art += ' ' + hand(bx - 6, gy - f * fh, bx + bw + 6, gy - f * fh);
-for (let c = 0; c <= 3; c++) art += ' ' + hand(bx + c * (bw / 3), gy, bx + c * (bw / 3), gy - 4 * fh - (c % 2 ? 18 : 10));
-art += ' ' + hand(bx + bw / 3, gy - fh, bx + (2 * bw) / 3, gy - 2 * fh, 1.5) + ' ' + hand(bx + (2 * bw) / 3, gy - 2 * fh, bx + bw, gy - 3 * fh, 1.5);
-// tower crane
-const cx = 300;
-art += ' ' + hand(cx - 14, gy, cx - 14, 96) + ' ' + hand(cx + 14, gy, cx + 14, 96);
-for (let y = gy; y > 110; y -= 46) art += ' ' + hand(cx - 14, y, cx + 14, y - 46, 1.2);
-art += ' ' + hand(cx - 110, 96, cx + 470, 96) + ' ' + hand(cx - 110, 112, cx + 470, 100) + ' ' + hand(cx, 40, cx - 110, 96) + ' ' + hand(cx, 40, cx + 360, 96) + ' ' + hand(cx - 14, 96, cx, 40) + ' ' + hand(cx + 14, 96, cx, 40);
-art += ' ' + hand(cx - 104, 112, cx - 104, 140, 1) + ' ' + hand(cx - 76, 112, cx - 76, 140, 1) + ' ' + hand(cx - 104, 140, cx - 76, 140, 1);
-const hookX = cx + 300;
-const rope = hand(hookX, 100, hookX, 170, 0.8);
+const poly = (pts: number[][], w = 1.1) => pts.slice(1).map((p, i) => hand(pts[i][0], pts[i][1], p[0], p[1], w)).join(' ');
+const rect = (x: number, y: number, w: number, h: number) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 0.6);
+
+// ----- building under construction: 4 floors, 3 bays, frame above the last slab
+const gy = 430, bx = 480, bw = 300, fh = 58;
+let art = hand(110, gy, 910, gy, 1.2);
+for (let fl = 1; fl <= 4; fl++) art += ' ' + hand(bx - 8, gy - fl * fh, bx + bw + 8, gy - fl * fh, 0.9);
+for (let c = 0; c <= 3; c++) art += ' ' + hand(bx + c * (bw / 3), gy, bx + c * (bw / 3), gy - 4 * fh - 14, 0.9);
+art += ' ' + hand(bx + bw / 3, gy - fh, bx + (2 * bw) / 3, gy - 2 * fh, 0.8) + ' ' + hand(bx + (2 * bw) / 3, gy - 2 * fh, bx + bw, gy - 3 * fh, 0.8);
+
+// ----- tower crane
+const tl = 276, tr = 304, top = 100, apex = 36, tipX = 860, cjX = 160;
+art += ' ' + hand(tl, gy, tl, top, 0.9) + ' ' + hand(tr, gy, tr, top, 0.9);
+// zigzag lattice in the mast
+const panel = 41;
+let zig: number[][] = [[tl, gy]];
+for (let y = gy - panel, k = 1; y >= top - 0.1; y -= panel, k++) zig.push([k % 2 ? tr : tl, Math.max(y, top)]);
+art += ' ' + poly(zig, 0.5);
+// base footing
+art += ' ' + rect(tl - 16, gy - 10, tr - tl + 32, 10);
+// jib: bottom chord, top chord and zigzag truss
+const jt = 82;
+art += ' ' + hand(tr, top, tipX, top) + ' ' + hand(tr, jt, tipX - 24, jt) + ' ' + hand(tipX - 24, jt, tipX, top, 0.4);
+zig = [[tr, top]];
+for (let x = tr + 30, k = 1; x < tipX - 30; x += 30, k++) zig.push([x, k % 2 ? jt : top]);
+art += ' ' + poly(zig, 0.4);
+// counter-jib with counterweight
+art += ' ' + hand(tl, top, cjX, top) + ' ' + hand(tl, jt + 6, cjX + 16, jt + 6) + ' ' + hand(cjX + 16, jt + 6, cjX, top, 0.4);
+zig = [[tl, top]];
+for (let x = tl - 28, k = 1; x > cjX + 20; x -= 28, k++) zig.push([x, k % 2 ? jt + 6 : top]);
+art += ' ' + poly(zig, 0.4);
+art += ' ' + rect(cjX + 4, top, 34, 28) + ' ' + hand(cjX + 4, top + 14, cjX + 38, top + 14, 0.3);
+// cathead and pendant ties
+art += ' ' + hand(tl, jt + 6, (tl + tr) / 2, apex, 0.6) + ' ' + hand(tr, jt, (tl + tr) / 2, apex, 0.6);
+art += ' ' + hand((tl + tr) / 2, apex, 640, jt, 1.4) + ' ' + hand((tl + tr) / 2, apex, cjX + 20, jt + 6, 1.2);
+// operator cab under the jib
+art += ' ' + rect(tr, top + 2, 26, 18) + ' ' + hand(tr + 6, top + 8, tr + 20, top + 8, 0.2);
+// trolley, rope, hook and a hanging steel beam
+const hookX = 700;
+art += ' ' + rect(hookX - 12, top, 24, 7);
+const rope = hand(hookX, top + 7, hookX, 150, 0.5);
+const load = `M${hookX - 4} 150 q4 8 8 0 ` + ' ' + hand(hookX, 156, hookX - 40, 172, 0.4) + ' ' + hand(hookX, 156, hookX + 40, 172, 0.4) + ' ' + rect(hookX - 50, 172, 100, 9);
 
 const tasks = ['Drawings', 'RFIs', 'Schedule', 'Cost', 'Procurement', 'Safety', 'Site photos', 'Reports', 'Approvals'];
-const hub = { x: 620, y: 262 };
+const hub = { x: 630, y: 280 };
 // After: an orderly arc of tasks around the agent hub
 const after = tasks.map((_, i) => {
   const a = Math.PI * (0.95 + (1.1 * i) / (tasks.length - 1));
-  return { x: +(hub.x + Math.cos(a) * 250).toFixed(1), y: +(hub.y + Math.sin(a) * 190 * 0.9 + 40).toFixed(1) };
+  return { x: +(hub.x + Math.cos(a) * 285).toFixed(1), y: +(hub.y + Math.sin(a) * 122 + 52).toFixed(1) };
 });
 // Before: scattered and out of reach
-const before = [[160, 180], [430, 130], [860, 170], [210, 330], [700, 360], [900, 300], [520, 210], [110, 260], [800, 80]].map(([x, y]) => ({ x, y }));
+const before = [[150, 200], [420, 150], [880, 180], [200, 340], [700, 370], [900, 300], [530, 230], [110, 270], [820, 235]].map(([x, y]) => ({ x, y }));
 const tangles = [[0, 4, 90, -120], [1, 5, -80, 140], [2, 7, 60, 160], [3, 6, -120, -60], [4, 8, 140, 30], [5, 0, -60, -160], [6, 2, 40, 120], [7, 1, 100, 90], [8, 3, -150, 40]];
 const data = JSON.stringify({ before, after, hub, tangles });
 ---
@@ -55,9 +85,9 @@ const data = JSON.stringify({ before, after, hub, tangles });
   </div>
   <div class="ba-stage">
     <svg viewBox="0 0 1000 480" role="img" aria-label="A construction site drawn in lines. Before: tasks are scattered with tangled hand-offs. After: an AI agent hub connects drawings, RFIs, schedule, cost, procurement, safety, site photos, reports and approvals.">
-      <path class="ink draw" d={art} />
-      <path class="ink draw thin" d={rope} />
-      <g class="load" data-ba-load><path class="ink" d={hand(hookX - 34, 176, hookX + 34, 176, 1)} /><path class="ink" d={hand(hookX - 34, 184, hookX + 34, 184, 1)} /></g>
+      <path class="ink draw" d={art} pathLength="1" />
+      <path class="ink draw thin" d={rope} pathLength="1" />
+      <g class="load" data-ba-load><path class="ink thin" d={load} /></g>
       <g data-ba-tangles>{tangles.map(() => <path class="tangle" d="" />)}</g>
       <g data-ba-spokes>{tasks.map(() => <path class="spoke" d="" />)}</g>
       <g data-ba-packets>{tasks.map(() => <circle class="packet" r="4" cx="-20" cy="-20" />)}</g>
@@ -135,7 +165,7 @@ const data = JSON.stringify({ before, after, hub, tangles });
       });
       hub.style.opacity = String(e);
       hub.setAttribute('transform', `translate(${d.hub.x} ${d.hub.y}) scale(${(0.6 + 0.4 * e).toFixed(3)})`);
-      load.setAttribute('transform', `translate(0 ${(Math.sin(time * 0.9) * 3).toFixed(1)})`);
+      load.setAttribute('transform', `rotate(${(Math.sin(time * 0.9) * 1.2).toFixed(2)} 700 150)`);
       if (visible) raf = requestAnimationFrame(frame);
     };
     const io = new IntersectionObserver(([en]) => {
@@ -160,7 +190,7 @@ const data = JSON.stringify({ before, after, hub, tangles });
 
   .ink { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .ink.thin { stroke-width: 1.6; }
-  .draw { stroke-dasharray: 5000; stroke-dashoffset: 5000; }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .ba.seen .draw { animation: draw 3.2s cubic-bezier(.4,0,.2,1) forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   .tangle { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 6; }
@@ -177,7 +207,7 @@ const data = JSON.stringify({ before, after, hub, tangles });
   @media (max-width: 640px) {
     .ba-top { padding: 12px; }
     .ba-cap { font-size: 14px; }
-    .lbl { font-size: 30px; stroke-width: 8px; }
+    .lbl { font-size: 25px; stroke-width: 7px; }
     .dot { r: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .draw { stroke-dashoffset: 0; animation: none !important; } }

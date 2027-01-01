@@ -12,10 +12,10 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
 const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 ---
-<Base title="The Lab (Projects)" description="AI and ML engineering, no-code automation and open-source tools by Wahid Billah.">
+<Base title="Workbench (Projects)" description="AI and ML engineering, no-code automation and open-source tools by Wahid Billah.">
   <header class="page-hero">
     <div class="wrap">
-      <p class="kicker lab" data-hero>The Lab <span>(Projects)</span></p>
+      <p class="kicker lab" data-hero>Workbench <span>(Projects)</span></p>
       <div data-hero><TypeHeadline /></div>
       <p class="intro" data-hero>Some work needs a thinking mind. The rest just needs a good machine. I build the machines. Watch one run below, or send it a message and see what it decides.</p>
       <div class="canvas-wrap" data-hero>
