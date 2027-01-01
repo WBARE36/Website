@@ -1,10 +1,12 @@
 // Publications: construction and built-environment work first, chemistry last. 
 // Copied from Google Scholar on 1 January 2027. To add one, copy a block and place it in the right group.
+// Citations and h-index update by themselves every day from Google Scholar (scripts/update-scholar.mjs).
+import stats from './scholar-stats.json';
 
 export const scholar = {
   url: 'https://scholar.google.com/citations?user=4LD5hnUAAAAJ&hl=en',
-  citations: 10,
-  hIndex: 2,
+  citations: stats.citations,
+  hIndex: stats.hIndex,
   interests: [
     { title: 'Agentic AI', text: 'AI agents that plan, use tools and finish multi-step work on their own.', icon: 'agent' },
     { title: 'LLM applications in construction automation', text: 'Language models that read project documents and drive everyday site and office tasks.', icon: 'llm' },

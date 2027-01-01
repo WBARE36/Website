@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *' # every day at 05:23 Riyadh time, to pick up new citations
 
 permissions:
   contents: read
@@ -24,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Update citations from Google Scholar
+        run: node scripts/update-scholar.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
