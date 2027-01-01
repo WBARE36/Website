@@ -30,6 +30,7 @@ const projects = defineCollection({
       .default([]),
     images: z.array(z.object({ src: z.string(), alt: z.string() })).default([]),
     video: z.string().optional(),
+    docs: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     evidence: z.array(z.string()).default([]),
   }),
 });

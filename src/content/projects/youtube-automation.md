@@ -29,5 +29,10 @@ flow:
     - { label: "Google Drive", kind: "data" }
     - { label: "Merge video + audio", kind: "tool" }
     - { label: "YouTube upload", kind: "output" }
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1SUIbri6Da3REaWTAOtqjkKIEbWbosKsK&sz=w1600", alt: "Part 1: script, images and voice-over" }
+  - { src: "https://drive.google.com/thumbnail?id=1gTfQ776_wBGEtqz7xZ6ddTSUSmR__R5Y&sz=w1600", alt: "Part 2: merge and upload" }
+  - { src: "https://drive.google.com/thumbnail?id=1MMNgAgS7x1SWAXbN-C0tjx9uvECNDmAW&sz=w1600", alt: "The finished video uploaded to YouTube as private" }
+video: "https://drive.google.com/file/d/1GjV-Ge--C-nJeB6w_0INuCI21s6R9pnR/preview"
 evidence: ["2 workflow JSON files", "Execution screenshots", "YouTube upload proof", "Time-lapse of the runs", "README"]
 ---

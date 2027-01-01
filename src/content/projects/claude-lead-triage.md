@@ -28,15 +28,18 @@ flow:
     - { label: "Follow-ups for High", kind: "output" }
 code:
   - label: "Scoring rules"
-    lang: "text"
+    lang: "yaml"
     content: |
-      High    budget matches inventory AND source is Referral or Hot Listing Inquiry
-      Medium  budget matches inventory AND source is Cold Lead or an ad
-              (Facebook Ad, Google Ad, Zillow)
-      Low     budget does not match inventory, OR information is incomplete
+      priority:
+        High: budget matches inventory AND source is Referral or Hot Listing Inquiry
+        Medium: budget matches inventory AND source is Cold Lead or an ad (Facebook Ad, Google Ad, Zillow)
+        Low: budget does not match inventory OR information is incomplete
 
-      "Budget matches" = at least one listing of the lead's property type
-      costs between 70% and 105% of the lead's budget.
-      Sort: High, Medium, Low. Within each, by timeline urgency, then oldest first.
+      budget_matches: a listing of the lead's property type costs 70% to 105% of the budget
+      sort_order: [High, Medium, Low]
+      tie_break: [timeline urgency, oldest first]
+video: "https://drive.google.com/file/d/1P15SfzLzOBwSDeMUn1Er9dHv9ekBifYT/preview"
+docs:
+  - { label: "Full write-up with screenshots", href: "https://drive.google.com/file/d/1VHv5o0jnETEw0Dm8WeBsNEamk1cFGEyx/view" }
 evidence: ["10-page write-up with screenshots", "Screen recording"]
 ---

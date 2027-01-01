@@ -46,23 +46,37 @@ code:
              "course_interest":"Web Dev",
              "message":"bhai course er fee koto, installment ase?"}'
   - label: "What Claude must return"
-    lang: "text"
+    lang: "json"
     content: |
-      intent           price / schedule / job_placement / complaint / spam / other
-      lead_score       1 to 10
-      language         bn / en / mixed
-      summary          one line
-      suggested_reply  in Bangla, max 80 words
-      needs_human      true / false
+      {
+        "intent": "price | schedule | job_placement | complaint | spam | other",
+        "lead_score": "1 to 10",
+        "language": "bn | en | mixed",
+        "summary": "one line",
+        "suggested_reply": "in Bangla, max 80 words",
+        "needs_human": "true | false"
+      }
   - label: "Cost per enquiry"
-    lang: "text"
+    lang: "yaml"
     content: |
-      cost = input_tokens x PRICE_IN / 1M + output_tokens x PRICE_OUT / 1M
+      formula: cost = input_tokens x PRICE_IN / 1M + output_tokens x PRICE_OUT / 1M
 
-      Measured on the live run: 8 Claude calls, $0.0017 to $0.0080 each,
-      average about $0.0039 per enquiry.
-      300 a day  ~ $35 a month
-      500 a day  ~ $59 a month
-      1,000 a day ~ $117 a month
+      measured_live_run:
+        claude_calls: 8
+        cost_per_call: $0.0017 to $0.0080
+        average_per_enquiry: about $0.0039
+
+      monthly_estimate:
+        300_a_day: about $35
+        500_a_day: about $59
+        1000_a_day: about $117
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1ajmqrTSQch876X6BJGEjYkVQ6bFEgsEP&sz=w1600", alt: "The main 38-node workflow, published" }
+  - { src: "https://drive.google.com/thumbnail?id=1zipSTN9uyWFVqR3v56eRBerZoC64LTQy&sz=w1600", alt: "The separate error workflow that alerts Slack" }
+  - { src: "https://drive.google.com/thumbnail?id=1EVkAiVmYHBsF3QUNzZqUwmp_7Ej2froc&sz=w1600", alt: "Thresholds and model settings in one Config node" }
+  - { src: "https://drive.google.com/thumbnail?id=1fHB0vCQAe5bK8MBRi0sfEoQlA3TxFaf2&sz=w1600", alt: "The automated tests running against the live URL" }
+  - { src: "https://drive.google.com/thumbnail?id=1Q1A4QZoDWMewgTy6g60N9AoYtH7WB8uE&sz=w1600", alt: "Complaints and failures escalated to Slack" }
+  - { src: "https://drive.google.com/thumbnail?id=1GjQPYitH51INruABTOMHx0X6SgjNul18&sz=w1600", alt: "Every run logged with tokens and cost" }
+video: "https://drive.google.com/file/d/11Co9PxObzKRZ9jGt1Q2EJsxa0y8SVWlb/preview"
 evidence: ["2 workflow JSON files", "README", "Test table (13 of 13 pass)", "Fixing note and cost estimate", "18 screenshots", "Test scripts", "Demo video"]
 ---

@@ -32,5 +32,8 @@ flow:
     - { label: "clean_customers.xlsx", kind: "output" }
   routes:
     - { label: "Summary report", kind: "output" }
+images:
+  - { src: "https://drive.google.com/thumbnail?id=13vKy9pHRAhKyNRa3ULSIGw6SikrF06s8&sz=w1600", alt: "The full cleaning chain, one rule per node" }
+video: "https://drive.google.com/file/d/1JQQlEOkvEWavx3VdaQ425lHKf86vrWyd/preview"
 evidence: ["Workflow diagram", "Exported workflow JSON", "Messy and clean Excel files", "Summary report", "Screen recording"]
 ---

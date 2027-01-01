@@ -33,12 +33,27 @@ flow:
     - { label: "0 Needs Review", kind: "error" }
 code:
   - label: "Router filters"
-    lang: "text"
+    lang: "yaml"
     content: |
-      Route            Filter on lead score      Action
-      High quality     8 or more                 Slack alert to #hot-leads
-      Medium quality   5 or more and below 8     Medium Leads (CRM) sheet
-      Low quality      1 or more and below 5     Low Leads Archive sheet
-      Fallback         no condition              Needs Review sheet
+      routes:
+        - name: High quality
+          filter: lead_score >= 8
+          action: Slack alert to #hot-leads
+        - name: Medium quality
+          filter: lead_score >= 5 and < 8
+          action: Medium Leads (CRM) sheet
+        - name: Low quality
+          filter: lead_score >= 1 and < 5
+          action: Low Leads Archive sheet
+        - name: Fallback
+          filter: none
+          action: Needs Review sheet
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1XT1cdfyE-FUhep-VY3oPiMjMRL2-xGii&sz=w1600", alt: "The Make.com scenario with its four routes" }
+  - { src: "https://drive.google.com/thumbnail?id=1EUlfG97NsHKXU0ApQuah_NZtUoJfEGCl&sz=w1600", alt: "Every lead logged with its AI summary and score" }
+  - { src: "https://drive.google.com/thumbnail?id=17b4Re0njN54Rfm-6URMQprUFBXVYefY0&sz=w1600", alt: "A hot lead arriving in Slack" }
+video: "https://drive.google.com/file/d/12RhJZUEEakNqqKtcJC9MPWJHVmoR0AHZ/preview"
+docs:
+  - { label: "How the router and error handling work (PDF)", href: "https://drive.google.com/file/d/19_QPiyjLxgG1YMv1Hy8dUTqOeQVbh5kN/view" }
 evidence: ["Scenario blueprint JSON", "Flow screenshot", "Sheet and Slack screenshots", "Explanation PDF", "Walkthrough video"]
 ---

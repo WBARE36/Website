@@ -35,7 +35,7 @@ flow:
     - { label: "Log to Sheets", kind: "data" }
 code:
   - label: "Agent instructions"
-    lang: "text"
+    lang: "markdown"
     content: |
       You are a friendly customer support agent for ShopEase.
       ALWAYS search the knowledge_base tool before answering.
@@ -45,12 +45,19 @@ code:
       Never invent prices, dates, policies or promises.
       Greet the customer by first name. Keep the reply under 150 words.
   - label: "Retrieval settings"
-    lang: "text"
+    lang: "yaml"
     content: |
-      Chunk size        500 characters, 50 overlap
-      Embeddings        text-embedding-3-small (1,536 dimensions)
-      Vector store      Pinecone, cosine similarity
-      Results per query 4
-      Model             gpt-4o-mini, temperature 0.2
+      chunk_size: 500          # characters
+      chunk_overlap: 50
+      embeddings: text-embedding-3-small   # 1,536 dimensions
+      vector_store: Pinecone               # cosine similarity
+      results_per_query: 4
+      model: gpt-4o-mini
+      temperature: 0.2
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1Q4NKU6SRPP5JG-sVSYZIxGIK9g1H6HZn&sz=w1600", alt: "Top: FAQ ingestion into Pinecone. Bottom: the live email flow with approval" }
+video: "https://drive.google.com/file/d/1gnCvYWsa4r3LI26Kv9eRFWdMXPUtUtCg/preview"
+docs:
+  - { label: "Design document", href: "https://drive.google.com/file/d/1Rq7w-qBu3qWgjhmNANjS9ixWcBckSlOw/view" }
 evidence: ["System workflow diagram", "Exported workflow JSON", "4-page design document", "Demo video"]
 ---

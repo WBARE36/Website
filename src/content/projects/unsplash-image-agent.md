@@ -46,5 +46,7 @@ code:
           "url3"
         ]
       }
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1nYEt486CTho2knOrKUxG_2VxuqTQeGu9&sz=w1600", alt: "Webhook, Unsplash request, field mapping and response" }
 evidence: ["Workflow screenshot", "Exported workflow JSON", "Live test URL and JSON output"]
 ---

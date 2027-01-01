@@ -29,7 +29,7 @@ flow:
     - { label: "Reply in Telegram", kind: "output" }
 code:
   - label: "System prompt (excerpt)"
-    lang: "text"
+    lang: "markdown"
     content: |
       You are the professional Telegram customer support assistant for Travel Agency.
       Be polite, helpful, and customer-friendly.
@@ -42,5 +42,8 @@ code:
       5. You have no memory or live access. Never claim to remember messages, check
          availability, confirm bookings, or guarantee visa approval.
       6. Politely decline unrelated requests and redirect to travel services.
+images:
+  - { src: "https://drive.google.com/thumbnail?id=1b5s7E9ArPeENBB705FFlI6Wy-W8NNxMa&sz=w1600", alt: "The workflow in n8n: Telegram trigger, AI agent and reply" }
+video: "https://drive.google.com/file/d/18cXJmCy_FY2zZQ2ybBL39fxTgUGNUrKv/preview"
 evidence: ["Workflow screenshot", "Exported workflow JSON", "Telegram test video"]
 ---
