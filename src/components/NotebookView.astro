@@ -1,0 +1,140 @@
+---
+// Renders a Jupyter / Colab notebook (.ipynb) at build time: markdown, code, text output,
+// tables and plots. The file lives in public/notebooks/ so visitors can also download it.
+import fs from 'node:fs';
+import { Code } from 'astro:components';
+import { marked } from 'marked';
+
+interface Props { file: string; colab?: string; title?: string }
+const { file, colab, title } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = `public/notebooks/${file}`;
+const exists = fs.existsSync(path);
+const nb = exists ? JSON.parse(fs.readFileSync(path, 'utf8')) : { cells: [] };
+
+const join = (s: string | string[] | undefined) => (Array.isArray(s) ? s.join('') : s ?? '');
+const ansi = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '');
+const MAX_LINES = 40;
+const clip = (s: string) => {
+  const lines = s.replace(/\n$/, '').split('\n');
+  return lines.length > MAX_LINES ? { text: lines.slice(0, MAX_LINES).join('\n'), more: lines.length - MAX_LINES } : { text: lines.join('\n'), more: 0 };
+};
+
+type Out = { kind: 'img'; src: string } | { kind: 'html'; html: string } | { kind: 'text'; text: string; more: number; err?: boolean };
+const cells = (nb.cells as any[])
+  .filter((c) => join(c.source).trim() || (c.outputs && c.outputs.length))
+  .map((c) => {
+    if (c.cell_type === 'markdown') return { type: 'md' as const, html: marked.parse(join(c.source)) as string };
+    const outs: Out[] = [];
+    for (const o of c.outputs ?? []) {
+      if (o.output_type === 'stream') outs.push({ kind: 'text', ...clip(ansi(join(o.text))), err: o.name === 'stderr' });
+      else if (o.output_type === 'error') outs.push({ kind: 'text', ...clip(`${o.ename}: ${ansi(o.evalue)}`), err: true });
+      else if (o.data) {
+        if (o.data['image/png']) outs.push({ kind: 'img', src: `data:image/png;base64,${join(o.data['image/png']).replace(/\n/g, '')}` });
+        else if (o.data['image/jpeg']) outs.push({ kind: 'img', src: `data:image/jpeg;base64,${join(o.data['image/jpeg']).replace(/\n/g, '')}` });
+        else if (o.data['text/html'] && !join(o.data['text/html']).includes('<script')) outs.push({ kind: 'html', html: join(o.data['text/html']) });
+        else if (o.data['text/plain']) outs.push({ kind: 'text', ...clip(ansi(join(o.data['text/plain']))) });
+      }
+    }
+    // stderr warnings add noise; keep them only when nothing else was printed
+    const clean = outs.some((x) => !(x.kind === 'text' && x.err)) ? outs.filter((x) => !(x.kind === 'text' && x.err && /Warning|warn/i.test(x.text))) : outs;
+    return { type: 'code' as const, n: c.execution_count as number | null, src: join(c.source), outs: clean };
+  });
+const codeCount = cells.filter((c) => c.type === 'code').length;
+const plotCount = cells.reduce((s, c) => s + (c.type === 'code' ? c.outs.filter((o) => o.kind === 'img').length : 0), 0);
+---
+{exists && (
+  <section class="nbv" data-nbv>
+    <header class="nb-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="nb-name">{title ?? file}</span>
+      <span class="nb-meta">{codeCount} code cells · {plotCount} plots</span>
+      <span class="nb-actions">
+        <a class="nb-btn" href={`${base}/notebooks/${file}`} download>Download .ipynb</a>
+        {colab && <a class="nb-btn dark" href={colab} target="_blank" rel="noopener">Open in Colab ↗</a>}
+      </span>
+    </header>
+    <div class="nb-body" data-nb-body>
+      {cells.map((c) => c.type === 'md' ? (
+        <div class="cell md" set:html={c.html} />
+      ) : (
+        <div class="cell code-cell">
+          <div class="src">
+            <span class="prompt">[{c.n ?? ' '}]</span>
+            <div class="src-code"><Code code={c.src.trimEnd()} lang="python" theme="github-light" /></div>
+          </div>
+          {c.outs.length > 0 && (
+            <div class="outs">
+              {c.outs.map((o) => o.kind === 'img' ? (
+                <img class="plot" src={o.src} alt="Notebook output plot" loading="lazy" decoding="async" />
+              ) : o.kind === 'html' ? (
+                <div class="tbl" set:html={o.html} />
+              ) : (
+                <pre class:list={['txt', { err: o.err }]}>{o.text}{o.more > 0 && `\n… ${o.more} more lines`}</pre>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      <div class="fade" aria-hidden="true"></div>
+    </div>
+    <button class="nb-more" type="button" data-nb-toggle>Show the whole notebook</button>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-nbv]').forEach((v) => {
+    const btn = v.querySelector<HTMLButtonElement>('[data-nb-toggle]');
+    btn?.addEventListener('click', () => {
+      const open = v.classList.toggle('open');
+      btn.textContent = open ? 'Collapse notebook' : 'Show the whole notebook';
+      if (!open) v.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+<style>
+  .nbv { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+  .nb-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--paper-2); }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d7dade; }
+  .dots i:first-child { background: var(--red); }
+  .nb-name { font-family: var(--font-mono); font-size: 13px; color: var(--ink); }
+  .nb-meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .nb-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .nb-btn { font-size: 13.5px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--ink); transition: transform 0.2s, background 0.2s, color 0.2s; }
+  .nb-btn:hover { transform: translateY(-2px); background: var(--ink); color: #fff; }
+  .nb-btn.dark { background: var(--ink); color: #fff; }
+  .nb-body { position: relative; max-height: 760px; overflow: hidden; padding: 18px clamp(12px, 2vw, 24px) 24px; }
+  .nbv.open .nb-body { max-height: none; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+  .nbv.open .fade { display: none; }
+  .nb-more { display: block; width: 100%; padding: 14px; border: 0; border-top: 1px solid var(--line); background: #fff; font: 15px var(--font-body); color: var(--red-deep); cursor: pointer; }
+  .nb-more:hover { background: var(--red-soft); }
+
+  .cell { margin: 0 0 14px; min-width: 0; }
+  .md { font-size: 16.5px; color: var(--ink-2); max-width: 78ch; padding-left: 52px; }
+  .md :global(h1), .md :global(h2), .md :global(h3) { margin: 18px 0 8px; font-size: 1.5em; color: var(--ink); }
+  .md :global(h3), .md :global(h4) { font-size: 1.2em; }
+  .md :global(p), .md :global(ul), .md :global(ol) { margin: 0 0 8px; }
+  .md :global(img) { max-width: 100%; }
+  .src { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; }
+  .prompt { font-family: var(--font-mono); font-size: 12px; color: #9aa0a8; padding-top: 12px; text-align: right; }
+  .src-code { border: 1px solid var(--line); border-radius: 8px; background: #f8f9fa; overflow: hidden; }
+  .src-code :global(pre.astro-code) { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; background: #f8f9fa !important; }
+  .src-code :global(pre code) { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .outs { margin: 6px 0 0 52px; display: grid; gap: 8px; min-width: 0; }
+  .txt { margin: 0; padding: 10px 12px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: var(--ink-2); background: #fff; border-left: 2px solid var(--line); max-height: 420px; overflow: auto; }
+  .txt.err { color: var(--red-deep); border-color: var(--red); background: var(--red-soft); }
+  .plot { display: block; max-width: min(100%, 720px); height: auto; border-radius: 6px; }
+  .tbl { overflow-x: auto; font-size: 12.5px; font-family: var(--font-mono); }
+  .tbl :global(table) { border-collapse: collapse; }
+  .tbl :global(th), .tbl :global(td) { padding: 4px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .tbl :global(style) { display: none; }
+  @media (max-width: 640px) {
+    .md, .outs { padding-left: 0; margin-left: 0; }
+    .src { grid-template-columns: 1fr; }
+    .prompt { display: none; }
+    .nb-actions { margin-left: 0; }
+  }
+</style>

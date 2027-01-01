@@ -1,0 +1,106 @@
+---
+// Animated ML pipeline: a data packet travels from stage to stage and each stage lights up
+// with its detail. Plays when scrolled into view; the Replay button runs it again.
+interface Stage { label: string; detail: string; icon: string }
+interface Props { stages: Stage[]; title?: string }
+const { stages, title = 'How the pipeline runs' } = Astro.props;
+const icons: Record<string, string> = {
+  data: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  clean: 'M4 20h16M7 16l9-9 3 3-9 9H7v-3ZM14 9l3 3',
+  explore: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  feature: 'M4 7h10M4 12h16M4 17h7M17 5v4M20 7h-6',
+  split: 'M4 12h6m0 0 5-6h5M10 12l5 6h5',
+  model: 'M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Zm0 0v18M4 7.5l8 4.5 8-4.5',
+  train: 'M4 18c3-1 4-7 7-7s4 5 9-6M4 21h16',
+  eval: 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
+  compare: 'M6 20V10M12 20V4M18 20v-6M3 20h18',
+  save: 'M5 4h11l3 3v13H5V4Zm3 0v5h7V4M8 20v-6h8v6',
+  vision: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  cluster: 'M7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 3a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm9-1a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+};
+---
+<section class="pipe" data-pipe>
+  <header class="pipe-head">
+    <span class="kicker">{title}</span>
+    <button type="button" class="replay" data-pipe-replay>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" /></svg>Replay
+    </button>
+  </header>
+  <ol class="track" style={`--n:${stages.length}`}>
+    {stages.map((s, i) => (
+      <li class="stage" data-stage={i}>
+        <span class="node">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.icon] ?? icons.code} /></svg>
+          <span class="tick" aria-hidden="true">✓</span>
+        </span>
+        {i < stages.length - 1 && <span class="wire" aria-hidden="true"><i></i></span>}
+        <span class="step">{String(i + 1).padStart(2, '0')}</span>
+        <strong>{s.label}</strong>
+        <span class="detail">{s.detail}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-pipe]').forEach((p) => {
+    const stages = [...p.querySelectorAll<HTMLElement>('[data-stage]')];
+    let timers: number[] = [];
+    const run = () => {
+      timers.forEach(clearTimeout); timers = [];
+      stages.forEach((s) => s.classList.remove('on', 'done', 'flow'));
+      if (reduce) { stages.forEach((s) => s.classList.add('done')); return; }
+      stages.forEach((s, i) => {
+        timers.push(window.setTimeout(() => {
+          s.classList.add('on');
+          if (i > 0) { stages[i - 1].classList.remove('on', 'flow'); stages[i - 1].classList.add('done'); }
+          if (i < stages.length - 1) timers.push(window.setTimeout(() => s.classList.add('flow'), 650));
+          if (i === stages.length - 1) timers.push(window.setTimeout(() => { s.classList.remove('on'); s.classList.add('done'); }, 1200));
+        }, i * 1500));
+      });
+    };
+    p.querySelector('[data-pipe-replay]')?.addEventListener('click', run);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { run(); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(p);
+  });
+</script>
+
+<style>
+  .pipe { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: clamp(18px, 2.6vw, 30px); }
+  .pipe-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+  .replay { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+  .replay:hover { transform: translateY(-2px); border-color: var(--ink); }
+  .replay svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+  .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+  .stage { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px; }
+  .node { position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--muted); transition: all 0.45s cubic-bezier(.2,.8,.2,1); margin-bottom: 8px; }
+  .node svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tick { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: #1f9d4c; color: #fff; font-size: 11px; display: grid; place-items: center; transform: scale(0); transition: transform 0.35s; }
+  .wire { position: absolute; top: 27px; left: calc(50% + 34px); right: calc(-50% + 34px - 12px); height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+  .wire i { position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(202,34,48,0.15); opacity: 0; }
+  .step { font-family: var(--font-mono); font-size: 11px; color: #a6abb3; }
+  .stage strong { font-family: var(--font-head); font-weight: 400; font-size: 18px; line-height: 1.15; color: var(--ink); }
+  .detail { font-size: 13.5px; line-height: 1.4; color: var(--muted); opacity: 0.55; transition: opacity 0.4s, color 0.4s; }
+
+  .stage.on .node { border-color: var(--red); color: #fff; background: var(--red); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(202,34,48,0.25); }
+  .stage.on .detail { opacity: 1; color: var(--ink-2); }
+  .stage.done .node { border-color: var(--ink); color: var(--ink); }
+  .stage.done .tick { transform: scale(1); }
+  .stage.done .detail { opacity: 1; }
+  .stage.flow .wire i { animation: travel 0.85s cubic-bezier(.5,0,.5,1) forwards; }
+  .stage.done .wire { background: var(--ink); }
+  @keyframes travel { 0% { left: 0; opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+
+  @media (max-width: 760px) {
+    .track { grid-template-columns: 1fr; gap: 0; }
+    .stage { grid-template-columns: 54px 1fr; justify-items: start; text-align: left; column-gap: 16px; row-gap: 2px; padding-bottom: 22px; }
+    .node { grid-row: span 3; margin: 0; }
+    .wire { top: 58px; bottom: 0; left: 26px; right: auto; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); }
+    .wire i { left: -4px; top: 0; }
+    .stage.flow .wire i { animation: travel-v 0.85s cubic-bezier(.5,0,.5,1) forwards; }
+    @keyframes travel-v { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 10px); opacity: 0; } }
+  }
+</style>

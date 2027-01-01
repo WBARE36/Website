@@ -17,9 +17,9 @@ export const site = {
 // Project categories, in the order they appear in the filter.
 // A category only shows up once at least one project uses it.
 export const categories = [
-  { id: 'ai-automation', label: 'AI Automation' },
-  { id: 'ai-ml', label: 'AI & ML Engineering' },
-  { id: 'research', label: 'Research' },
+  { id: 'ai-automation', label: 'No-code & low-code automation', short: 'Automation' },
+  { id: 'ai-ml', label: 'AI & ML engineering', short: 'AI & ML' },
+  { id: 'research', label: 'Research', short: 'Research' },
 ];
 
 // Sections that are built but switched off for now.

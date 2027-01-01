@@ -1,12 +1,14 @@
 ---
 import { plain } from '../lib/inline';
-interface Props { project: any; index: number }
-const { project, index } = Astro.props;
+interface Props { project: any; index: number; hidden?: boolean }
+const { project, index, hidden = false } = Astro.props;
 const d = project.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const num = String(d.order).padStart(2, '0');
+const num = String(index + 1).padStart(2, '0');
+const steps: any[] = d.flow.steps.length ? d.flow.steps : d.pipeline;
+const unit = d.flow.steps.length ? 'steps' : 'pipeline stages';
 ---
-<a href={`${base}/projects/${project.id}`} class:list={['card', { wide: d.featured }]} data-category={d.category} data-reveal data-delay={(index % 3) * 0.08}>
+<a href={`${base}/projects/${project.id}`} class:list={['card', { wide: d.featured, hidden }]} data-category={d.category} data-reveal data-delay={(index % 3) * 0.08}>
   <div class="top">
     <span class="num">No. {num}</span>
     <span class="arrow" aria-hidden="true">
@@ -16,10 +18,10 @@ const num = String(d.order).padStart(2, '0');
   <h3>{d.title}</h3>
   <p class="tagline">{plain(d.tagline)}</p>
   <div class="mini" aria-hidden="true">
-    {d.flow.steps.slice(0, 6).map((_: any, i: number) => (
-      <><span class="m-node" style={`--i:${i}`} />{i < Math.min(d.flow.steps.length, 6) - 1 && <span class="m-wire" style={`--i:${i}`} />}</>
+    {steps.slice(0, 6).map((_: any, i: number) => (
+      <><span class="m-node" style={`--i:${i}`} />{i < Math.min(steps.length, 6) - 1 && <span class="m-wire" style={`--i:${i}`} />}</>
     ))}
-    <span class="m-label">{d.flow.steps.length} steps</span>
+    <span class="m-label">{steps.length} {unit}</span>
   </div>
   <div class="stack">
     {d.stack.slice(0, 4).map((s: string) => <span class="chip">{s}</span>)}
@@ -37,7 +39,7 @@ const num = String(d.order).padStart(2, '0');
     content: ''; position: absolute; left: 30px; right: 30px; bottom: 0; height: 2px;
     background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 0.45s ease;
   }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgba(25, 27, 32, 0.3); border-color: #d3d7dd; }
+  .card:hover { transform: translateY(-2px); border-color: #b9bec6; }
   .card:hover::after { transform: scaleX(1); }
   .top { display: flex; justify-content: space-between; align-items: center; }
   .num { font-style: italic; font-size: 15px; color: var(--red); }

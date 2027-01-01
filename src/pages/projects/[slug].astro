@@ -3,21 +3,24 @@ import { getCollection } from 'astro:content';
 import { Code } from 'astro:components';
 import Base from '../../layouts/Base.astro';
 import Flow from '../../components/Flow.astro';
+import Pipeline from '../../components/Pipeline.astro';
+import NotebookView from '../../components/NotebookView.astro';
 import { inline, plain } from '../../lib/inline';
 import { categories } from '../../config';
 
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-  return all.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, prev: all[i - 1], next: all[i + 1] },
-  }));
+  return all.map((project) => {
+    const same = all.filter((p) => p.data.category === project.data.category);
+    const i = same.indexOf(project);
+    return { params: { slug: project.id }, props: { project, prev: same[i - 1], next: same[i + 1], index: i } };
+  });
 }
 
-const { project, prev, next } = Astro.props;
+const { project, prev, next, index } = Astro.props;
 const d = project.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const num = String(d.order).padStart(2, '0');
+const num = String(index + 1).padStart(2, '0');
 const category = categories.find((c) => c.id === d.category)?.label ?? d.category;
 const img = (src: string) => (src.startsWith('http') ? src : `${base}/${src.replace(/^\//, '')}`);
 
@@ -45,6 +48,16 @@ const blocks = [
       </div>
     </header>
 
+    {d.pipeline.length > 0 && (
+      <div class="wrap pipe-wrap" data-reveal><Pipeline stages={d.pipeline} /></div>
+    )}
+    {d.results.length > 0 && (
+      <section class="wrap results" data-reveal>
+        {d.results.map((r) => <div class="res"><span class="res-v">{r.value}</span><span class="res-l">{r.label}</span></div>)}
+      </section>
+    )}
+
+    {d.flow.steps.length > 0 && (
     <section class="wrap panel flow-panel" data-reveal data-flow-panel>
       <div class="panel-head">
         <span class="kicker">How the workflow runs</span>
@@ -55,6 +68,7 @@ const blocks = [
       </div>
       <Flow steps={d.flow.steps} routes={d.flow.routes} />
     </section>
+    )}
 
     <section class="wrap story">
       <p class="lead" data-reveal set:html={inline(d.what)} />
@@ -73,6 +87,13 @@ const blocks = [
         </div>
       ))}
     </section>
+
+    {d.notebook && (
+      <section class="wrap nb-section" data-reveal>
+        <div class="panel-head"><span class="kicker">The notebook, cell by cell</span></div>
+        <NotebookView file={d.notebook} colab={d.colab} title={d.notebook} />
+      </section>
+    )}
 
     {d.code.length > 0 && (
       <section class="wrap panel code-panel" data-reveal>
@@ -203,6 +224,14 @@ const blocks = [
   .block li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 12px; height: 1px; background: var(--red); }
 
   .code-panel { margin-top: 40px; }
+  .pipe-wrap { margin-top: 8px; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 18px; }
+  .res { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 2px; background: #fff; transition: transform 0.25s; }
+  .res:hover { transform: translateY(-2px); }
+  .res-v { font-family: var(--font-head); font-size: clamp(28px, 3vw, 36px); color: var(--red); line-height: 1.1; }
+  .res-l { font-size: 14px; color: var(--muted); }
+  .nb-section { margin-top: 56px; }
+  .nb-section .panel-head { margin-bottom: 14px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { font: 14.5px var(--font-body); color: var(--ink-2); background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; transition: all 0.2s; }
   .tab:hover { border-color: var(--accent); }
