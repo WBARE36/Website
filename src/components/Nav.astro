@@ -135,7 +135,7 @@ const [first, last] = site.name.split(' ');
   .collapse svg, .reopen svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .collapse:hover, .reopen:hover { background: var(--paper-2); color: var(--ink); border-color: var(--line-strong); }
   .collapse { position: absolute; top: 0; right: 0; }
-  .reopen { position: fixed; top: 16px; left: 16px; z-index: 61; background: var(--glass); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transform: translateX(-8px); transition: opacity 0.3s 0.15s, transform 0.3s 0.15s; }
+  .reopen { position: fixed; top: 16px; left: 16px; z-index: 61; background: var(--paper); opacity: 0; pointer-events: none; transform: translateX(-8px); transition: opacity 0.3s 0.15s, transform 0.3s 0.15s; }
   :global(.side-collapsed) .reopen { opacity: 1; pointer-events: auto; transform: none; }
   :global(.side-collapsed) .sidebar { transform: translateX(-102%); }
 
@@ -182,8 +182,8 @@ const [first, last] = site.name.split(' ');
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: 64px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 clamp(16px, 4vw, 32px); background: var(--glass);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+      padding: 0 clamp(16px, 4vw, 32px); background: var(--paper);
+      border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px -12px rgba(0,0,0,0.25);
     }
     .topbar .brand { display: flex; align-items: baseline; gap: 6px; }
     .topbar .first, .topbar .last { font-size: 21px; margin: 0; }
