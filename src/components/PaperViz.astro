@@ -85,7 +85,7 @@ const scenes: Record<string, Stage[]> = {};
     { label: 'Data', caption: 'Lightweight concrete beams, with a layer of engineered cementitious composite (ECC) at the bottom.',
       art: `${shadow(330, 236, 190, 18)}${beam}
         <path d="M${topPt[0]} ${topPt[1]} L 150 40" stroke="#191b20" stroke-width="1"/><text x="146" y="36" text-anchor="end" class="sm b">Lightweight concrete</text>
-        <path d="M${eccPt[0]} ${eccPt[1]} L 560 250" stroke="#ca2230" stroke-width="1"/><text x="564" y="254" class="sm b red">ECC layer</text><text x="564" y="270" class="tiny">fibre-reinforced</text>` },
+        <path d="M${eccPt[0]} ${eccPt[1]} L 560 246" stroke="#ca2230" stroke-width="1"/><text x="632" y="262" text-anchor="end" class="sm b red">ECC layer</text><text x="632" y="278" text-anchor="end" class="tiny">fibre-reinforced</text>` },
     { label: 'Method', caption: 'The beams are loaded in bending in the lab to measure their flexural strength.',
       art: `<rect x="120" y="30" width="20" height="236" fill="url(#steel-l)" stroke="#878d96"/><rect x="500" y="30" width="20" height="236" fill="url(#steel-l)" stroke="#878d96"/>
         <rect x="110" y="26" width="420" height="22" rx="3" fill="url(#steel-t)" stroke="#878d96"/><rect x="100" y="262" width="440" height="12" rx="2" fill="url(#dark-l)"/>
@@ -97,7 +97,7 @@ const scenes: Record<string, Stage[]> = {};
         <path d="M204 211 l-16 51 h32z M436 211 l-16 51 h32z" fill="url(#steel-l)" stroke="#878d96"/>
         <circle cx="320" cy="236" r="18" fill="#fff" stroke="#191b20" stroke-width="1.5"/><g class="needle2"><path d="M320 236 L320 222" stroke="#ca2230" stroke-width="2" stroke-linecap="round"/></g><circle cx="320" cy="236" r="2.5" fill="#191b20"/>
         <path d="M320 218 V 204" stroke="#191b20" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="352" y="120" class="sm">load</text><text x="344" y="256" class="tiny">deflection gauge</text><text x="560" y="150" class="sm b">Flexural test</text>` },
+        <text x="352" y="120" class="sm">load</text><text x="344" y="256" class="tiny">deflection gauge</text><text x="632" y="150" text-anchor="end" class="sm b">Flexural test</text>` },
     { label: 'Result', caption: 'Load and deflection are recorded up to failure, and the crack patterns are observed and compared.',
       art: `<rect x="40" y="120" width="280" height="40" fill="url(#conc-l)" stroke="#7f848a"/><rect x="40" y="120" width="280" height="40" fill="url(#speckle)"/><rect x="40" y="160" width="280" height="12" fill="url(#ecc-l)" stroke="#b3a283"/>
         ${[110, 140, 170, 200, 230, 255].map((x, i) => `<path class="crack" style="--d:${i * 0.25}s" d="M${x} 172 l3 -12 l-4 -9 l3 -10 l-2 -8" stroke="#191b20" stroke-width="1.3" fill="none"/>`).join('')}
@@ -107,32 +107,51 @@ const scenes: Record<string, Stage[]> = {};
   ];
 }
 
-// ---------- Delivery delays ----------
+// ---------- Delivery delays (industrial construction procurement) ----------
 {
+  const pipe = (x: number, y: number, len: number) => `<rect x="${x}" y="${y}" width="${len}" height="9" rx="4.5" fill="url(#steel-l)" stroke="#878d96" stroke-width=".8"/><ellipse cx="${x + len}" cy="${y + 4.5}" rx="2.5" ry="4.5" fill="#5d636b"/>`;
+  const valve = (x: number, y: number) => `<g><rect x="${x}" y="${y + 14}" width="26" height="16" rx="3" fill="url(#red-l)" stroke="#8f1822"/><rect x="${x - 6}" y="${y + 16}" width="6" height="12" fill="url(#steel-r)"/><rect x="${x + 26}" y="${y + 16}" width="6" height="12" fill="url(#steel-r)"/><path d="M${x + 13} ${y + 14} V${y + 4}" stroke="#5d636b" stroke-width="3"/><ellipse cx="${x + 13}" cy="${y + 3}" rx="11" ry="3" fill="none" stroke="#191b20" stroke-width="2.2"/></g>`;
+  const flange = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="13" fill="url(#steel-t)" stroke="#878d96"/><circle cx="${x}" cy="${y}" r="5" fill="#fcfcfd" stroke="#878d96"/>${[0, 1, 2, 3, 4, 5].map((k) => `<circle cx="${x + 9 * Math.cos((k * Math.PI) / 3)}" cy="${y + 9 * Math.sin((k * Math.PI) / 3)}" r="1.4" fill="#5d636b"/>`).join('')}`;
+  const drum = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="20" fill="url(#wood-l)" stroke="#8b5b30"/><circle cx="${x}" cy="${y}" r="13" fill="#2c3036"/><circle cx="${x}" cy="${y}" r="5" fill="url(#wood-t)"/>`;
   const truck = `<g>
       <rect x="0" y="62" width="150" height="14" rx="2" fill="url(#steel-l)" stroke="#878d96"/>
-      ${[[8, 30, 40, 32], [52, 22, 44, 40], [100, 34, 44, 28]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#wood-l)" stroke="#8b5b30" stroke-opacity=".6"/><path d="M${x} ${y + h / 2}h${w}M${x + w / 2} ${y}v${h}" stroke="#8b5b30" stroke-opacity=".35"/>`).join('')}
+      ${pipe(6, 52, 74)}${pipe(6, 42, 74)}${pipe(12, 32, 66)}${valve(92, 24)}${flange(112, 64 - 18)}${drum(136, 40)}
       <path d="M150 76 V34 a6 6 0 0 1 6 -6 h26 l18 22 v26 z" fill="url(#red-l)" stroke="#8f1822"/><path d="M160 36 h20 l12 14 h-32z" fill="#cfe0ea" stroke="#8f1822" stroke-width=".8"/>
       ${[24, 60, 124, 176].map((x) => `<g transform="translate(${x} 80)"><circle r="11" fill="#22252a"/><circle r="5" fill="url(#atom-M)"/><g class="spin"><path d="M-5 0h10M0 -5v10" stroke="#5d636b" stroke-width="1.4"/></g></g>`).join('')}
     </g>`;
-  const rows: [string, number, number, number][] = [['Order 1', 160, 130, 0], ['Order 2', 200, 110, 1], ['Order 3', 240, 150, 0], ['Order 4', 190, 120, 1], ['Order 5', 260, 100, 0]];
+  // industrial plant in the background: pipe rack, tanks, column
+  const plant = `<g opacity=".92">
+      <rect x="470" y="120" width="44" height="116" rx="4" fill="url(#steel-l)" stroke="#878d96"/><ellipse cx="492" cy="120" rx="22" ry="6" fill="url(#steel-t)" stroke="#878d96"/>
+      <rect x="524" y="150" width="60" height="86" rx="30" fill="url(#steel-l)" stroke="#878d96"/>
+      <rect x="596" y="84" width="16" height="152" rx="6" fill="url(#steel-r)" stroke="#878d96"/>
+      <path d="M440 176 H640 M440 196 H640" stroke="#5d636b" stroke-width="5"/><path d="M448 176 V236 M560 176 V236 M630 176 V236" stroke="#191b20" stroke-width="2"/>
+      <path d="M440 168 H640" stroke="#ca2230" stroke-width="3"/>
+    </g>`;
+  const types = ['Fitting', 'Valve', 'Pipe', 'Instrument', 'Flange', 'Electrical', 'Equipment', 'Steel structure'];
+  const vars = ['Manufacturer', 'Material', 'Material type', 'Quantity', 'Transport mode', 'Storage duration', 'Source country', 'Project size', 'Project location', 'Season'];
+  const models = ['CatBoost', 'XGBoost', 'Random Forest', 'LightGBM'];
   scenes.delays = [
-    { label: 'Data', caption: 'Procurement and logistics records for construction material deliveries.',
-      art: `<rect x="0" y="236" width="640" height="64" fill="url(#floor)"/><path d="M0 252 H640" stroke="#c9cdd3" stroke-width="2" stroke-dasharray="18 14"/>
-        <g opacity=".9"><path d="M560 236 V70 M574 236 V70 M500 70 H640 M500 64 H640" stroke="#191b20" stroke-width="2" fill="none"/><path d="M567 44 L500 64 M567 44 L640 64 M567 44 V70" stroke="#9aa0a8" stroke-width="1.2"/><rect x="500" y="70" width="18" height="12" fill="#191b20"/><path d="M600 70 V110" stroke="#191b20"/><rect x="590" y="110" width="20" height="8" fill="#ca2230"/>
-        <path d="M470 236 V150 H620 V236 M470 194 H620 M520 150 V236 M570 150 V236" stroke="#191b20" stroke-width="1.6" fill="none"/></g>
+    { label: 'Data', caption: '12,973 material delivery records from five large industrial construction projects in the Gulf region, ordered between 2016 and 2023. About 89.5% of deliveries were late.',
+      art: `<rect x="0" y="236" width="640" height="64" fill="url(#floor)"/><path d="M0 252 H640" stroke="#c9cdd3" stroke-width="2" stroke-dasharray="18 14"/>${plant}
         <g class="drive">${truck}</g>
-        <g class="float"><rect x="40" y="26" width="120" height="66" rx="8" fill="#fff" stroke="#dfe2e6" filter="url(#lift2)"/><text x="54" y="46" class="tiny b">Purchase order</text><path d="M54 58h88M54 68h70M54 78h80" stroke="#dfe2e6" stroke-width="3" stroke-linecap="round"/></g>
-        <g class="float2"><rect x="200" y="40" width="120" height="66" rx="8" fill="#fff" stroke="#dfe2e6" filter="url(#lift2)"/><text x="214" y="60" class="tiny b">Delivery record</text><path d="M214 72h88M214 82h60M214 92h76" stroke="#dfe2e6" stroke-width="3" stroke-linecap="round"/></g>` },
-    { label: 'Method', caption: 'Several ensemble machine learning models are trained on the records and compared side by side.',
-      art: `<rect x="30" y="50" width="150" height="190" rx="10" fill="#fff" stroke="#dfe2e6"/>${Array.from({ length: 8 }, (_, r) => `<g class="row" style="--d:${r * 0.1}s">${[0, 1, 2].map((c) => `<rect x="${42 + c * 44}" y="${66 + r * 21}" width="${c === 2 ? 26 : 36}" height="10" rx="3" fill="${c === 2 ? (r % 3 === 1 ? '#ca2230' : '#191b20') : '#dfe2e6'}"/>`).join('')}</g>`).join('')}
-        <text x="105" y="258" text-anchor="middle" class="tiny">delivery records</text>
-        ${[245, 355, 465].map((x, i) => `<g class="tree" style="--d:${i * 0.3}s"><path d="M${x} 70 L${x - 30} 120 M${x} 70 L${x + 30} 120 M${x - 30} 120 L${x - 40} 170 M${x - 30} 120 L${x - 18} 170 M${x + 30} 120 L${x + 40} 170 M${x + 30} 120 L${x + 18} 170" stroke="#9aa0a8" stroke-width="1.6" fill="none"/>${[[x, 70, 9], [x - 30, 120, 7], [x + 30, 120, 7], [x - 40, 170, 5], [x - 18, 170, 5], [x + 18, 170, 5], [x + 40, 170, 5]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" stroke="#191b20" stroke-width="1.6"/>`).join('')}<path d="M${x} 180 Q ${x} 220 550 226" stroke="#ca2230" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/></g>`).join('')}
-        <circle cx="570" cy="226" r="20" fill="#ca2230" class="pulse"/><text x="570" y="231" text-anchor="middle" class="tiny w b">vote</text><text x="570" y="268" text-anchor="middle" class="tiny">ensemble models compared</text>` },
-    { label: 'Result', caption: 'The models flag which material deliveries are likely to arrive late, before it happens.',
-      art: `<text x="40" y="40" class="sm b">Delivery schedule</text><path d="M150 52 V262" stroke="#191b20" stroke-width="1.3" stroke-dasharray="4 4"/><text x="150" y="278" text-anchor="middle" class="tiny">today</text>
-        ${rows.map(([n, x, w, late], i) => { const y = 56 + i * 40; return `<text x="40" y="${y + 18}" class="sm">${n}</text><rect x="${x}" y="${y + 4}" width="${w}" height="20" rx="5" fill="none" stroke="#9aa0a8" stroke-dasharray="4 3"/><rect class="bar2" style="--d:${i * 0.2}s" x="${x}" y="${y + 4}" width="${w + (late ? 70 : 0)}" height="20" rx="5" fill="${late ? '#ca2230' : '#191b20'}"/>${late ? `<g class="warn" style="--d:${i * 0.2 + 0.6}s"><path d="M${x + w + 82} ${y + 2} l10 18 h-20z" fill="#febc2e" stroke="#191b20" stroke-width="1"/><text x="${x + w + 82}" y="${y + 17}" text-anchor="middle" class="tiny b">!</text><text x="${x + w + 98}" y="${y + 18}" class="tiny red">likely late</text></g>` : ''}`; }).join('')}
-        <text x="600" y="40" text-anchor="end" class="tiny">dashed: planned · solid: predicted</text>` },
+        <g class="float"><rect x="24" y="18" width="184" height="58" rx="10" fill="#191b20" filter="url(#lift2)"/><text x="116" y="44" text-anchor="middle" class="big" style="font-size:22px">12,973</text><text x="116" y="64" text-anchor="middle" class="tiny w">delivery records · 5 projects</text></g>
+        <g transform="translate(228 22)">${types.map((n, i) => { const x = (i % 4) * 96, y = Math.floor(i / 4) * 30; return `<g class="row" style="--d:${i * 0.1}s"><rect x="${x}" y="${y}" width="90" height="24" rx="12" fill="#fff" stroke="#dfe2e6"/><text x="${x + 45}" y="${y + 16}" text-anchor="middle" class="tiny" style="fill:#191b20">${n}</text></g>`; }).join('')}</g>` },
+    { label: 'Method', caption: 'Ten procurement and logistics variables feed four ensemble models. Each is tuned with 5-fold cross-validation over five seeds on a stratified 80:20 split, then tested on unseen data. One task predicts whether a delivery will be late, the other predicts by how many days.',
+      art: `<text x="24" y="30" class="sm b">10 input variables</text>
+        ${vars.map((n, i) => `<g class="row" style="--d:${i * 0.08}s"><rect x="24" y="${42 + i * 24}" width="150" height="19" rx="9.5" fill="${i <= 2 || i === 6 || i === 7 ? '#fff0f1' : '#f3f4f6'}"/><text x="36" y="${55 + i * 24}" class="tiny" style="fill:#191b20">${n}</text></g>`).join('')}
+        ${vars.map((_, i) => `<path d="M176 ${51 + i * 24} C 230 ${51 + i * 24}, 230 150, 262 150" stroke="#c9cdd3" stroke-width="1" fill="none"/>`).join('')}
+        ${models.map((m, i) => `<g class="pop${(i % 3) + 1}"><rect x="264" y="${62 + i * 46}" width="132" height="36" rx="10" fill="${i < 2 ? '#191b20' : '#fff'}" stroke="#191b20"/><text x="330" y="${85 + i * 46}" text-anchor="middle" class="sm ${i < 2 ? 'w' : ''} b">${m}</text></g>`).join('')}
+        <path d="M400 130 C 430 130, 430 96, 458 96 M400 170 C 430 170, 430 204, 458 204" stroke="#ca2230" stroke-width="1.6" fill="none"/>
+        <rect x="460" y="70" width="160" height="56" rx="12" fill="#fff" stroke="#dfe2e6"/><text x="540" y="94" text-anchor="middle" class="sm b">Will it be late?</text><text x="540" y="112" text-anchor="middle" class="tiny">classification</text>
+        <rect x="460" y="178" width="160" height="56" rx="12" fill="#fff" stroke="#dfe2e6"/><text x="540" y="202" text-anchor="middle" class="sm b">How many days late?</text><text x="540" y="220" text-anchor="middle" class="tiny">regression</text>
+        <text x="330" y="262" text-anchor="middle" class="tiny">stratified 80:20 split · 5-fold CV × 5 seeds</text>` },
+    { label: 'Result', caption: 'CatBoost is the best classifier (ROC-AUC 0.958, balanced accuracy 0.903). XGBoost best forecasts delay length (R² 0.720, MAE 17.5 days). SHAP points to manufacturer, material characteristics, project size and source country. The result is an early warning at the purchase-order stage.',
+      art: `<g class="badge"><rect x="24" y="24" width="180" height="104" rx="14" fill="#191b20"/><text x="42" y="48" class="tiny w">CatBoost · will it be late?</text><text x="42" y="86" class="big">0.958</text><text x="42" y="108" class="tiny w">ROC-AUC · balanced acc. 0.903</text></g>
+        <g class="badge" style="animation-delay:.5s"><rect x="24" y="144" width="180" height="104" rx="14" fill="#ca2230"/><text x="42" y="168" class="tiny w">XGBoost · how many days?</text><text x="42" y="206" class="big">0.720</text><text x="42" y="228" class="tiny w">R² · MAE 17.5 days</text></g>
+        <text x="236" y="40" class="sm b">Most influential predictors (SHAP)</text>
+        ${['Manufacturer', 'Material characteristics', 'Project size', 'Source country'].map((n, i) => `<g class="row" style="--d:${i * 0.2}s"><rect x="236" y="${56 + i * 36}" width="336" height="28" rx="14" fill="${i < 2 ? '#fff0f1' : '#f3f4f6'}"/><circle cx="254" cy="${70 + i * 36}" r="5" fill="${i < 2 ? '#ca2230' : '#191b20'}"/><text x="268" y="${75 + i * 36}" class="sm">${n}</text></g>`).join('')}
+        <text x="572" y="208" text-anchor="end" class="tiny">material and manufacturer lead across models</text>
+        <g class="warn" style="--d:.4s"><rect x="236" y="214" width="336" height="44" rx="12" fill="#fff0f1" stroke="#ca2230"/><path d="M256 246 l10 -18 l10 18 z" fill="#febc2e" stroke="#191b20" stroke-width="1"/><text x="266" y="243" text-anchor="middle" class="tiny b">!</text><text x="286" y="241" class="sm">Early warning at the purchase-order stage</text></g>` },
   ];
 }
 
@@ -251,7 +270,7 @@ const stages = scenes[id];
 )}
 
 <style>
-  .viz { margin-top: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--white); overflow: hidden; }
+  .viz { margin-top: 14px; max-width: 760px; border-radius: 16px; border: 1px solid var(--line); background: var(--white); overflow: hidden; }
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); background: #fafbfc; }
   .tab { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 12px 16px 14px; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; color: var(--muted); transition: color 0.3s, background 0.3s; }
   .tab + .tab { border-left: 1px solid var(--line); }

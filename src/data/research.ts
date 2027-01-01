@@ -7,7 +7,7 @@ export const scholar = {
   hIndex: 2,
   interests: [
     { title: 'Agentic AI', text: 'AI agents that plan, use tools and finish multi-step work on their own.', icon: 'agent' },
-    { title: 'LLMs in construction automation', text: 'Language models that read project documents and drive everyday site and office tasks.', icon: 'llm' },
+    { title: 'LLM applications in construction automation', text: 'Language models that read project documents and drive everyday site and office tasks.', icon: 'llm' },
     { title: 'Construction robotics', text: 'Machines and robots that take on repetitive, heavy or risky work on site.', icon: 'robot' },
     { title: 'Project risk management', text: 'Data and machine learning that spot delays and risks before they cost money.', icon: 'risk' },
   ],
