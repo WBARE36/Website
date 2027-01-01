@@ -145,7 +145,7 @@ const data = JSON.stringify({ before, after, hub, tangles, people: people.map((p
     const load = root.querySelector<SVGGElement>('[data-ba-load]')!;
     const cap = root.querySelector<HTMLElement>('[data-ba-cap]')!;
     const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-ba-state]')];
-    const caps = ['Every task waits on a person: emails, spreadsheets and phone calls.', 'Agents read, route and report the routine work. People keep the decisions.', 'Drones, robots, the crane and the site team share one conversation and hand work to each other.'];
+    const caps = ['Every task waits on a person: emails, spreadsheets and phone calls.', 'Agents read, route and report the routine work. People keep the decisions.', 'Every agent reports to one coordinator, which routes each task to the right person.'];
     let state = 0;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let target = 0, t = 0, auto = true, last = performance.now(), since = 0, visible = false, raf = 0;
@@ -267,6 +267,13 @@ const data = JSON.stringify({ before, after, hub, tangles, people: people.map((p
   .stage3d :global(.abubble .who) { display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
   .stage3d :global(.abubble .who i) { width: 7px; height: 7px; border-radius: 50%; }
   .stage3d :global(.abubble .say) { display: block; min-height: 1.35em; }
+  .stage3d :global(.net) { fill: none; stroke-width: 1.2; stroke-dasharray: 2 6; opacity: 0.55; transition: opacity 0.3s; }
+  .stage3d :global(.net.to-agent) { stroke: #191b20; }
+  .stage3d :global(.net.to-human) { stroke: #ca2230; }
+  .stage3d :global(.net.hot) { opacity: 0; }
+  .stage3d :global(.atag.coord) { z-index: 2; border-color: #ca2230; background: #fff; font-size: 11px; padding: 4px 8px 4px 6px; }
+  .stage3d :global(.atag.human i) { background: transparent !important; border: 2px solid currentColor; width: 8px; height: 8px; }
+  .stage3d :global(.atag.human) { background: #191b20; color: #fff; border-color: #191b20; }
   @keyframes dash { to { stroke-dashoffset: -8; } }
   @keyframes pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
   @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
