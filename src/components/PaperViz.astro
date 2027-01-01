@@ -1,0 +1,211 @@
+---
+// Interactive visual abstract: three steps (data, method, result) drawn as small animated scenes.
+// Click a step, or let it play. Captions only state what each paper reports.
+interface Props { id: string }
+const { id } = Astro.props;
+
+type Stage = { label: string; caption: string; art: string };
+const scenes: Record<string, Stage[]> = {
+  lohc: [
+    { label: 'Data', caption: '10,345 dehydrogenation reaction pairs for liquid organic hydrogen carriers, taken from QM9-G4MP2.',
+      art: `<g class="spin-slow" style="transform-origin:70px 65px"><polygon class="bond" points="70,37 94,51 94,79 70,93 46,79 46,51"/>
+        <circle class="atom" cx="70" cy="37" r="5"/><circle class="atom" cx="94" cy="51" r="5"/><circle class="atom" cx="94" cy="79" r="5"/><circle class="atom" cx="70" cy="93" r="5"/><circle class="atom" cx="46" cy="79" r="5"/><circle class="atom" cx="46" cy="51" r="5"/></g>
+        <g class="float"><circle class="hot" cx="150" cy="58" r="8"/><circle class="hot" cx="166" cy="58" r="8"/><text x="158" y="90" text-anchor="middle">H₂</text></g>` },
+    { label: 'Method', caption: 'Reaction-aware dual-graph neural networks read both molecules in each reaction.',
+      art: `<g class="net"><path class="edge" d="M30 40 L60 70 L30 100 M60 70 L90 45 M60 70 L90 95"/><circle class="nd" style="--d:0s" cx="30" cy="40" r="7"/><circle class="nd" style="--d:.2s" cx="60" cy="70" r="7"/><circle class="nd" style="--d:.4s" cx="30" cy="100" r="7"/><circle class="nd" style="--d:.6s" cx="90" cy="45" r="7"/><circle class="nd" style="--d:.8s" cx="90" cy="95" r="7"/></g>
+        <path class="arrowln" d="M104 70 H124"/><path class="arrowhd" d="M120 64 L128 70 L120 76"/>
+        <g class="net"><path class="edge" d="M150 45 L180 70 L150 95 M180 70 L205 70"/><circle class="nd" style="--d:1s" cx="150" cy="45" r="7"/><circle class="nd" style="--d:1.2s" cx="180" cy="70" r="7"/><circle class="nd" style="--d:1.4s" cx="150" cy="95" r="7"/><circle class="nd" style="--d:1.6s" cx="205" cy="70" r="7"/></g>` },
+    { label: 'Result', caption: 'D-MPNN+XGB predicts reaction enthalpy with a test error of 3.70 kJ/mol (R² = 0.94). SHAP shows ΔLogP and learned embeddings matter most.',
+      art: `<path class="axis" d="M30 110 H200 M30 110 V20"/><path class="diag" d="M30 110 L195 25"/>
+        ${[[50,96],[68,88],[84,76],[100,71],[118,60],[134,52],[150,44],[170,35],[186,30]].map(([x,y],i)=>`<circle class="pt" style="--d:${i*0.12}s" cx="${x}" cy="${y}" r="4.5"/>`).join('')}
+        <text x="200" y="124" text-anchor="end" class="small">predicted vs true</text>` },
+  ],
+  delays: [
+    { label: 'Data', caption: 'Procurement and logistics records for construction material deliveries.',
+      art: `<path class="road" d="M10 100 H210"/><g class="drive"><rect class="truck" x="0" y="70" width="46" height="26" rx="3"/><rect class="cab2" x="46" y="78" width="16" height="18" rx="3"/><circle class="wheel" cx="12" cy="100" r="6"/><circle class="wheel" cx="52" cy="100" r="6"/></g>
+        <rect class="box" x="150" y="40" width="22" height="22"/><rect class="box" x="176" y="40" width="22" height="22"/><rect class="box hotfill" x="163" y="16" width="22" height="22"/>` },
+    { label: 'Method', caption: 'Several ensemble machine learning models are trained and compared side by side.',
+      art: `${[40,95,150].map((x,i)=>`<g class="tree" style="--d:${i*0.25}s"><path class="edge" d="M${x} 30 L${x-18} 60 M${x} 30 L${x+18} 60 M${x-18} 60 L${x-28} 88 M${x-18} 60 L${x-8} 88 M${x+18} 60 L${x+28} 88"/><circle class="nd" cx="${x}" cy="30" r="6"/><circle class="nd" cx="${x-18}" cy="60" r="5"/><circle class="nd" cx="${x+18}" cy="60" r="5"/></g>`).join('')}
+        <path class="edge dashed" d="M40 100 Q 95 125 190 110 M95 100 Q 140 120 190 110 M150 100 Q 170 112 190 110"/><circle class="hot pulse" cx="195" cy="110" r="9"/>` },
+    { label: 'Result', caption: 'A model that flags which material deliveries are likely to arrive late.',
+      art: `<path class="axis" d="M20 80 H205"/>${[40,75,110,145,180].map((x,i)=>`<g class="flag ${i===1||i===3?'late':''}" style="--d:${i*0.2}s"><path class="pole" d="M${x} 80 V40"/><path class="cloth" d="M${x} 40 h22 l-6 8 l6 8 h-22z"/></g>`).join('')}
+        <text x="20" y="110" class="small">on time</text><text x="120" y="110" class="small hottext">likely late</text>` },
+  ],
+  ammonia: [
+    { label: 'Data', caption: 'Catalyst data for ammonia decomposition, expanded with synthetic data augmentation.',
+      art: `${Array.from({length:18},(_,i)=>{const x=35+(i%6)*30,y=30+Math.floor(i/6)*32;const syn=i%3===2;return `<circle class="${syn?'syn':'real'}" style="--d:${i*0.08}s" cx="${x}" cy="${y}" r="7"/>`;}).join('')}
+        <text x="35" y="128" class="small">real</text><text x="110" y="128" class="small hottext">synthetic</text>` },
+    { label: 'Method', caption: 'Multiple machine learning models are compared, each with hyperparameter tuning.',
+      art: `<path class="axis" d="M25 110 H205"/>${[45,85,125,165].map((x,i)=>`<rect class="bar ${i===2?'hotfill':''}" style="--d:${i*0.2}s" x="${x}" y="30" width="24" height="80"/>`).join('')}
+        <g class="knob"><path class="axis" d="M40 18 H200"/><circle class="hot slide" cx="60" cy="18" r="6"/></g>` },
+    { label: 'Result', caption: 'Data-driven guidance for optimizing catalysts that split ammonia into nitrogen and hydrogen.',
+      art: `<g class="mol2"><circle class="atom big" cx="40" cy="65" r="12"/><circle class="atom" cx="22" cy="50" r="6"/><circle class="atom" cx="58" cy="50" r="6"/><circle class="atom" cx="40" cy="86" r="6"/><text x="40" y="115" text-anchor="middle">NH₃</text></g>
+        <path class="arrowln" d="M78 65 H112"/><path class="arrowhd" d="M108 59 L116 65 L108 71"/>
+        <g class="float"><circle class="atom big" cx="142" cy="55" r="10"/><circle class="atom big" cx="160" cy="55" r="10"/><text x="151" y="84" text-anchor="middle">N₂</text></g>
+        <g class="float2"><circle class="hot" cx="188" cy="55" r="7"/><circle class="hot" cx="202" cy="55" r="7"/><text x="195" y="84" text-anchor="middle">H₂</text></g>` },
+  ],
+  hackathon: [
+    { label: 'Data', caption: 'Teams from the 2025 Large Language Model Hackathon for materials science and chemistry.',
+      art: `<path class="edge" d="M60 40 L110 70 L160 40 M60 100 L110 70 L160 100 M60 40 L60 100 M160 40 L160 100"/>${[[60,40],[160,40],[60,100],[160,100],[110,70],[195,70],[25,70]].map(([x,y],i)=>`<circle class="nd person" style="--d:${i*0.15}s" cx="${x}" cy="${y}" r="9"/>`).join('')}<path class="edge" d="M25 70 L60 40 M25 70 L60 100 M195 70 L160 40 M195 70 L160 100"/>` },
+    { label: 'Method', caption: 'Large language models applied to real problems in materials science and chemistry.',
+      art: `<path class="bubble" d="M20 25 h100 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-60 l-18 16 v-16 h-22 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z"/><path class="typing" d="M35 45 H110 M35 62 H90"/>
+        <path class="flask" d="M165 25 v30 l-22 40 a8 8 0 0 0 7 12 h50 a8 8 0 0 0 7 -12 l-22 -40 v-30 M160 25 h30"/><path class="liquid" d="M150 90 h50 l6 10 a6 6 0 0 1 -5 8 h-52 a6 6 0 0 1 -5 -8z"/><circle class="hot bubble-up" cx="172" cy="92" r="3"/><circle class="hot bubble-up" style="animation-delay:.7s" cx="182" cy="96" r="2.5"/>` },
+    { label: 'Result', caption: 'A shared paper on what the hackathon projects achieved, from knowledge to action.',
+      art: `<rect class="doc" x="60" y="15" width="90" height="110" rx="6"/><path class="typing" d="M75 38 H135 M75 54 H135 M75 70 H120 M75 86 H130"/><circle class="hot pulse" cx="150" cy="110" r="16"/><path class="tick" d="M143 110 l5 5 l9 -10"/>` },
+  ],
+  epd: [
+    { label: 'Data', caption: '333 verified EPD records for brick (110), concrete block (119) and wood (104) from 23 European countries.',
+      art: `${[['Brick',110,'hotfill'],['Block',119,''],['Wood',104,'wood']].map(([n,v,c],i)=>`<g><rect class="bar ${c}" style="--d:${i*0.2}s" x="${35+i*60}" y="${115-(v as number)*0.75}" width="40" height="${(v as number)*0.75}"/><text x="${55+i*60}" y="${108-(v as number)*0.75}" text-anchor="middle" class="small">${v}</text><text x="${55+i*60}" y="130" text-anchor="middle" class="small">${n}</text></g>`).join('')}` },
+    { label: 'Method', caption: 'Ten indicators combined into one burden index, then logistic regression, SVM and random forest compared.',
+      art: `<path class="gauge" d="M40 105 A70 70 0 0 1 180 105"/><path class="gauge low" d="M40 105 A70 70 0 0 1 75 45"/><path class="gauge high" d="M145 45 A70 70 0 0 1 180 105"/><g class="needle"><path d="M110 105 L110 48"/><circle cx="110" cy="105" r="6"/></g>
+        <text x="45" y="124" class="small">Low</text><text x="96" y="124" class="small">Medium</text><text x="160" y="124" class="small">High</text>` },
+    { label: 'Result', caption: 'All three models reach 0.940 accuracy. Durability, embodied energy and fossil global warming potential matter most.',
+      art: `${['Low','Medium','High'].map((n,i)=>`<g><rect class="bin" x="${25+i*62}" y="70" width="52" height="42" rx="4"/><text x="${51+i*62}" y="128" text-anchor="middle" class="small">${n}</text><circle class="${i===2?'hot':'atom'} drop" style="--d:${i*0.4}s" cx="${51+i*62}" cy="20" r="6"/></g>`).join('')}
+        <text x="110" y="40" text-anchor="middle" class="big-num">0.940</text>` },
+  ],
+  ecc: [
+    { label: 'Data', caption: 'Lightweight concrete beams, with a layer of engineered cementitious composite (ECC).',
+      art: `<rect class="concrete" x="30" y="40" width="160" height="50" rx="2"/>${Array.from({length:14},(_,i)=>`<circle class="agg" cx="${42+(i%7)*22}" cy="${54+Math.floor(i/7)*18}" r="${3+(i%3)}"/>`).join('')}<rect class="ecc" x="30" y="90" width="160" height="12"/><text x="196" y="100" class="small hottext">ECC</text>` },
+    { label: 'Method', caption: 'Beams are loaded in the lab to measure their flexural strength.',
+      art: `<path class="beam"><animate attributeName="d" dur="2.2s" repeatCount="indefinite" values="M25 70 Q110 70 195 70;M25 70 Q110 88 195 70;M25 70 Q110 70 195 70"/></path>
+        <path class="support" d="M40 76 l-10 18 h20z M180 76 l-10 18 h20z"/><g class="press"><path class="arrowln" d="M110 18 V52"/><path class="arrowhd" d="M104 46 L110 56 L116 46"/></g><text x="122" y="30" class="small">load</text>` },
+    { label: 'Result', caption: 'The study compares how the ECC layer changes flexural strength and cracking.',
+      art: `<rect class="concrete" x="30" y="40" width="160" height="50" rx="2"/><rect class="ecc" x="30" y="90" width="160" height="12"/>
+        ${[70,95,120,145].map((x,i)=>`<path class="crack" style="--d:${i*0.3}s" d="M${x} 102 l4 -14 l-5 -10 l4 -12"/>`).join('')}<text x="110" y="124" text-anchor="middle" class="small">crack pattern is observed and compared</text>` },
+  ],
+};
+const stages = scenes[id];
+---
+{stages && (
+  <div class="viz" data-viz>
+    <div class="stages">
+      {stages.map((s, i) => (
+        <>
+          <button class:list={['stage', { on: i === 0 }]} data-stage={i} aria-label={`${s.label}: ${s.caption}`}>
+            <span class="s-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="s-label">{s.label}</span>
+            <svg viewBox="0 0 220 135" set:html={s.art} />
+          </button>
+          {i < stages.length - 1 && <span class="flowline" aria-hidden="true"><i /><i /><i /></span>}
+        </>
+      ))}
+    </div>
+    <p class="caption" data-caption aria-live="polite">{stages[0].caption}</p>
+    <template data-captions>{JSON.stringify(stages.map((s) => s.caption))}</template>
+  </div>
+)}
+
+<style>
+  .viz { margin-top: 12px; padding: 18px; border-radius: 14px; background: var(--paper-2); }
+  .stages { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: center; }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 12px 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--white); cursor: pointer; text-align: left; opacity: 0.55; filter: grayscale(0.6); transition: opacity 0.35s, filter 0.35s, border-color 0.35s, transform 0.35s, box-shadow 0.35s; font: inherit; }
+  .stage:hover { opacity: 0.85; }
+  .stage.on { opacity: 1; filter: none; border-color: var(--red); transform: translateY(-3px); box-shadow: 0 16px 34px -22px rgba(202, 34, 48, 0.45); }
+  .s-num { font-style: italic; font-size: 13px; color: var(--red); }
+  .s-label { font-family: var(--font-head); font-size: 19px; color: var(--ink); }
+  .stage svg { width: 100%; height: auto; display: block; margin-top: 4px; }
+  .flowline { display: flex; justify-content: center; gap: 4px; }
+  .flowline i { width: 5px; height: 5px; border-radius: 50%; background: #c9cdd3; animation: hop 1.2s infinite; }
+  .flowline i:nth-child(2) { animation-delay: 0.15s; }
+  .flowline i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes hop { 0%, 100% { background: #c9cdd3; transform: none; } 30% { background: var(--red); transform: translateY(-3px); } }
+  .caption { margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--ink-2); min-height: 3.2em; animation: fadein 0.4s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+
+  /* shared drawing styles */
+  .viz :global(text) { font: 13px var(--font-body); fill: var(--ink); }
+  .viz :global(.small) { font-size: 11px; fill: var(--muted); }
+  .viz :global(.hottext) { fill: var(--red); }
+  .viz :global(.big-num) { font: 700 22px var(--font-head); fill: var(--ink); }
+  .viz :global(.bond), .viz :global(.edge), .viz :global(.axis), .viz :global(.road), .viz :global(.pole), .viz :global(.bubble), .viz :global(.flask), .viz :global(.doc), .viz :global(.gauge), .viz :global(.support), .viz :global(.bin) { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .viz :global(.edge) { stroke: #9aa0a8; stroke-width: 1.3; }
+  .viz :global(.dashed) { stroke-dasharray: 3 4; }
+  .viz :global(.atom) { fill: var(--ink); }
+  .viz :global(.atom.big) { fill: #454950; }
+  .viz :global(.hot), .viz :global(.hotfill) { fill: var(--red); }
+  .viz :global(.nd) { fill: #fff; stroke: var(--ink); stroke-width: 1.6; animation: glow 2.4s infinite; animation-delay: var(--d); }
+  @keyframes glow { 0%, 60%, 100% { fill: #fff; } 15% { fill: var(--red); } }
+  .viz :global(.arrowln) { stroke: var(--red); stroke-width: 2; fill: none; }
+  .viz :global(.arrowhd) { stroke: var(--red); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .viz :global(.diag) { stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
+  .viz :global(.pt) { fill: var(--ink); animation: popin 3s infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+  @keyframes popin { 0% { transform: scale(0); } 15%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+  .viz :global(.float) { animation: float 2.6s ease-in-out infinite; }
+  .viz :global(.float2) { animation: float 2.6s ease-in-out infinite 0.6s; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  .viz :global(.spin-slow) { animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .viz :global(.truck) { fill: var(--ink); }
+  .viz :global(.cab2) { fill: #454950; }
+  .viz :global(.wheel) { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  .viz :global(.box) { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+  .viz :global(.box.hotfill) { fill: var(--red); stroke: var(--red); }
+  .viz :global(.drive) { animation: drive 4s linear infinite; }
+  @keyframes drive { from { transform: translateX(-70px); } to { transform: translateX(150px); } }
+  .viz :global(.tree) { animation: nod 2.4s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: top; }
+  @keyframes nod { 50% { transform: translateY(-3px); } }
+  .viz :global(.pulse) { animation: pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 50% { transform: scale(1.18); } }
+  .viz :global(.flag .cloth) { fill: var(--ink); }
+  .viz :global(.flag.late .cloth) { fill: var(--red); }
+  .viz :global(.flag) { animation: wave 2s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes wave { 50% { transform: translateY(-3px); } }
+  .viz :global(.real) { fill: var(--ink); }
+  .viz :global(.syn) { fill: #fff; stroke: var(--red); stroke-width: 1.6; stroke-dasharray: 3 3; animation: blinkin 2.4s infinite; animation-delay: var(--d); }
+  @keyframes blinkin { 0%, 100% { opacity: 0.2; } 40%, 70% { opacity: 1; } }
+  .viz :global(.bar) { fill: #c4c8ce; animation: tune 2.6s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: bottom; }
+  .viz :global(.bar.hotfill) { fill: var(--red); }
+  .viz :global(.bar.wood) { fill: #8a6d4f; }
+  @keyframes tune { 50% { transform: scaleY(0.82); } }
+  .viz :global(.slide) { animation: slide 2.6s ease-in-out infinite; }
+  @keyframes slide { 50% { transform: translateX(110px); } }
+  .viz :global(.typing) { fill: none; stroke: #9aa0a8; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 80; animation: type 2.4s ease-in-out infinite; }
+  @keyframes type { 0% { stroke-dashoffset: 80; } 60%, 100% { stroke-dashoffset: 0; } }
+  .viz :global(.liquid) { fill: var(--red-soft); stroke: none; }
+  .viz :global(.bubble-up) { animation: rise 1.8s ease-in infinite; }
+  @keyframes rise { to { transform: translateY(-30px); opacity: 0; } }
+  .viz :global(.tick) { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .viz :global(.person) { fill: #fff; }
+  .viz :global(.gauge) { stroke-width: 10; stroke: #e3e5e9; }
+  .viz :global(.gauge.low) { stroke: #c4c8ce; }
+  .viz :global(.gauge.high) { stroke: var(--red); }
+  .viz :global(.needle path) { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .viz :global(.needle circle) { fill: var(--ink); }
+  .viz :global(.needle) { transform-origin: 110px 105px; animation: needle 3s ease-in-out infinite; }
+  @keyframes needle { 0%, 100% { transform: rotate(-55deg); } 50% { transform: rotate(50deg); } }
+  .viz :global(.drop) { animation: drop 2.4s ease-in infinite; animation-delay: var(--d); }
+  @keyframes drop { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70%, 100% { transform: translateY(70px); opacity: 1; } }
+  .viz :global(.concrete) { fill: #d9dce1; stroke: var(--ink); stroke-width: 1.4; }
+  .viz :global(.agg) { fill: #b7bcc3; }
+  .viz :global(.ecc) { fill: var(--red); }
+  .viz :global(.beam) { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; }
+  .viz :global(.support) { fill: #fff; }
+  .viz :global(.press) { animation: press 2.2s ease-in-out infinite; }
+  @keyframes press { 50% { transform: translateY(8px); } }
+  .viz :global(.crack) { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 40; stroke-dashoffset: 40; animation: crack 3s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes crack { 30%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }
+
+  @media (max-width: 760px) {
+    .stages { grid-template-columns: 1fr; gap: 8px; }
+    .flowline { transform: rotate(90deg); height: 16px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-viz]').forEach((viz) => {
+    const stages = [...viz.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+    const cap = viz.querySelector<HTMLElement>('[data-caption]')!;
+    const captions: string[] = JSON.parse(viz.querySelector('template')!.innerHTML);
+    let cur = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const show = (i: number) => {
+      cur = i;
+      stages.forEach((s, k) => s.classList.toggle('on', k === i));
+      cap.textContent = captions[i];
+      cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = '';
+    };
+    const start = () => { clearInterval(timer); timer = setInterval(() => show((cur + 1) % stages.length), 3600); };
+    stages.forEach((s, i) => s.addEventListener('click', () => { show(i); start(); }));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else clearInterval(timer); }, { threshold: 0.4 }).observe(viz);
+  });
+</script>

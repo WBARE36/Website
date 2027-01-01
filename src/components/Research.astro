@@ -1,5 +1,6 @@
 ---
 import { papers, scholar } from '../data/research';
+import PaperViz from './PaperViz.astro';
 
 const firstAuthor = papers.filter((p) => p.firstAuthor).length;
 const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>');
@@ -100,10 +101,16 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
               <span class="venue">{p.venue}</span>
               <div class="row">
                 <span class="tags">{p.tags.map((t) => <span class="chip">{t}</span>)}</span>
+                <span class="actions">
+                <button class:list={['viz-btn', { open: i === 0 }]} data-viz-toggle aria-expanded={i === 0 ? 'true' : 'false'}>
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>Visual abstract
+                </button>
                 <button class="cite-btn" data-cite-toggle aria-expanded="false">
                   <svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6" /></svg>Cite
                 </button>
+                </span>
               </div>
+              <div class="viz-wrap" hidden={i !== 0}><PaperViz id={p.viz} /></div>
               <div class="cite" hidden>
                 <p class="cite-text">{p.cite}</p>
                 <button class="copy-cite" data-copy-cite>Copy APA</button>
@@ -180,7 +187,13 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .cite-btn:hover, .cite-btn[aria-expanded='true'] { border-color: var(--red); color: var(--red); }
   .cite-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .cite { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--paper-2); border-left: 3px solid var(--red); display: flex; gap: 14px; align-items: flex-start; animation: drop 0.3s ease; }
-  .cite[hidden] { display: none; }
+  .cite[hidden], .viz-wrap[hidden] { display: none; }
+  .actions { display: flex; gap: 8px; }
+  .viz-btn { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--font-body); color: var(--red); background: var(--red-soft); border: 1px solid transparent; border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: all 0.2s; }
+  .viz-btn:hover { border-color: var(--red); }
+  .viz-btn.open { background: var(--red); color: #fff; }
+  .viz-btn svg { width: 12px; height: 12px; fill: currentColor; transition: transform 0.3s; }
+  .viz-btn.open svg { transform: rotate(90deg); }
   @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
   .cite-text { flex: 1; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
   .copy-cite { flex-shrink: 0; font: 13px var(--font-body); color: #fff; background: var(--ink); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
@@ -215,6 +228,15 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
       const box = btn.closest('.main')?.querySelector<HTMLElement>('.cite');
       if (!box) return;
       box.hidden = !box.hidden;
+      btn.setAttribute('aria-expanded', String(!box.hidden));
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-viz-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.main')?.querySelector<HTMLElement>('.viz-wrap');
+      if (!box) return;
+      box.hidden = !box.hidden;
+      btn.classList.toggle('open', !box.hidden);
       btn.setAttribute('aria-expanded', String(!box.hidden));
     });
   });

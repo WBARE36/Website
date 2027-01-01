@@ -22,6 +22,7 @@ export interface Paper {
   link: string;
   citedBy?: number;
   cite: string;
+  viz: string;
   firstAuthor?: boolean;
   tags: string[];
 }
@@ -34,6 +35,7 @@ export const papers: Paper[] = [
     year: 2026,
     type: 'Journal article',
     link: 'https://www.sciencedirect.com/science/article/pii/S2210271X26003919',
+    viz: 'lohc',
     cite: 'Maruf, M. H., Billah, W., Siddiqui, M. A. S., Rahman, M., & Shaikh, M. N. (2026). Interpretable reaction-aware graph learning for rapid screening of liquid organic hydrogen carriers. Computational and Theoretical Chemistry, 1266, 116047.',
     tags: ['Graph learning', 'Hydrogen storage'],
   },
@@ -44,6 +46,7 @@ export const papers: Paper[] = [
     year: 2026,
     type: 'Journal article',
     link: 'https://www.tandfonline.com/doi/abs/10.1080/15623599.2026.2708230',
+    viz: 'delays',
     cite: 'Billah, W., Alshibani, A., Mohammed, A., Alkhalifah, M., Ghaithan, A. M., & Khan, S. H. (2026). Comparative analysis of ensemble machine learning models for predicting material delivery delays in construction procurement and logistics. International Journal of Construction Management, 1-27. https://doi.org/10.1080/15623599.2026.2708230',
     citedBy: 1,
     firstAuthor: true,
@@ -56,6 +59,7 @@ export const papers: Paper[] = [
     year: 2026,
     type: 'Journal article',
     link: 'https://www.sciencedirect.com/science/article/pii/S246882312600235X',
+    viz: 'ammonia',
     cite: 'Siddiqui, M. A. S., Ahmed, R. U., Shuvo, S. A., Hossain, M. S., Mahmud, S., Rahman, M. M., Billah, W., Yasmin, M. N., & Fauzan, J. N. (2026). Machine learning-driven optimization of ammonia decomposition catalysts: A multi-model comparative study with hyperparameter tuning and synthetic data augmentation. Molecular Catalysis, 599, 115935.',
     citedBy: 4,
     tags: ['Machine learning', 'Catalysis'],
@@ -67,6 +71,7 @@ export const papers: Paper[] = [
     year: 2026,
     type: 'Preprint',
     link: 'https://ui.adsabs.harvard.edu/abs/2026arXiv260503205R/abstract',
+    viz: 'hackathon',
     cite: 'Roy, A., Shen, K., MacBride, A., Oladipupo, A., Taskeen, M., Treyde, W., et al. (2026). From knowledge to action: Outcomes of the 2025 Large Language Model (LLM) Hackathon for Applications in Materials Science and Chemistry. arXiv preprint arXiv:2605.03205.',
     citedBy: 5,
     tags: ['LLMs', 'Materials science'],
@@ -78,6 +83,7 @@ export const papers: Paper[] = [
     year: 2026,
     type: 'Journal article',
     link: 'https://www.sciencedirect.com/science/article/pii/S2666049026000447',
+    viz: 'epd',
     cite: 'Billah, W., Abdou, A. A., & Budaiwi, I. M. (2026). A data-driven framework for environmental impact assessment of building materials using environmental product declarations. Current Research in Environmental Sustainability, 12, 100376.',
     firstAuthor: true,
     tags: ['Data-driven', 'Sustainability'],
@@ -89,6 +95,7 @@ export const papers: Paper[] = [
     year: 2024,
     type: 'Conference paper',
     link: 'https://iccesd.kuet.ac.bd/2024/Papers/274.pdf',
+    viz: 'ecc',
     cite: 'Billah, W., Alam, M. T., & Ahmed, F. (2024). An experimental study on flexural strength behavior of lightweight concrete using ECC layer. Paper presented at ICCESD 2024, KUET, Bangladesh.',
     firstAuthor: true,
     tags: ['Concrete', 'Experimental'],
