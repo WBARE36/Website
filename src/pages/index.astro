@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import LiveCanvas from '../components/LiveCanvas.astro';
+import Research from '../components/Research.astro';
 import { site, categories } from '../config';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -32,6 +33,9 @@ const links = [
       </div>
     </div>
   </section>
+
+  <!-- About me will go here later, above Research -->
+  <Research />
 
   <!-- Numbers -->
   <section class="wrap">
@@ -103,7 +107,7 @@ const links = [
   .caret { display: inline-block; width: 3px; height: 0.78em; margin-left: 4px; background: var(--red); vertical-align: -0.04em; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 0; border-bottom: 1px solid var(--line); }
+  .stats { margin-top: 90px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 0; border-bottom: 1px solid var(--line); }
   .stat { padding: 32px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: var(--ink-2); font-size: 16px; }
   .stat + .stat { border-left: 1px solid var(--line); }
   .big { font-family: var(--font-head); font-size: 56px; line-height: 1; color: var(--ink); }

@@ -9,6 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <span class="name">{site.name}</span>
     </a>
     <nav class="links">
+      <a href={`${base}/#research`}>Research</a>
       <a href={`${base}/#projects`}>Projects</a>
       <a href={`${base}/#toolkit`}>Toolkit</a>
       {sections.certificates && <a href={`${base}/certificates`}>Certificates</a>}
@@ -37,5 +38,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .name { display: none; }
     .links { gap: 18px; font-size: 15px; }
     .links a[href$='#toolkit'] { display: none; }
+    .links { gap: 14px; }
   }
 </style>

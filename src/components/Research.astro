@@ -1,0 +1,93 @@
+---
+import { papers, scholar } from '../data/research';
+
+const firstAuthor = papers.filter((p) => p.firstAuthor).length;
+const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>');
+---
+<section class="section research" id="research">
+  <div class="wrap">
+    <div class="section-head">
+      <div data-reveal>
+        <p class="kicker">Research</p>
+        <h2>Where machine learning meets the built world</h2>
+      </div>
+      <a href={scholar.url} target="_blank" rel="noopener" class="btn" data-reveal>Google Scholar ↗</a>
+    </div>
+
+    <p class="lede" data-reveal>
+      Alongside the automation work, I publish research on machine learning for construction, building materials and chemistry, with a focus on generative AI in construction and sustainable building materials.
+    </p>
+
+    <div class="numbers" data-reveal>
+      <div><span class="n">{papers.length}</span><span>publications</span></div>
+      <div><span class="n">{firstAuthor}</span><span>as first author</span></div>
+      <div><span class="n">{scholar.citations}</span><span>citations</span></div>
+      <div><span class="n">{scholar.hIndex}</span><span>h-index</span></div>
+    </div>
+
+    <ol class="papers">
+      {papers.map((p, i) => (
+        <li data-reveal data-delay={Math.min(i, 3) * 0.05}>
+          <a href={p.link} target="_blank" rel="noopener" class="paper">
+            <span class="year">{p.year}</span>
+            <span class="main">
+              <span class="meta">
+                <span class="type">{p.type}</span>
+                {p.firstAuthor && <span class="first">First author</span>}
+                {p.citedBy ? <span class="cites">Cited by {p.citedBy}</span> : null}
+              </span>
+              <span class="title">{p.title}</span>
+              <span class="authors" set:html={bold(p.authors)} />
+              <span class="venue">{p.venue}</span>
+              <span class="tags">{p.tags.map((t) => <span class="chip">{t}</span>)}</span>
+            </span>
+            <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .research { background: var(--white); }
+  .lede { max-width: 760px; font-size: 19px; color: var(--ink-2); margin: -16px 0 36px; }
+  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 36px; }
+  .numbers div { padding: 22px 24px; display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 15px; }
+  .numbers div + div { border-left: 1px solid var(--line); }
+  .n { font-family: var(--font-head); font-size: 44px; line-height: 1; color: var(--ink); }
+
+  .papers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .paper {
+    position: relative; display: grid; grid-template-columns: 70px 1fr 40px; gap: 20px; align-items: start;
+    padding: 24px 26px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .paper::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--red); transform: scaleY(0); transition: transform 0.35s ease; }
+  .paper:hover { transform: translateX(4px); box-shadow: 0 18px 40px -26px rgba(25, 27, 32, 0.35); border-color: #d3d7dd; }
+  .paper:hover::before { transform: scaleY(1); }
+  .year { font-family: var(--font-head); font-size: 28px; line-height: 1.1; color: var(--red); }
+  .main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .type { font-style: italic; color: var(--muted); }
+  .first { color: #fff; background: var(--ink); border-radius: 999px; padding: 0 9px; }
+  .cites { color: var(--red); background: var(--red-soft); border-radius: 999px; padding: 0 9px; }
+  .title { font-family: var(--font-head); font-size: 23px; line-height: 1.25; color: var(--ink); }
+  .authors { font-size: 15px; color: var(--ink-2); }
+  .venue { font-size: 15px; font-style: italic; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tags .chip { font-size: 12.5px; padding: 2px 10px; background: var(--paper-2); border-color: transparent; }
+  .go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); color: var(--ink-2); transition: all 0.3s; }
+  .go svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .paper:hover .go { background: var(--red); border-color: var(--red); color: #fff; transform: rotate(45deg); }
+
+  @media (max-width: 760px) {
+    .numbers { grid-template-columns: repeat(2, 1fr); }
+    .numbers div:nth-child(3) { border-left: 0; }
+    .numbers div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .paper { grid-template-columns: 1fr; gap: 8px; padding: 20px; }
+    .go { display: none; }
+    .year { font-size: 22px; }
+    .title { font-size: 20px; }
+  }
+</style>
