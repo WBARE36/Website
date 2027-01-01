@@ -1,86 +1,113 @@
 ---
-// A small n8n-style canvas that "runs" on its own: a lead comes in, the AI reads it,
+// A small n8n-style canvas that runs on its own: a lead comes in, the AI reads it,
 // an IF node decides, and the lead lands in Slack or Sheets while a log writes itself.
+// Visitors can also type their own message and watch it go through.
 ---
 <div class="live" data-live>
   <div class="bar">
     <span class="dots"><i /><i /><i /></span>
     <span class="title">lead-triage.workflow</span>
     <span class="status" data-status><span class="pip" />Idle</span>
-    <button class="run" data-run aria-label="Run the workflow">
+    <button class="run" data-run aria-label="Run the workflow with a sample lead">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg> Run
     </button>
   </div>
 
-  <div class="body">
-    <svg class="canvas" viewBox="0 0 1000 310" role="img" aria-label="Animated workflow: new lead, AI agent, decision, Slack or Google Sheets">
-      <defs>
-        <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="1.5" r="1.2" fill="#d9dce1" />
-        </pattern>
-        <filter id="lift" x="-20%" y="-20%" width="140%" height="160%">
-          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#191b20" flood-opacity="0.10" />
-        </filter>
-      </defs>
-      <rect width="1000" height="310" fill="url(#grid)" />
+  <svg class="canvas" viewBox="0 0 1000 300" role="img" aria-label="Animated workflow: new lead, AI agent, decision, Slack or Google Sheets">
+    <defs>
+      <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="1.5" cy="1.5" r="1.2" fill="#d9dce1" />
+      </pattern>
+      <filter id="lift" x="-20%" y="-20%" width="140%" height="160%">
+        <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#191b20" flood-opacity="0.10" />
+      </filter>
+    </defs>
+    <rect width="1000" height="300" fill="url(#grid)" />
 
-      <!-- connectors -->
-      <path class="wire" id="w1" d="M200 150 C 240 150, 240 150, 280 150" />
-      <path class="wire" id="w2" d="M440 150 C 480 150, 480 150, 520 150" />
-      <path class="wire" id="w3" d="M680 150 C 730 150, 730 70, 780 70" />
-      <path class="wire" id="w4" d="M680 150 C 730 150, 730 230, 780 230" />
-      <path class="wire sub" d="M360 178 L 360 228" />
-      <text class="wire-label" x="712" y="92">true</text>
-      <text class="wire-label" x="712" y="222">false</text>
+    <path class="wire" id="w1" d="M200 145 C 240 145, 240 145, 280 145" />
+    <path class="wire" id="w2" d="M440 145 C 480 145, 480 145, 520 145" />
+    <path class="wire" id="w3" d="M680 145 C 730 145, 730 65, 780 65" />
+    <path class="wire" id="w4" d="M680 145 C 730 145, 730 225, 780 225" />
+    <path class="wire sub" d="M360 173 L 360 223" />
+    <text class="wire-label" x="712" y="88">true</text>
+    <text class="wire-label" x="712" y="216">false</text>
 
-      <!-- nodes -->
-      <g class="node" data-node="n1" transform="translate(40 122)">
-        <rect width="160" height="56" rx="12" filter="url(#lift)" />
-        <circle class="ic-bg" cx="28" cy="28" r="16" />
-        <path class="ic" d="M30 17 21 30h7l-1 9 9-13h-7l1-9z" />
-        <text x="52" y="33">New lead</text>
-        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
-      </g>
-      <g class="node" data-node="n2" transform="translate(280 122)">
-        <rect width="160" height="56" rx="12" filter="url(#lift)" />
-        <circle class="ic-bg" cx="28" cy="28" r="16" />
-        <circle class="ic" cx="28" cy="28" r="5" />
-        <path class="ic" d="M28 16v4M28 36v4M16 28h4M36 28h4" />
-        <circle class="think" cx="28" cy="28" r="16" />
-        <text x="52" y="33">AI Agent</text>
-        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
-      </g>
-      <g class="node small" transform="translate(305 228)">
-        <rect width="110" height="40" rx="10" />
-        <text x="55" y="25" text-anchor="middle">LLM</text>
-      </g>
-      <g class="node" data-node="n3" transform="translate(520 122)">
-        <rect width="160" height="56" rx="12" filter="url(#lift)" />
-        <circle class="ic-bg" cx="28" cy="28" r="16" />
-        <path class="ic" d="M22 20v5a6 6 0 0 0 6 6h8M33 27l3 4-3 4" />
-        <text x="52" y="33">Score ≥ 7?</text>
-        <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
-      </g>
-      <g class="node" data-node="n4" transform="translate(780 42)">
-        <rect width="170" height="56" rx="12" filter="url(#lift)" />
-        <circle class="ic-bg" cx="28" cy="28" r="16" />
-        <path class="ic" d="M20 24h16M20 30h10M22 36l-2 4 6-4" />
-        <text x="52" y="33">Slack alert</text>
-        <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
-      </g>
-      <g class="node" data-node="n5" transform="translate(780 202)">
-        <rect width="170" height="56" rx="12" filter="url(#lift)" />
-        <circle class="ic-bg" cx="28" cy="28" r="16" />
-        <path class="ic" d="M20 19h16v18H20zM20 25h16M20 31h16M28 19v18" />
-        <text x="52" y="33">Google Sheets</text>
-        <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
-      </g>
+    <g class="node" data-node="n1" transform="translate(40 117)">
+      <rect width="160" height="56" rx="12" filter="url(#lift)" />
+      <circle class="ic-bg" cx="28" cy="28" r="16" />
+      <path class="ic" d="M30 17 21 30h7l-1 9 9-13h-7l1-9z" />
+      <text x="52" y="33">New lead</text>
+      <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+    </g>
+    <g class="node" data-node="n2" transform="translate(280 117)">
+      <rect width="160" height="56" rx="12" filter="url(#lift)" />
+      <circle class="ic-bg" cx="28" cy="28" r="16" />
+      <circle class="ic" cx="28" cy="28" r="5" />
+      <path class="ic" d="M28 16v4M28 36v4M16 28h4M36 28h4" />
+      <circle class="think" cx="28" cy="28" r="16" />
+      <text x="52" y="33">AI Agent</text>
+      <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+    </g>
+    <g class="node small" transform="translate(305 223)">
+      <rect width="110" height="40" rx="10" />
+      <text x="55" y="25" text-anchor="middle">LLM</text>
+    </g>
+    <g class="node" data-node="n3" transform="translate(520 117)">
+      <rect width="160" height="56" rx="12" filter="url(#lift)" />
+      <circle class="ic-bg" cx="28" cy="28" r="16" />
+      <path class="ic" d="M22 20v5a6 6 0 0 0 6 6h8M33 27l3 4-3 4" />
+      <text x="52" y="33">Needs a human?</text>
+      <g class="badge" transform="translate(150 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+    </g>
+    <g class="node" data-node="n4" transform="translate(780 37)">
+      <rect width="170" height="56" rx="12" filter="url(#lift)" />
+      <circle class="ic-bg" cx="28" cy="28" r="16" />
+      <path class="ic" d="M20 24h16M20 30h10M22 36l-2 4 6-4" />
+      <text x="52" y="33">Slack alert</text>
+      <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+    </g>
+    <g class="node" data-node="n5" transform="translate(780 197)">
+      <rect width="170" height="56" rx="12" filter="url(#lift)" />
+      <circle class="ic-bg" cx="28" cy="28" r="16" />
+      <path class="ic" d="M20 19h16v18H20zM20 25h16M20 31h16M28 19v18" />
+      <text x="52" y="33">Google Sheets</text>
+      <g class="badge" transform="translate(160 0)"><circle r="10" /><path d="M-4 0 l3 3 l5 -6" /></g>
+    </g>
 
-      <circle class="packet-glow" r="11" cx="-20" cy="-20" data-glow />
-      <circle class="packet" r="5.5" cx="-20" cy="-20" data-packet />
-    </svg>
+    <circle class="packet-glow" r="11" cx="-20" cy="-20" data-glow />
+    <circle class="packet" r="5.5" cx="-20" cy="-20" data-packet />
+  </svg>
 
-    <ol class="log" data-log aria-live="polite"></ol>
+  <div class="console">
+    <div class="feed">
+      <div class="feed-head">
+        <span>Execution log</span>
+        <span class="stats">
+          <span><b data-stat="runs">0</b> runs</span>
+          <span><b data-stat="human">0</b> to a human</span>
+          <span><b data-stat="cost">$0.000</b> spent</span>
+        </span>
+      </div>
+      <ol class="log" data-log aria-live="polite"></ol>
+    </div>
+
+    <form class="try" data-try>
+      <label for="try-msg" class="try-title">Send it your own message</label>
+      <p class="try-sub">Write like a customer would, in English or Banglish.</p>
+      <div class="try-row">
+        <input id="try-msg" name="msg" maxlength="140" autocomplete="off" placeholder="e.g. bhai next batch kobe start?" />
+        <button type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7-7-1z" /></svg>
+        </button>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip-btn" data-example="Can our team of 25 get corporate training?">Team training</button>
+        <button type="button" class="chip-btn" data-example="course er fee koto? installment ase?">Fee question</button>
+        <button type="button" class="chip-btn" data-example="I paid 3 weeks ago and still no access. I want a refund!">Angry customer</button>
+        <button type="button" class="chip-btn" data-example="Buy 10,000 followers cheap, click here">Spam</button>
+      </div>
+      <p class="try-note">A small demo classifier runs right here in your browser. The real workflow uses an LLM.</p>
+    </form>
   </div>
 </div>
 
@@ -102,13 +129,11 @@
   .run:disabled { opacity: 0.55; cursor: default; transform: none; }
   .run svg { width: 13px; height: 13px; fill: currentColor; }
 
-  .body { display: grid; grid-template-columns: 1fr 300px; }
   .canvas { width: 100%; height: auto; display: block; }
   .wire { fill: none; stroke: #c9cdd3; stroke-width: 2; transition: stroke 0.3s; }
   .wire.sub { stroke-dasharray: 4 5; }
   .wire:global(.hot) { stroke: var(--red); }
   .wire-label { font: italic 13px var(--font-body); fill: var(--muted); }
-
   .node rect { fill: #fff; stroke: #dfe2e6; stroke-width: 1.5; transition: stroke 0.3s; }
   .node text { font: 16px var(--font-body); fill: var(--ink); }
   .node.small rect { fill: #fafbfc; stroke-dasharray: 4 4; }
@@ -119,7 +144,7 @@
   .node:global(.active) rect { stroke: var(--red); }
   .node:global(.active) .think { opacity: 1; animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .badge { opacity: 0; transform-box: fill-box; transition: opacity 0.25s; }
+  .badge { opacity: 0; transition: opacity 0.25s; }
   .badge circle { fill: #1f9d55; }
   .badge path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .node:global(.done) .badge { opacity: 1; }
@@ -127,16 +152,45 @@
   .packet { fill: var(--red); }
   .packet-glow { fill: var(--red); opacity: 0.18; }
 
-  .log { list-style: none; margin: 0; padding: 14px 16px; border-left: 1px solid var(--line); background: #fcfcfd; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--ink-2); height: 100%; min-height: 0; contain: size; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
-  .log :global(li) { animation: in 0.35s ease; display: grid; grid-template-columns: auto 1fr; gap: 8px; }
-  .log :global(.t) { color: #9aa0a8; }
-  .log :global(.ok) { color: #1f9d55; }
-  .log :global(.red) { color: var(--red); }
+  .console { display: grid; grid-template-columns: 1.35fr 1fr; border-top: 1px solid var(--line); }
+  .feed { border-right: 1px solid var(--line); background: #fcfcfd; display: flex; flex-direction: column; min-width: 0; }
+  .feed-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-style: italic; color: var(--muted); flex-wrap: wrap; }
+  .stats { display: flex; gap: 14px; font-style: normal; font-family: var(--font-mono); font-size: 12px; }
+  .stats b { color: var(--ink); font-weight: 600; }
+  .log { list-style: none; margin: 0; padding: 12px 16px; height: 230px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .log :global(li) { display: grid; grid-template-columns: 58px 64px 1fr auto; gap: 10px; align-items: start; animation: in 0.35s ease; }
+  .log :global(.t) { color: #a3a8af; }
+  .log :global(.tag) { justify-self: start; font-size: 10.5px; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 5px; background: #eef0f3; color: var(--ink-2); }
+  .log :global(.tag.ai) { background: var(--red-soft); color: var(--red); }
+  .log :global(.tag.ok) { background: #e6f5ec; color: #1f7a45; }
+  .log :global(.ms) { color: #a3a8af; font-size: 11.5px; }
+  .log :global(.msg) { color: var(--ink); font-style: italic; }
+  .log :global(.score) { display: inline; }
+  .log :global(.meter) { display: inline-block; width: 64px; margin: 0 6px; height: 6px; border-radius: 6px; background: #eceef1; overflow: hidden; vertical-align: middle; }
+  .log :global(.meter i) { display: block; height: 100%; width: 0; background: var(--red); border-radius: 6px; transition: width 0.8s ease; }
+  .log :global(.sep) { grid-column: 1 / -1; border-top: 1px dashed var(--line); margin: 2px 0; }
   @keyframes in { from { opacity: 0; transform: translateY(6px); } }
 
-  @media (max-width: 900px) {
-    .body { grid-template-columns: 1fr; }
-    .log { border-left: 0; border-top: 1px solid var(--line); height: 170px; }
+  .try { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .try-title { font-family: var(--font-head); font-size: 22px; color: var(--ink); }
+  .try-sub { font-size: 14.5px; color: var(--muted); margin-top: -6px; }
+  .try-row { display: flex; gap: 8px; }
+  .try-row input { flex: 1; min-width: 0; font: 15px var(--font-body); padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .try-row input:focus { border-color: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+  .try-row button { width: 44px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background 0.2s; }
+  .try-row button:hover { background: var(--red); }
+  .try-row button svg { width: 18px; height: 18px; fill: currentColor; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-btn { font: 13px var(--font-body); color: var(--ink-2); background: var(--paper-2); border: 1px solid transparent; border-radius: 999px; padding: 5px 11px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .chip-btn:hover { border-color: var(--red); color: var(--red); }
+  .try-note { font-size: 12.5px; color: var(--muted); font-style: italic; margin-top: auto; }
+
+  @media (max-width: 860px) {
+    .console { grid-template-columns: 1fr; }
+    .feed { border-right: 0; border-bottom: 1px solid var(--line); }
+    .log { height: 200px; }
+    .log :global(li) { grid-template-columns: 58px 1fr auto; }
+    .log :global(.tag) { display: none; }
   }
 </style>
 
@@ -150,34 +204,64 @@
     const log = root.querySelector<HTMLOListElement>('[data-log]')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     const runBtn = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-try]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const stat = (k: string) => root.querySelector<HTMLElement>(`[data-stat="${k}"]`)!;
     const node = (id: string) => svg.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
     const wire = (id: string) => svg.querySelector<SVGPathElement>(`#${id}`)!;
 
-    const leads = [
-      { name: 'Priya', msg: 'Need Power BI training for 40 analysts', score: 9, intent: 'corporate training' },
-      { name: 'Sabbir', msg: 'bhai course er fee koto?', score: 5, intent: 'price' },
-      { name: 'Nusrat', msg: 'Can I join the next batch this month?', score: 8, intent: 'schedule' },
-      { name: 'Sam', msg: 'Just looking around', score: 2, intent: 'other' },
-    ];
-    let i = 0;
-    let busy = false;
+    // Tiny keyword classifier, good enough for a demo. The real workflow asks an LLM.
+    type Result = { intent: string; score: number; lang: string; human: boolean; channel: string };
+    const has = (s: string, words: string[]) => words.some((w) => s.includes(w));
+    function classify(raw: string): Result {
+      const s = raw.toLowerCase();
+      const banglish = new Set(['bhai', 'koto', 'ase', 'ache', 'kobe', 'ami', 'apnader', 'chai', 'hobe', 'ki', 'er', 'ta', 'na', 'kemon', 'dorkar', 'apu', 'vai']);
+      const words = s.split(/[^a-z]+/).filter(Boolean);
+      const lang = /[\u0980-\u09FF]/.test(raw) ? 'bn' : words.some((w) => banglish.has(w)) ? 'mixed' : 'en';
+      if (has(s, ['follower', 'crypto', 'seo', 'click here', 'free money', 'casino', 'backlink'])) return { intent: 'spam', score: 1, lang, human: false, channel: 'Sheets (spam log)' };
+      if (has(s, ['refund', 'complain', 'angry', 'worst', 'scam', 'no access', 'not working', 'taka ferot', 'disappointed'])) return { intent: 'complaint', score: 3, lang, human: true, channel: '#support' };
+      if (has(s, ['team', 'staff', 'employees', 'company', 'corporate', 'analysts', 'our office'])) return { intent: 'corporate training', score: 9, lang, human: true, channel: '#sales' };
+      if (has(s, ['batch', 'join', 'enrol', 'enroll', 'admission', 'start', 'kobe', 'this month', 'register'])) return { intent: 'schedule', score: 8, lang, human: true, channel: '#sales' };
+      if (has(s, ['fee', 'price', 'cost', 'koto', 'installment', 'discount', 'taka', 'payment'])) return { intent: 'price', score: 6, lang, human: false, channel: 'Sheets + Gmail draft' };
+      return { intent: 'general question', score: 4, lang, human: false, channel: 'Sheets' };
+    }
 
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const samples = [
+      { name: 'Priya', msg: 'Need Power BI training for 40 analysts' },
+      { name: 'Sabbir', msg: 'bhai course er fee koto?' },
+      { name: 'Nusrat', msg: 'Can I join the next batch this month?' },
+      { name: 'Tanvir', msg: 'Paid last week, still no access. Refund please' },
+      { name: 'Sam', msg: 'Just looking around, what do you teach?' },
+    ];
+    let sampleIdx = 0;
+    let busy = false;
+    let runs = 0, human = 0, cost = 0;
+
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
     const stamp = () => new Date().toTimeString().slice(0, 8);
-    const write = (html: string) => {
+    const write = (tag: string, cls: string, html: string, ms = '') => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="t">${stamp()}</span><span>${html}</span>`;
+      li.innerHTML = `<span class="t">${stamp()}</span><span class="tag ${cls}">${tag}</span><span class="text">${html}</span><span class="ms">${ms}</span>`;
       log.appendChild(li);
-      while (log.children.length > 9) log.firstElementChild?.remove();
+      while (log.children.length > 14) log.firstElementChild?.remove();
+      return li;
     };
+    const divider = () => { const li = document.createElement('li'); li.innerHTML = '<span class="sep"></span>'; log.appendChild(li); };
+    const typeInto = async (el: Element, text: string) => {
+      if (reduce) { el.textContent = text; return; }
+      for (let k = 1; k <= text.length; k++) { el.textContent = text.slice(0, k); await new Promise((r) => setTimeout(r, 18)); }
+    };
+    const rnd = (a: number, b: number) => Math.round(a + Math.random() * (b - a));
     const setStatus = (text: string, cls: string) => {
       root.classList.remove('running', 'ok');
       if (cls) root.classList.add(cls);
       status.lastChild!.textContent = text;
     };
     const travel = (path: SVGPathElement, ms: number) => new Promise<void>((resolve) => {
-      const len = path.getTotalLength();
       path.classList.add('hot');
+      if (reduce) return resolve();
+      const len = path.getTotalLength();
       const start = performance.now();
       const step = (now: number) => {
         const t = Math.min((now - start) / ms, 1);
@@ -196,54 +280,82 @@
       hide();
     };
 
-    async function run() {
+    async function run(name: string, msg: string) {
       if (busy) return;
       busy = true; runBtn.disabled = true;
       reset();
-      const lead = leads[i++ % leads.length];
-      const hot = lead.score >= 7;
+      const r = classify(msg);
+      if (log.children.length) divider();
       setStatus('Running', 'running');
+      const t0 = performance.now();
 
       node('n1').classList.add('active');
-      write(`Webhook received lead from <b>${lead.name}</b>`);
-      await wait(500);
+      write('WEBHOOK', '', `New lead from <b>${esc(name)}</b>`, `${rnd(8, 22)} ms`);
+      await wait(450);
       node('n1').classList.replace('active', 'done');
-      await travel(wire('w1'), 700);
+      await travel(wire('w1'), 650);
 
       node('n2').classList.add('active');
-      write(`AI reading: "${lead.msg}"`);
-      await wait(1300);
+      const line = write('AI', 'ai', '<span class="msg"></span>');
+      await typeInto(line.querySelector('.msg')!, `"${msg}"`);
+      await wait(500);
+      const tokens = rnd(620, 980);
+      const li = write('AI', 'ai', `<span class="score"><b>${r.intent}</b> (${r.lang})<span class="meter"><i></i></span><b>${r.score}/10</b></span>`, `${tokens} tok`);
+      requestAnimationFrame(() => { (li.querySelector('.meter i') as HTMLElement).style.width = `${r.score * 10}%`; });
       node('n2').classList.replace('active', 'done');
-      write(`Intent <b>${lead.intent}</b>, score <span class="red">${lead.score}/10</span>`);
-      await travel(wire('w2'), 700);
+      await wait(350);
+      await travel(wire('w2'), 650);
 
       node('n3').classList.add('active');
-      await wait(450);
+      await wait(400);
       node('n3').classList.replace('active', 'done');
-      write(`Score ≥ 7? <b>${hot ? 'true' : 'false'}</b>`);
-      await travel(wire(hot ? 'w3' : 'w4'), 800);
+      write('IF', '', `Needs a human? <b>${r.human ? 'yes' : 'no'}</b>`, `${rnd(1, 4)} ms`);
+      await travel(wire(r.human ? 'w3' : 'w4'), 750);
 
-      const end = node(hot ? 'n4' : 'n5');
+      const end = node(r.human ? 'n4' : 'n5');
       end.classList.add('active');
-      await wait(500);
+      await wait(450);
       end.classList.replace('active', 'done');
       hide();
-      write(hot ? '<span class="ok">✓</span> Hot lead sent to <b>#sales</b> on Slack' : '<span class="ok">✓</span> Lead saved to <b>Google Sheets</b>');
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      write('DONE', 'ok', `Sent to <b>${r.channel}</b> in ${secs}s`, '');
+
+      runs++; if (r.human) human++; cost += 0.0039;
+      stat('runs').textContent = String(runs);
+      stat('human').textContent = String(human);
+      stat('cost').textContent = `$${cost.toFixed(3)}`;
       setStatus('Succeeded', 'ok');
       busy = false; runBtn.disabled = false;
     }
 
-    runBtn.addEventListener('click', () => { clearTimeout(loop); run().then(schedule); });
+    const nextSample = () => { const s = samples[sampleIdx++ % samples.length]; return run(s.name, s.msg); };
 
     let loop: ReturnType<typeof setTimeout>;
     let visible = false;
-    const schedule = () => { clearTimeout(loop); if (visible && !reduce) loop = setTimeout(() => run().then(schedule), 2600); };
+    let userTook = false;
+    const schedule = () => { clearTimeout(loop); if (visible && !reduce && !userTook) loop = setTimeout(() => nextSample().then(schedule), 3200); };
+
+    runBtn.addEventListener('click', () => { clearTimeout(loop); nextSample().then(schedule); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = input.value.trim();
+      if (!msg || busy) return;
+      userTook = true; clearTimeout(loop);
+      input.value = '';
+      run('You', msg.slice(0, 140));
+    });
+    form.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) => b.addEventListener('click', () => {
+      if (busy) return;
+      userTook = true; clearTimeout(loop);
+      run('You', b.dataset.example || '');
+    }));
+
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) { if (!busy) { if (reduce) return; run().then(schedule); } }
-      else clearTimeout(loop);
-    }, { threshold: 0.35 }).observe(root);
+      if (visible && !busy && !reduce && !userTook) nextSample().then(schedule);
+      else if (!visible) clearTimeout(loop);
+    }, { threshold: 0.3 }).observe(root);
 
-    write('Workflow ready. Waiting for a lead…');
+    write('READY', '', 'Workflow is live. Waiting for the first lead…');
   }
 </script>
