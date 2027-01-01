@@ -176,9 +176,9 @@ const scenes: Record<string, Stage[]> = {};
       art: `<g class="pop1"><rect x="24" y="70" width="150" height="120" rx="14" fill="#fff" stroke="#191b20"/><text x="99" y="96" text-anchor="middle" class="sm b">Risk layer</text><text x="99" y="114" text-anchor="middle" class="tiny">logistic regression</text><rect x="40" y="128" width="118" height="20" rx="10" fill="#fff0f1"/><text x="99" y="142" text-anchor="middle" class="tiny" style="fill:#191b20">Fatality risk</text><rect x="40" y="154" width="118" height="20" rx="10" fill="#f3f4f6"/><text x="99" y="168" text-anchor="middle" class="tiny" style="fill:#191b20">Injury severity</text></g>
         <text x="99" y="210" text-anchor="middle" class="tiny">75:25 train-test split</text>
         <path d="M176 130 H214" stroke="#ca2230" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <g class="pop2"><rect x="218" y="52" width="176" height="158" rx="14" fill="#191b20"/><text x="306" y="78" text-anchor="middle" class="sm w b">RL agent</text>
-          <rect x="286" y="90" width="40" height="30" rx="8" fill="#ca2230"/><rect x="294" y="100" width="7" height="7" rx="2" fill="#fff"/><rect x="311" y="100" width="7" height="7" rx="2" fill="#fff"/><path d="M306 90 v-8" stroke="#fff" stroke-width="1.5"/><circle cx="306" cy="80" r="2.5" fill="#fff"/>
-          ${['DQN', 'A2C', 'PPO'].map((m, i) => `<rect x="${232 + i * 52}" y="136" width="44" height="24" rx="12" fill="${i === 2 ? '#ca2230' : '#2b2f36'}"/><text x="${254 + i * 52}" y="152" text-anchor="middle" class="tiny w">${m}</text>`).join('')}
+        <g class="pop2"><rect x="218" y="52" width="176" height="158" rx="14" fill="#191b20"/><text x="306" y="74" text-anchor="middle" class="sm w b">RL agent</text>
+          <path d="M306 98 v-8" stroke="#fff" stroke-width="1.5"/><circle cx="306" cy="88" r="2.5" fill="#fff"/><rect x="286" y="98" width="40" height="28" rx="8" fill="#ca2230"/><rect x="294" y="108" width="7" height="7" rx="2" fill="#fff"/><rect x="311" y="108" width="7" height="7" rx="2" fill="#fff"/>
+          ${['DQN', 'A2C', 'PPO'].map((m, i) => `<rect x="${232 + i * 52}" y="140" width="44" height="24" rx="12" fill="${i === 2 ? '#ca2230' : '#2b2f36'}"/><text x="${254 + i * 52}" y="156" text-anchor="middle" class="tiny w">${m}</text>`).join('')}
           <text x="306" y="186" text-anchor="middle" class="tiny w">minimise injury + disruption cost</text></g>
         <path d="M396 130 H426" stroke="#ca2230" stroke-width="1.6" marker-end="url(#arrow)"/>
         <text x="524" y="36" text-anchor="middle" class="sm b">5 actions</text>
