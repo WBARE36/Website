@@ -65,18 +65,11 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
           </g>
         </svg>
           </div>
-          <div class="hud" aria-hidden="true">
-            <p class="hud-t"><span class="dot"></span>AI lift plan · live</p>
-            <dl>
-              <div><dt>Load</dt><dd>4.8 t steel</dd></div>
-              <div><dt>Radius</dt><dd data-hud="radius">–</dd></div>
-              <div><dt>Slew</dt><dd data-hud="slew">–</dd></div>
-              <div><dt>Hook</dt><dd data-hud="hook">–</dd></div>
-              <div><dt>Wind</dt><dd data-hud="wind">–</dd></div>
-            </dl>
-            <p class="hud-ok">Within load chart</p>
-          </div>
-          <span class="marker" data-hud="marker" aria-hidden="true"><i></i></span>
+
+        </div>
+        <div class="hud" aria-hidden="true">
+          <p class="hud-t"><span class="dot"></span>Agent room · live</p>
+          <ul class="alog" data-hud="log"></ul>
         </div>
       </figure>
     </div>
@@ -156,29 +149,41 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   .stage.live .fallback { opacity: 0; pointer-events: none; }
   .site { display: block; width: 100%; height: auto; }
   .hud {
-    position: absolute; right: 12px; top: 12px; z-index: 2; min-width: 150px;
-    padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(25, 27, 32, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    color: #fff; font: 500 10.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    opacity: 0; transform: translateY(6px); transition: opacity 0.6s 0.6s, transform 0.6s 0.6s;
+    padding: 12px 16px 14px; border-top: 1px solid var(--line); background: #fff;
+    font: 13px/1.4 var(--font-body); color: var(--ink); min-height: 96px;
   }
-  .stage.live .hud { opacity: 1; transform: none; }
-  .hud-t { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; color: #ffb3b9; display: flex; align-items: center; gap: 6px; }
-  .hud .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4d5a; box-shadow: 0 0 0 0 rgba(255,77,90,0.6); animation: ping 1.6s infinite; }
-  .hud dl { margin: 0; display: grid; gap: 2px; }
-  .hud dl div { display: flex; justify-content: space-between; gap: 14px; }
-  .hud dt { color: rgba(255,255,255,0.6); }
-  .hud dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .hud-ok { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); color: #9be7b0; }
-  .marker { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 0; opacity: 0; transition: opacity 0.6s 0.9s; pointer-events: none; }
-  .stage.live .marker { opacity: 1; }
-  .marker i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border: 1.5px solid rgba(255,77,90,0.9); border-radius: 50%; animation: ring 2s ease-out infinite; }
+  .hud-t { margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.08em; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--red); display: flex; align-items: center; gap: 6px; }
+  .hud .dot { width: 6px; height: 6px; border-radius: 50%; background: #ff4d5a; animation: ping 1.6s infinite; }
+  .alog { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .alog :global(li) { color: var(--muted); font-size: 13px; }
+  .alog :global(li.new) { color: var(--ink); animation: rise 0.4s ease; }
+  .alog :global(li i) { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .alog :global(li b) { font-weight: 600; margin-right: 3px; }
+  .stage :global(.agents) { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.8s; }
+  .stage.live :global(.agents) { opacity: 1; }
+  .stage :global(.links) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .stage :global(.link) { fill: none; stroke-width: 1.6; stroke-dasharray: 4 4; animation: dash 0.8s linear infinite; opacity: 0.9; }
+  .stage :global(.packet) { filter: drop-shadow(0 0 4px rgba(255,255,255,0.9)); }
+  .stage :global(.atag) { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 10px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: rgba(255,255,255,0.88); border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px 3px 5px; display: flex; align-items: center; gap: 4px; transition: opacity 0.3s; }
+  .stage :global(.atag i) { width: 7px; height: 7px; border-radius: 50%; }
+  .stage :global(.atag b) { font-weight: 500; color: var(--muted); }
+  .stage :global(.atag.talk) { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(202,34,48,0.18); }
+  .stage :global(.abubble) { position: absolute; left: 0; top: 0; max-width: 210px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(25,27,32,0.12); font: 12.5px/1.35 var(--font-body); color: var(--ink); opacity: 0; }
+  .stage :global(.abubble.show) { animation: pop 0.35s ease forwards; }
+  .stage :global(.abubble .who) { display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+  .stage :global(.abubble .who i) { width: 7px; height: 7px; border-radius: 50%; }
+  .stage :global(.abubble .say) { display: block; min-height: 1.35em; }
+  @keyframes dash { to { stroke-dashoffset: -8; } }
+  @keyframes pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
   @media (max-width: 600px) {
-    .hud { min-width: 0; padding: 7px 9px; font-size: 9.5px; right: 8px; top: 8px; }
-    .hud dl div:nth-child(n+4), .hud-ok { display: none; }
+    .hud { min-height: 0; }
+    .alog :global(li:not(.new)) { display: none; }
+    .stage :global(.atag b) { display: none; }
+    .stage :global(.atag:not(.talk)) { opacity: 0 !important; }
+    .stage :global(.abubble) { max-width: 170px; font-size: 11.5px; }
   }
   @keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(255,77,90,0); } 100% { box-shadow: 0 0 0 0 rgba(255,77,90,0); } }
-  @keyframes ring { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
   .ln { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
   .ln.thin { stroke-width: 1; stroke: #9aa0a8; }
   .ln.red { stroke: var(--red); stroke-width: 2; }
@@ -278,7 +283,7 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
     if (gl) {
       const boot = () => import('../scripts/site3d').then(({ mountSite }) => {
         const q = (k: string) => host.querySelector<HTMLElement>(`[data-hud="${k}"]`);
-        mountSite(host, { radius: q('radius'), slew: q('slew'), hook: q('hook'), wind: q('wind'), marker: q('marker') });
+        mountSite(host, { log: host.closest('figure')?.querySelector<HTMLElement>('[data-hud="log"]') });
         requestAnimationFrame(() => host.classList.add('live'));
       }).catch(() => {});
       'requestIdleCallback' in window ? (window as any).requestIdleCallback(boot, { timeout: 800 }) : setTimeout(boot, 200);

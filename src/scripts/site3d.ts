@@ -3,8 +3,9 @@
 // lit by a low evening sun with soft shadows and sky reflections.
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { createAgents } from './agents';
 
-type Hud = { radius?: HTMLElement | null; slew?: HTMLElement | null; hook?: HTMLElement | null; wind?: HTMLElement | null; marker?: HTMLElement | null };
+type Hud = { log?: HTMLElement | null; radius?: HTMLElement | null; slew?: HTMLElement | null; hook?: HTMLElement | null; wind?: HTMLElement | null; marker?: HTMLElement | null };
 
 const rand = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
 
@@ -285,7 +286,6 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   const cab = box(1.8, 2.1, 1.7, mWhite, 0.2, 1.9, A / 2 + 0.95, slew);
   box(0.05, 1.2, 1.5, mGlass, 1.12, 2.1, A / 2 + 0.95, slew);
   box(1.6, 1.2, 0.05, mGlass, 0.2, 2.1, A / 2 + 1.82, slew);
-  void cab;
   const top = new Beams();
   const apex = V(0, 11, 0);
   for (const c of c4) top.add(V(c.x * 0.9, 0.9, c.z * 0.9), apex, 0.14); // cathead
@@ -332,6 +332,8 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   const slings = new Beams();
   for (const x of [-3, 3]) for (const z of [-0.5, 0.5]) slings.add(V(0, 3.3, 0), V(x, 0.85, z), 0.04);
   load.add(slings.build(new THREE.MeshStandardMaterial({ color: 0xd9a21f, roughness: 0.7 }), true));
+
+  const agents = createAgents(scene, host, cab, hud.log ?? null);
 
   // ---------- animation ----------
   const target = new THREE.Vector3(-4, 22.5, -6);
@@ -381,6 +383,8 @@ export function mountSite(host: HTMLElement, hud: Hud) {
     const cz = camBase.x * Math.sin(orbit) + camBase.z * Math.cos(orbit);
     camera.position.set(cx + pointer.x * 6, camBase.y - pointer.y * 3, cz);
     camera.lookAt(target);
+    const wind = 11 + 2 * Math.sin(t * 0.4) + Math.sin(t * 1.7);
+    agents.update(t, reduce ? 0 : dt, camera, { radius, wind, hook: H - drop });
     renderer.render(scene, camera);
 
     // live HUD
