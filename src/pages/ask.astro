@@ -25,7 +25,14 @@ const topics = [
       ) : (
         <a class="btn primary big" href={`mailto:${site.links.email}`}>Email me</a>
       )}
+      {site.meetingLink && (
+        <a class="btn big meet" href={site.meetingLink} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4" /></svg>
+          Book a meeting ↗
+        </a>
+      )}
     </div>
+    {site.meetingLink && <p class="note">30-minute Google Meet call, any day from 9 to 11 AM Riyadh time (GMT+3).</p>}
   </section>
 </Base>
 
@@ -38,7 +45,10 @@ const topics = [
   .topics b { font-size: 16px; }
   .topics span { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
   .body { padding: clamp(24px, 3vw, 36px) 0 clamp(64px, 8vw, 110px); }
-  .cta { display: flex; justify-content: flex-start; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; }
+  .meet { display: inline-flex; align-items: center; gap: 9px; }
+  .meet svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .note { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
   .big { padding: 14px 30px; font-size: 16px; }
   @media (max-width: 760px) { .topics { grid-template-columns: 1fr; } }
 </style>
