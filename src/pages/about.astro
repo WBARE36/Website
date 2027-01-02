@@ -341,6 +341,10 @@ const links = [
 
   .advisor { border-top: 3px solid var(--red); display: grid; gap: 8px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .advisor { container-type: inline-size; }
+  .advisor .row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
+  @container (min-width: 500px) { .advisor .row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .advisor .row .btn { justify-content: center; text-align: center; white-space: nowrap; }
   .sm { padding: 6px 13px; font-size: 13px; }
   .exp { display: grid; gap: 4px; }
 
