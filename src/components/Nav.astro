@@ -1,4 +1,9 @@
 ---
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+const ver = (f: string) => createHash('md5').update(fs.readFileSync(`public/brand/${f}`)).digest('hex').slice(0, 8);
+const wmLight = `wordmark-light.png?v=${ver('wordmark-light.png')}`;
+const wmDark = `wordmark-dark.png?v=${ver('wordmark-dark.png')}`;
 import { site, sections } from '../config';
 import { scholar } from '../data/research';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -32,7 +37,7 @@ const links = [
 ---
 <header class="topbar">
   <a href={`${base}/`} class="brand" aria-label="Wahid Billah, home">
-    <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="1000" height="139" /></span>
+    <span class="wordmark"><img class="wm-light" src={`${base}/brand/${wmLight}`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/${wmDark}`} alt="" aria-hidden="true" width="1000" height="139" /></span>
   </a>
   <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar" data-menu>
     <span></span><span></span>
@@ -42,7 +47,7 @@ const links = [
 <aside class="sidebar" id="sidebar" data-sidebar>
   <div class="side-head">
     <a href={`${base}/`} class="brand" aria-label="Home">
-      <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="1000" height="139" /></span>
+      <span class="wordmark"><img class="wm-light" src={`${base}/brand/${wmLight}`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/${wmDark}`} alt="" aria-hidden="true" width="1000" height="139" /></span>
       <span class="role">Researcher · Civil engineer<br />AI automation</span>
     </a>
     <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
