@@ -12,7 +12,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
 const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
 ---
-<Base title="Workbench (projects)" description="AI and ML engineering, no-code automation and plugin, MCP and skill building by Wahid Billah.">
+<Base title="Workbench (projects)" description="AI and ML engineering, AI automation and plugin, MCP and skill building by Wahid Billah.">
   <header class="page-hero">
     <div class="wrap">
       <p class="kicker lab" data-hero>Workbench <span>(projects)</span></p>

@@ -3,7 +3,7 @@
 export const site = {
   name: 'Wahid Billah',
   initials: 'WB',
-  role: 'Researcher, civil engineer, AI automation',
+  role: 'Researcher, civil engineer, AI automation specialist',
   intro:
     'Wahid Billah: civil engineer and researcher at KFUPM, working on generative AI, machine learning and automation for construction.',
   // Leave a link empty ('') to hide it.
@@ -23,7 +23,7 @@ export const site = {
 // A category only shows up once at least one project uses it.
 export const categories = [
   { id: 'ai-ml', label: 'AI & ML engineering', short: 'AI & ML' },
-  { id: 'ai-automation', label: 'No-code automation', short: 'Automation' },
+  { id: 'ai-automation', label: 'AI automation', short: 'AI automation' },
   { id: 'tools', label: 'Plugin, MCP & skill building', short: 'Plugins & MCP' },
   { id: 'research', label: 'Research', short: 'Research' },
 ];
