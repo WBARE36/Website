@@ -15,7 +15,7 @@ export const site = {
   // Google Form for the "Ask me" page. Paste the form's link (docs.google.com/forms/d/e/.../viewform).
   // Leave it empty and the page shows a simple email option instead.
   // Google Calendar booking page (Google Meet, every day 9 to 11 AM Riyadh time).
-  meetingLink: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0zeGhBaIfdTzhmQ72Z_JNKI_w2_4yaxAulcnQS8VU3Fa6aD_3Fsf3XHhTDUq2lwdEXSKy7egDm',
+  meetingLink: 'https://calendar.app.google/drKje3nWMUHBBewL6',
   queriesForm: 'https://docs.google.com/forms/d/e/1FAIpQLScBVf3v1wxKnVU1dOwD1jx6x90LnNMUWCGOUzS1-K0jkdRJ3Q/viewform',
 };
 
