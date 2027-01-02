@@ -24,7 +24,7 @@ export const site = {
 export const categories = [
   { id: 'ai-ml', label: 'AI & ML engineering', short: 'AI & ML' },
   { id: 'ai-automation', label: 'AI automation', short: 'AI automation' },
-  { id: 'tools', label: 'Plugin, MCP & skill building', short: 'Plugins & MCP' },
+  { id: 'tools', label: 'Plugin, MCP & Skills building', short: 'Plugins, MCP & Skills' },
   { id: 'research', label: 'Research', short: 'Research' },
 ];
 
