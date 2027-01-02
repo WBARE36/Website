@@ -380,8 +380,19 @@ export function mountSite(host: HTMLElement, hud: Hud) {
   let t = 14, running = false, raf = 0, frames = 0;
   let sway = 0, swayV = 0, lastSlew = 0;
 
+  // If this device cannot keep the scene smooth, stop it and show the still picture instead.
+  let probeTime = 0, probeFrames = 0, gaveUp = false;
+  const keepGoing = /[?&]full3d\b/.test(location.search); // for making the still picture
+  function giveUp() {
+    gaveUp = true; stop(); io.disconnect();
+    renderer.dispose(); renderer.domElement.remove();
+    host.querySelector('.agents')?.remove();
+    host.classList.remove('live'); host.classList.add('static');
+  }
   function frame() {
-    const now = performance.now(); const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const now = performance.now(); const rawDt = (now - last) / 1000; const dt = Math.min(rawDt, 0.05); last = now;
+    if (running && rawDt < 1) { probeTime += rawDt; probeFrames++; }
+    if (!gaveUp && !keepGoing && probeTime > 4 && probeFrames / probeTime < 18) { giveUp(); return; }
     if (!reduce) t += dt;
     // lift cycle: slew between the stack and the top floor, trolley in and out, hoist up and down
     const slewA = -0.35 + 0.55 * Math.sin(t * 0.09);
@@ -405,7 +416,7 @@ export function mountSite(host: HTMLElement, hud: Hud) {
     agents.update(t, reduce ? 0 : dt, camera, { radius, wind, hook: H - drop });
     renderer.render(scene, camera);
 
-    if (running && !reduce) raf = requestAnimationFrame(frame);
+    if (running && !reduce && !gaveUp) raf = requestAnimationFrame(frame);
   }
 
   const start = () => { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); };

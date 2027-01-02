@@ -47,9 +47,10 @@ const person = {
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <script is:inline>document.documentElement.classList.add('js'); try { var d = document.documentElement; if (localStorage.getItem('side') === 'collapsed') d.classList.add('side-collapsed'); var th = localStorage.getItem('theme'); if (th === 'dark' || th === 'light') d.setAttribute('data-theme', th); } catch (e) {}</script>
+    <script is:inline>document.documentElement.classList.add('js'); try { var n = navigator, c = n.connection || {}; if (c.saveData || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || /2g/.test(c.effectiveType || '')) document.documentElement.classList.add('lite'); } catch (e) {} try { var d = document.documentElement; if (localStorage.getItem('side') === 'collapsed') d.classList.add('side-collapsed'); var th = localStorage.getItem('theme'); if (th === 'dark' || th === 'light') d.setAttribute('data-theme', th); } catch (e) {}</script>
   </head>
   <body>
+    <script is:inline nomodule>document.documentElement.classList.add('reveal-all');</script>
     <Nav />
     <main><slot /></main>
     <Footer />
@@ -58,7 +59,12 @@ const person = {
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
       gsap.registerPlugin(ScrollTrigger);
 
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const root = document.documentElement;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('lite');
+      // Safety net: if the animations cannot start, never leave content hidden.
+      const showAll = () => root.classList.add('reveal-all');
+      if (reduce) showAll();
+      window.addEventListener('error', showAll, { once: true });
 
       // Section headings rise word by word
       if (!reduce) {

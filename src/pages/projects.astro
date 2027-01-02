@@ -5,8 +5,6 @@ import ProjectCard from '../components/ProjectCard.astro';
 import TypeHeadline from '../components/TypeHeadline.astro';
 import LiveCanvas from '../components/LiveCanvas.astro';
 import { categories } from '../config';
-import FieldNotes from '../components/FieldNotes.astro';
-import { fieldNotes } from '../data/notes';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const usedCategories = categories.filter((c) => projects.some((p) => p.data.category === c.id));
@@ -60,7 +58,6 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
       <div class="grid">
         {projects.map((p) => <ProjectCard project={p} index={projects.filter((q) => q.data.category === p.data.category).indexOf(p)} hidden={p.data.category !== usedCategories[0]?.id} />)}
       </div>
-      {usedCategories.filter((c) => fieldNotes[c.id]).map((c, i) => <FieldNotes groups={fieldNotes[c.id]} category={c.id} hidden={c.id !== usedCategories[0]?.id} />)}
     </div>
   </section>
 
@@ -141,7 +138,6 @@ const tools = [...new Set(projects.flatMap((p) => p.data.stack))];
   const cards = document.querySelectorAll<HTMLElement>('.grid .card');
   const show = (id: string, push = true) => {
     tabs.forEach((t) => { const on = t.dataset.filter === id; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
-    document.querySelectorAll<HTMLElement>('[data-notes]').forEach((n) => n.classList.toggle('hidden', n.dataset.notes !== id));
     cards.forEach((c) => {
       const on = c.dataset.category === id;
       c.classList.toggle('hidden', !on);

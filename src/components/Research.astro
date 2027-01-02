@@ -181,7 +181,9 @@ const bold = (a: string) => a.replace(/W\. Billah/g, '<strong>W. Billah</strong>
   const host = document.querySelector<HTMLElement>('[data-site3d]');
   if (host) {
     const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-    if (gl) {
+    const lite = document.documentElement.classList.contains('lite') && !/[?&]full3d\b/.test(location.search);
+    if (!gl || lite) host.classList.add('static');
+    if (gl && !lite) {
       const boot = () => import('../scripts/site3d').then(({ mountSite }) => {
         const q = (k: string) => host.querySelector<HTMLElement>(`[data-hud="${k}"]`);
         mountSite(host, { log: host.closest('figure')?.querySelector<HTMLElement>('[data-hud="log"]') });
