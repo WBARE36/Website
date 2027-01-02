@@ -32,7 +32,7 @@ const links = [
 ---
 <header class="topbar">
   <a href={`${base}/`} class="brand" aria-label="Wahid Billah, home">
-    <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="480" height="289" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="480" height="289" /></span>
+    <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="1000" height="139" /></span>
   </a>
   <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar" data-menu>
     <span></span><span></span>
@@ -42,7 +42,7 @@ const links = [
 <aside class="sidebar" id="sidebar" data-sidebar>
   <div class="side-head">
     <a href={`${base}/`} class="brand" aria-label="Home">
-      <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="480" height="289" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="480" height="289" /></span>
+      <span class="wordmark"><img class="wm-light" src={`${base}/brand/wordmark-light.png`} alt="Wahid Billah" width="1000" height="139" /><img class="wm-dark" src={`${base}/brand/wordmark-dark.png`} alt="" aria-hidden="true" width="1000" height="139" /></span>
       <span class="role">Researcher · Civil engineer<br />AI automation</span>
     </a>
     <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
@@ -115,7 +115,7 @@ const links = [
 
 <style>
   .brand { display: grid; line-height: 1; color: var(--ink); }
-  .wordmark { display: block; width: 134px; padding-bottom: 10px; position: relative; }
+  .wordmark { display: block; width: 100%; max-width: 180px; padding-bottom: 10px; position: relative; }
   .wordmark::after { content: ''; position: absolute; left: 0; right: -6px; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--red), transparent); }
   .wordmark img { display: block; width: 100%; height: auto; }
   .wm-dark { display: none !important; }
@@ -194,7 +194,8 @@ const links = [
     .topbar .brand { display: flex; align-items: center; }
     .topbar .wordmark { width: auto; padding: 0; }
     .topbar .wordmark::after { display: none; }
-    .topbar .wordmark img { height: 40px; width: auto; }
+    .topbar .wordmark { max-width: none; }
+    .topbar .wordmark img { height: 28px; width: auto; }
     .burger { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: grid; place-content: center; gap: 6px; cursor: pointer; }
     .burger span { display: block; width: 18px; height: 1.6px; background: var(--ink); transition: transform 0.3s; }
     :global(body.menu-open) .burger span:first-child { transform: translateY(3.8px) rotate(45deg); }
