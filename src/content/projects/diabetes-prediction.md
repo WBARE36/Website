@@ -1,5 +1,5 @@
 ---
-title: "Diabetes Risk Classifier"
+title: "Diabetes risk classifier"
 tagline: "Medical measurements in, a diabetes prediction out, and the best model saved for reuse."
 order: 107
 featured: false

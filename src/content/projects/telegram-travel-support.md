@@ -1,5 +1,5 @@
 ---
-title: "Telegram Travel Support Agent"
+title: "Telegram travel support agent"
 tagline: "A polite, rule-following support agent that answers travel questions in Telegram, day or night."
 order: 1
 featured: true

@@ -1,5 +1,5 @@
 ---
-title: "RAG Email Support Agent"
+title: "RAG email support agent"
 tagline: "Email replies based on the company's own FAQ, checked by a person before they go out."
 order: 6
 category: "ai-automation"

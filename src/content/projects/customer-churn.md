@@ -1,5 +1,5 @@
 ---
-title: "Predicting Customer Churn"
+title: "Predicting customer churn"
 tagline: "Four classifiers compete to flag the telecom customers who are about to leave."
 order: 102
 featured: true

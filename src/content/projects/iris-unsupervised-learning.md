@@ -1,5 +1,5 @@
 ---
-title: "Finding Species Without Labels"
+title: "Finding species without labels"
 tagline: "K-Means, PCA, hierarchical clustering and DBSCAN try to rediscover iris species on their own."
 order: 106
 featured: false

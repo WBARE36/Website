@@ -1,5 +1,5 @@
 ---
-title: "Why CNNs Win on Images"
+title: "Why CNNs win on images"
 tagline: "The same image task solved twice, with a dense network and with a CNN, to see why convolutions matter."
 order: 103
 featured: false

@@ -1,5 +1,5 @@
 ---
-title: "Messy Excel Data Cleaner"
+title: "Messy Excel data cleaner"
 tagline: "Upload a chaotic customer spreadsheet and get a clean one back."
 order: 3
 category: "ai-automation"

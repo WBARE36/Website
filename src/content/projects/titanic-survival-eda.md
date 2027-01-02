@@ -1,5 +1,5 @@
 ---
-title: "Who Survived the Titanic?"
+title: "Who survived the Titanic?"
 tagline: "An exploratory analysis that lets the passenger data explain who made it off the ship."
 order: 109
 featured: false

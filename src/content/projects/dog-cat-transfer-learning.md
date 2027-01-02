@@ -1,5 +1,5 @@
 ---
-title: "Dog or Cat: Three Ways to Teach a CNN"
+title: "Dog or cat: three ways to teach a CNN"
 tagline: "A CNN built from scratch against a frozen pretrained network and a fully fine-tuned one."
 order: 104
 featured: true

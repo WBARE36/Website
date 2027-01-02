@@ -1,5 +1,5 @@
 ---
-title: "House Prices: Linear, Ridge and Lasso"
+title: "House prices: linear, ridge and lasso"
 tagline: "Three regression models estimate home values and are judged on four error metrics."
 order: 108
 featured: false

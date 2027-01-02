@@ -1,5 +1,5 @@
 ---
-title: "AI Lead Qualification and CRM Routing"
+title: "AI lead qualification and CRM routing"
 tagline: "Every new lead gets scored by AI and sent to the right place within seconds."
 order: 7
 category: "ai-automation"

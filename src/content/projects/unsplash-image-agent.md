@@ -1,5 +1,5 @@
 ---
-title: "Unsplash Image Agent"
+title: "Unsplash image agent"
 tagline: "Send one word, get three high-quality photos back in under a second."
 order: 2
 category: "ai-automation"

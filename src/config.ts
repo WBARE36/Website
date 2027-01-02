@@ -3,7 +3,7 @@
 export const site = {
   name: 'Wahid Billah',
   initials: 'WB',
-  role: 'Researcher, Civil Engineer, AI Automation',
+  role: 'Researcher, civil engineer, AI automation',
   intro:
     'Wahid Billah: civil engineer and researcher at KFUPM, working on generative AI, machine learning and automation for construction.',
   // Leave a link empty ('') to hide it.

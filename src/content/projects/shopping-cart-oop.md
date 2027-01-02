@@ -1,5 +1,5 @@
 ---
-title: "Shopping Cart Engine in Python"
+title: "Shopping cart engine in Python"
 tagline: "An object-oriented cart with discounts, clean receipts and carts you can add together."
 order: 101
 featured: false

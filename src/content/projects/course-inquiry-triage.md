@@ -1,5 +1,5 @@
 ---
-title: "Course Inquiry Auto-Triage Bot"
+title: "Course inquiry auto-triage bot"
 tagline: "Lead triage for Bangla, English and Banglish: tested, secured and costed."
 order: 9
 featured: true

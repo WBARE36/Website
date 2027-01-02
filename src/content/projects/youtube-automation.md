@@ -1,5 +1,5 @@
 ---
-title: "YouTube Automation Agent"
+title: "YouTube automation agent"
 tagline: "From idea to uploaded video: script, images, voice-over and publishing, all automated."
 order: 10
 category: "ai-automation"

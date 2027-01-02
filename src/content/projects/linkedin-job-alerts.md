@@ -1,5 +1,5 @@
 ---
-title: "LinkedIn Job Alert Automation"
+title: "LinkedIn job alert automation"
 tagline: "Fresh LinkedIn job listings land in a Google Sheet, with no copy and paste."
 order: 4
 category: "ai-automation"

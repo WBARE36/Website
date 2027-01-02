@@ -1,5 +1,5 @@
 ---
-title: "Python Foundations"
+title: "Python foundations"
 tagline: "Nineteen small programs, from a first calculator to classes, written before any machine learning."
 order: 100
 featured: true

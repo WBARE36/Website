@@ -1,5 +1,5 @@
 ---
-title: "Handwritten Digit Classifier"
+title: "Handwritten digit classifier"
 tagline: "A deep neural network that reads handwritten digits, steadied by batch normalisation and dropout."
 order: 105
 featured: false

@@ -12,7 +12,7 @@ let k = 0;
 <section class:list={['notes', { hidden }]} data-notes={category}>
   <header class="n-head">
     <div>
-      <p class="kicker">Field Notes</p>
+      <p class="kicker">Field notes</p>
       <h2>What I learned, kept short</h2>
     </div>
     <p class="n-sub">{total} notes I keep so I can recall each idea in a minute. Open one to read it.</p>
@@ -53,7 +53,7 @@ let k = 0;
   .n-head h2 { font-size: clamp(24px, 2.6vw, 32px); margin-top: 2px; }
   .n-sub { color: var(--muted); font-size: 15.5px; max-width: 46ch; }
   .group + .group { margin-top: 26px; }
-  .g-title { font-size: 14px; font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); margin-bottom: 12px; }
+  .g-title { font-size: 16px; font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--red); margin-bottom: 12px; }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
   .note { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color 0.25s, transform 0.25s; }
   .note:hover { border-color: var(--line-strong); transform: translateY(-2px); }
@@ -78,7 +78,7 @@ let k = 0;
   .code :global(pre.astro-code) { margin: 0; padding: 12px 14px; font-size: 13px; line-height: 1.6; overflow-x: auto; }
   .code :global(pre code) { background: none; padding: 0; color: inherit; }
   .remember { display: flex; gap: 10px; align-items: baseline; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--red-soft); font-size: 15.5px; color: var(--ink); }
-  .remember span { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); flex: none; }
+  .remember span { font-style: italic; font-size: 14px; color: var(--red); flex: none; }
   @media (max-width: 800px) {
     .cards { grid-template-columns: 1fr; }
     .body { padding-left: 18px; }

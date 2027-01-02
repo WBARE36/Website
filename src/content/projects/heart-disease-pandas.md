@@ -1,5 +1,5 @@
 ---
-title: "Heart Disease Records with pandas"
+title: "Heart disease records with pandas"
 tagline: "Selecting, counting and filtering patient records to find the high-risk group."
 order: 110
 featured: false

@@ -1,5 +1,5 @@
 ---
-title: "Real Estate Lead Triage with Claude"
+title: "Real estate lead triage with Claude"
 tagline: "Type \"triage today's leads\" and Claude ranks them and drafts the follow-ups."
 order: 8
 category: "ai-automation"

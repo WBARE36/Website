@@ -1,5 +1,5 @@
 ---
-title: "AI Travel Assistant with MCP"
+title: "AI travel assistant with MCP"
 tagline: "A trip planner that checks the real weather, hotels and prices before it answers."
 order: 5
 category: "ai-automation"
